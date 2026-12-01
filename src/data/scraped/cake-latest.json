@@ -3,8 +3,8 @@
   "sourceUrl": "https://cake.vn/tien-gui/tien-gui-tieu-chuan",
   "accumulateUrl": "https://cake.vn/tien-gui/tien-gui-co-ky-han-tich-luy",
   "effectiveDate": "21/10/2026",
-  "scrapedAt": "2026-11-22T16:29:25+07:00",
-  "updatedDate": "22/11/2026",
+  "scrapedAt": "2026-12-02T01:50:44+07:00",
+  "updatedDate": "02/12/2026",
   "liveFetchSucceeded": true,
   "parsedTenuresCount": 17,
   "parsedAccumTenuresCount": 0,
@@ -80,8 +80,8 @@
     }
   },
   "promoTitles": [
-    "Tháng 11/2026 - Bạn mới tiết kiệm, cộng thêm lãi suất",
-    "Tháng 11/2026 - Bạn thân tiết kiệm, cộng thêm lãi suất"
+    "Tháng 12/2026 - Bạn mới tiết kiệm, cộng thêm lãi suất",
+    "Tháng 12/2026 - Bạn thân tiết kiệm, cộng thêm lãi suất"
   ],
   "note": "Synced Cake Standard (17 terms, effective 21/10/2026, bonus +2.2%) + Accumulate page (21/10/2026)."
 }

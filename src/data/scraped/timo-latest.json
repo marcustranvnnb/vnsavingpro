@@ -2,10 +2,10 @@
   "bankId": "timo",
   "sourceUrl": "https://timo.vn/tiet-kiem-co-ky-han/",
   "fetchedUrl": "https://timo.vn/tiet-kiem-co-ky-han/",
-  "scrapedAt": "2026-11-22T16:29:21+07:00",
-  "updatedDate": "22/11/2026",
-  "liveFetchSucceeded": true,
-  "parsedTenuresCount": 7,
+  "scrapedAt": "2026-12-02T01:50:37+07:00",
+  "updatedDate": "02/12/2026",
+  "liveFetchSucceeded": false,
+  "parsedTenuresCount": 0,
   "rates": {
     "1W": 0.5,
     "2W": 0.5,
@@ -19,5 +19,5 @@
     "24M": 6.7,
     "36M": 6.7
   },
-  "note": "Fetched directly from Timo Term Deposit page."
+  "note": "Live fetch unavailable (HTTP 403 Forbidden); preserved verified baseline rates."
 }
