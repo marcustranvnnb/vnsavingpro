@@ -459,15 +459,23 @@ export function AuthProvider({ children }) {
         return data;
       },
 
-      signUpWithEmail: async (email, password, fullName = '') => {
+      signUpWithEmail: async (email, password, fullName = '', consentMeta = null) => {
         const client = await ensureClient();
         if (!client) throw new Error('Supabase Auth chưa được cấu hình.');
         const cleanName = sanitizeText(fullName, 80);
+        const userData = {};
+        if (cleanName) {
+          userData.full_name = cleanName;
+        }
+        if (consentMeta?.consentAcceptedAt) {
+          userData.consent_accepted_at = String(consentMeta.consentAcceptedAt);
+          userData.legal_policy_version = '91/2025/QH15';
+        }
         const { data, error } = await client.auth.signUp({
           email: String(email || '').trim(),
           password: String(password || ''),
           options: {
-            data: cleanName ? { full_name: cleanName } : undefined,
+            data: Object.keys(userData).length > 0 ? userData : undefined,
             emailRedirectTo: `${window.location.origin}/auth`,
           },
         });
@@ -558,6 +566,42 @@ export function AuthProvider({ children }) {
         }
         setProfile(json.profile);
         return json.profile;
+      },
+
+      deleteAccount: async (confirmText = '') => {
+        if (isDemoSession) {
+          throw new Error('Không thể xóa Tài khoản Demo công khai.');
+        }
+        const token = session?.access_token;
+        if (!token || !user?.id) {
+          throw new Error('Bạn cần đăng nhập để thực hiện thao tác này.');
+        }
+        const res = await fetch('/api/ecosystem', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            action: 'delete_account',
+            confirmText: String(confirmText || '').trim(),
+          }),
+        });
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok || !json?.ok) {
+          throw new Error(json?.error || 'Không thể xóa tài khoản. Vui lòng thử lại.');
+        }
+
+        cryptoStorage.clearAll();
+        clearStoredDemoSession();
+        setDemoUserState(null);
+        const client = clientRef.current;
+        if (client) {
+          await client.auth.signOut().catch(() => {});
+        }
+        setSession(null);
+        setProfile(null);
+        return json;
       },
 
       signOut: async () => {

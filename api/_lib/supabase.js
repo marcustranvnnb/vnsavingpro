@@ -161,3 +161,53 @@ export async function getUserFromBearerToken(req) {
     return { ok: false, user: null };
   }
 }
+
+/** Delete an auth user completely using the server-only service_role Auth Admin API (Right to Erasure). */
+export async function sbAdminDeleteUser(userId) {
+  const cleanId = String(userId || '').trim();
+  if (!cleanId) {
+    return { ok: false, status: 400, error: 'Missing userId' };
+  }
+  const { url, apiKey, hasServiceRole } = getSupabaseConfig();
+  if (!isSupabaseConfigured() || !hasServiceRole) {
+    return { ok: false, status: 500, error: 'Supabase service_role key not configured' };
+  }
+
+  try {
+    const endpoint = `${url}/auth/v1/admin/users/${encodeURIComponent(cleanId)}`;
+    const res = await fetch(endpoint, {
+      method: 'DELETE',
+      headers: {
+        apikey: apiKey,
+        Authorization: `Bearer ${apiKey}`,
+      },
+      signal: typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(5000) : undefined,
+    });
+
+    const text = await res.text();
+    let parsed = null;
+    if (text) {
+      try {
+        parsed = JSON.parse(text);
+      } catch {
+        parsed = text;
+      }
+    }
+
+    if (!res.ok) {
+      return {
+        ok: false,
+        status: res.status,
+        error: typeof parsed === 'object' && parsed?.message ? parsed.message : `Supabase Auth HTTP ${res.status}`,
+      };
+    }
+
+    return { ok: true, status: res.status, error: null };
+  } catch (err) {
+    return {
+      ok: false,
+      status: 0,
+      error: err?.message || 'Supabase Auth admin delete failed',
+    };
+  }
+}

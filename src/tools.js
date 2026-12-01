@@ -4,6 +4,7 @@ import {
   BarChart3,
   BookOpen,
   Briefcase,
+  Building2,
   Calculator,
   Gift,
   Landmark,
@@ -22,6 +23,114 @@ export const APP_VERSION_DATE = versionInfo.releaseDate;
 export const APP_VERSION_LABEL = versionInfo.label;
 
 export const VERSION_HIGHLIGHTS = [
+  {
+    version: 'v2.7.4.5',
+    date: '01/12/2026',
+    title: 'Wave 2 Hoàn Tất (/assets): Cổng Kiểm Toán Tự Động PII & Domain Allowlist 4 AMC',
+    items: [
+      'Bổ sung script scripts/audit-bank-assets.js (npm run audit:assets) kiểm tra tự động 100% URL chuẩn HTTPS thuộc 4 AMC chính thức, 0 PII tồn dư theo Luật 91/2025/QH15, 0 HTML thô/bản ghi trùng lặp và 0 tin chọn đơn vị thẩm định/đấu giá.',
+      'Rà soát tự động tuân thủ Luật 91/2025 (cấm NĐ 13/2023), Nghị định 147/2024 (Zero UGC), không logo ngân hàng có bản quyền trong public/, giữ nguyên giới hạn 10/12 Vercel Functions và khóa cổng CI trong sync-bank-assets.yml.',
+    ],
+  },
+  {
+    version: 'v2.7.4.4',
+    date: '01/12/2026',
+    title: 'Wave 2 (/assets) Đợt 4: Cầu Nối 1 Chạm (/assets → /plan & /cic) & Checklist Luật 37/2024/QH15',
+    items: [
+      'Bổ sung cầu nối 1 chạm từ từng thẻ tài sản trên /assets sang Kế hoạch Tích lũy (/plan — nạp tự động mục tiêu quỹ cọc 20%) và Mô phỏng Vay & CIC (/cic — nạp giá khởi điểm & vốn trả trước 30%, kèm banner quay lại /assets).',
+      'Tích hợp Checklist Thẩm Định Đấu Giá 6 bước theo Luật Đấu giá tài sản sửa đổi 37/2024/QH15 & Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15 (tính sẵn khung tiền đặt trước 5%–20%, không mở bình luận UGC theo NĐ 147/2024).',
+    ],
+  },
+  {
+    version: 'v2.7.4.3',
+    date: '01/12/2026',
+    title: 'Ra Mắt Dashboard Tài Sản Thanh Lý Ngân Hàng (/assets) Với 78 Tin Thực Tế Từ 4 AMC',
+    items: [
+      'Khai trương trang /assets (/tai-san-thanh-ly, /amc) tổng hợp 78 tin thanh lý thực tế đã qua lọc PII từ 4 cổng AMC chính thức (BIDV AMC 15 · Agribank AMC 30 · VietinBank AMC 10 · MB AMC 23).',
+      'Trang bị bộ KPI tổng quan, thẻ mở thẳng từng trang ngân hàng chính thức (khóa domain allowlist HTTPS), lọc nhanh theo từ khóa, ngân hàng, loại tài sản, tỉnh thành, khoảng giá khởi điểm và Cổng Đấu giá Quốc gia.',
+    ],
+  },
+  {
+    version: 'v2.7.4.2',
+    date: '01/12/2026',
+    title: 'Wave 2 (/assets) Đợt 2: VietinBank AMC & MB AMC, Bộ Gộp Dữ Liệu & GitHub Actions Sync',
+    items: [
+      'Hoàn thiện đủ bộ 4 scraper AMC ngân hàng với scripts/scrape-vietinbankamc.js (VietinBank AMC) và scripts/scrape-mbamc.js (MB AMC), hợp nhất vào scripts/scrape-bank-assets.js (npm run scrape:assets) có chế độ bảo toàn dữ liệu khi mất mạng tạm thời.',
+      'Thiết lập lịch đồng bộ định kỳ .github/workflows/sync-bank-assets.yml (Node 24 LTS) cập nhật trực tiếp src/data/scraped/bank-assets.json và giữ nguyên giới hạn 10/12 Vercel Free-Tier Functions.',
+    ],
+  },
+  {
+    version: 'v2.7.4.1',
+    date: '01/12/2026',
+    title: 'Wave 2 (/assets) Đợt 1: Bộ Thu Thập BIDV AMC & Agribank AMC Qua PoliteFetch + PII Scrubber',
+    items: [
+      'Xây dựng scripts/scrape-bamc.js (BIDV AMC) đọc WP REST JSON + fallback HTML trang chủ, tự động loại tin chọn đơn vị thẩm định/đấu giá/luật sư.',
+      'Xây dựng scripts/scrape-agribankamc.js (Agribank AMC) tách riêng luồng Đấu giá tài sản và Đấu giá khoản nợ (DEBT), cùng chạy qua politeFetch & assetPiiScrubber.',
+    ],
+  },
+  {
+    version: 'v2.7.4.0',
+    date: '01/12/2026',
+    title: 'Wave 2 Khởi Động (/assets): Schema Tài Sản Thanh Lý Ngân Hàng, PII Scrubber & Allowlist 4 AMC',
+    items: [
+      'Khởi tạo chuẩn dữ liệu src/data/scraped/bank-assets.json và bộ lọc pháp lý scripts/_lib/assetPiiScrubber.js chuẩn bị cho Dashboard Tài sản Thanh lý Ngân hàng (/assets — BIDV AMC, Agribank AMC, VietinBank AMC, MB AMC).',
+      'Khóa chặt Domain Allowlist chỉ cho phép liên kết HTTPS chính chủ từ 4 cổng AMC, tự động loại tin tuyển dụng/chọn đơn vị thẩm định và che sạch thông tin cá nhân người vay (tên cá nhân, CCCD/CMND, SĐT, email) theo Luật 91/2025/QH15.',
+    ],
+  },
+  {
+    version: 'v2.7.3.5',
+    date: '01/12/2026',
+    title: 'Sync-3 & Pháp lý L3: Engine Đồng Bộ Client & Polite Scraper Guard',
+    items: [
+      'Xây dựng client sync engine src/utils/wealthCloudSync.js (pullWealthState, pushWealthState, scheduleWealthPush debounce 1500ms, gộp 3 chiều mergeWealthStates không làm mất cây/cấp nhà và tự động bỏ qua Demo) — hoàn tất trọn vẹn Priority Wave 1 (v2.7.3.0 → v2.7.3.5).',
+      'Chuẩn hóa thu thập dữ liệu công khai với scripts/_lib/politeFetch.js: tự động đọc robots.txt, gửi User-Agent minh bạch VnSavingProBot/2.7 và giãn cách tối thiểu 2 giây/request trên toàn bộ bộ cập nhật lãi suất số.',
+    ],
+  },
+  {
+    version: 'v2.7.3.4',
+    date: '01/12/2026',
+    title: 'Sync-2: API Đồng Bộ Tài Sản Đám Mây (wealth_sync · Optimistic Locking 409)',
+    items: [
+      'Xây dựng module server-only api/_lib/wealthSync.js và tích hợp GET ?resource=wealth_sync + POST action sync_wealth_state ngay trong /api/ecosystem (giữ nguyên 10/12 Vercel Functions).',
+      'Kiểm soát khóa lạc quan theo sync_version (trả về 409 Conflict kèm serverState nếu lệch phiên bản từ thiết bị khác), giới hạn payload <= 64KB, bảo vệ tài khoản Demo (403) và lưu bền vững qua service_role.',
+    ],
+  },
+  {
+    version: 'v2.7.3.3',
+    date: '01/12/2026',
+    title: 'Sync-1: Hạ Tầng SQL Cloud Wealth Sync & 6 Khóa Lưu Trữ Mã Hóa Mới',
+    items: [
+      'Chuẩn bị migration SQL dùng chung 1 lần (user_wealth_state, shared_garden_snapshot và profiles.consent_accepted_at) với khóa cứng Zero Direct Client DB Access (service_role only).',
+      'Bổ sung 6 khóa lưu trữ mã hóa kèm schema validator & chống XSS trong cryptoStorage.js (ISLAND_CONFIG_STATE, PASSBOOK_ARCHIVE_STATE, GOLD_PORTFOLIO_STATE, GOAL_BUCKETS_STATE, STREAK_STATE, QUEST_STATE) và hàm tự động chuyển đổi an toàn vnsaving_sky_island_config_v2.',
+    ],
+  },
+  {
+    version: 'v2.7.3.2',
+    date: '01/12/2026',
+    title: 'Pháp lý L2: Quyền Tự Xóa Dữ Liệu Cloud (delete_account) & Đồng Ý Tường Minh',
+    items: [
+      'Bổ sung tính năng tự xóa vĩnh viễn tài khoản & toàn bộ dữ liệu Cloud (Right to Erasure theo Luật 91/2025/QH15) qua Modal xác nhận 2 bước (nhập DELETE) trong Hồ sơ (/profile) và API server-only delete_account gọi Supabase Auth Admin service_role (bảo vệ tuyệt đối Tài khoản Demo).',
+      'Thêm checkbox đồng ý tường minh (mặc định bỏ tích, liên kết /privacy và /terms) kèm ghi nhận thời điểm consent_accepted_at khi đăng ký tài khoản mới trong AuthModal.',
+    ],
+  },
+  {
+    version: 'v2.7.3.1',
+    date: '01/12/2026',
+    title: 'Pháp lý L1.2: Trung Tâm Pháp Lý /legal & Tuyên Bố Độc Lập Ngân Hàng',
+    items: [
+      'Ra mắt trang Trung tâm Pháp lý 3 ngôn ngữ (/legal, /privacy, /terms, /notice-takedown) gồm 3 mục: Chính sách Bảo mật Luật 91/2025/QH15 & NĐ 356/2025, Điều khoản & Miễn trừ Tư vấn tài chính, và Tuyên bố Độc lập Ngân hàng & Kênh gỡ bỏ 24–48h.',
+      'Bổ sung hộp Tuyên bố Độc lập Ngân hàng cùng các liên kết nhanh Bảo mật / Điều khoản / Độc lập & Gỡ bỏ ngay tại Footer của toàn nền tảng.',
+    ],
+  },
+  {
+    version: 'v2.7.3.0',
+    date: '01/12/2026',
+    title: 'Pháp lý L1: Strict Opt-In Cookie & Cập Nhật Luật 91/2025/QH15 + NĐ 356/2025/NĐ-CP',
+    items: [
+      'Chuyển toàn bộ cơ chế cookie sang Strict Opt-In: isAnalyticsAllowed() trả false mặc định và các tuỳ chọn không thiết yếu trong CookieBanner đều bỏ tích sẵn cho tới khi người dùng chủ động đồng ý.',
+      'Cập nhật thông báo bảo vệ dữ liệu trên /cic và engine CIC/Vay mua nhà từ Nghị định 13/2023/NĐ-CP sang Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15 & Nghị định 356/2025/NĐ-CP (hiệu lực 01/01/2026).',
+    ],
+  },
   {
     version: 'v2.7.2.0',
     date: '27/11/2026',
@@ -348,6 +457,17 @@ export const ALL_TOOLS = [
     suite: 'savings',
   },
   {
+    id: 'assets',
+    path: '/assets',
+    aliases: ['/tai-san-thanh-ly', '/liquidation', '/amc'],
+    pageTitle: 'Tài Sản Thanh Lý Ngân Hàng (BIDV · Agribank · VietinBank · MB AMC) — VnSavingPro',
+    label: 'Tài sản thanh lý NH',
+    short: 'Tài sản NH',
+    desc: 'Tổng hợp tham khảo tài sản bảo đảm, phương tiện & khoản nợ thanh lý từ trang AMC chính thức của BIDV, Agribank, VietinBank & MB.',
+    icon: Building2,
+    suite: 'savings',
+  },
+  {
     id: 'calculator',
     path: '/calculator',
     aliases: ['/tinh-lai', '/tinh-lai-tiet-kiem'],
@@ -442,6 +562,12 @@ export const EXTRA_ROUTES = [
     path: '/profile',
     aliases: ['/ho-so', '/tai-khoan', '/account'],
     pageTitle: 'Hồ sơ cá nhân — VnSavingPro',
+  },
+  {
+    id: 'legal',
+    path: '/legal',
+    aliases: ['/privacy', '/terms', '/phap-ly', '/bao-mat', '/dieu-khoan', '/notice-takedown'],
+    pageTitle: 'Trung tâm Pháp lý, Bảo mật & Độc lập Ngân hàng — VnSavingPro',
   },
 ];
 
@@ -590,6 +716,20 @@ const TOOL_I18N = {
       desc: 'TNEX・LioBank・Cake・Timoの定期預金金利を毎月1日に自動同期し、期間別に比較できます。',
     },
   },
+  assets: {
+    en: {
+      label: 'Bank Liquidated Assets',
+      short: 'Bank Assets',
+      pageTitle: 'Vietnam Bank Liquidated & Auctioned Assets — VnSavingPro',
+      desc: 'PII-scrubbed reference dashboard linking directly to BIDV, Agribank, VietinBank & MB AMC liquidation portals.',
+    },
+    ja: {
+      label: '銀行処分資産一覧',
+      short: '銀行資産',
+      pageTitle: 'ベトナム銀行 担保処分・競売資産ダッシュボード — VnSavingPro',
+      desc: 'BIDV・Agribank・VietinBank・MB AMCの公開担保・債権売却情報を整理し公式リンクへ案内します。',
+    },
+  },
   calculator: {
     en: {
       label: 'Interest Calculator',
@@ -703,6 +843,10 @@ const EXTRA_TITLE_I18N = {
     en: 'Profile, Role Journey & Shared Spaces — VnSavingPro',
     ja: 'プロフィール・役割・世帯スペース管理 — VnSavingPro',
   },
+  legal: {
+    en: 'Legal Center, Privacy Policy & Bank Non-Affiliation — VnSavingPro',
+    ja: '法務センター・プライバシーポリシー・銀行独立宣言 — VnSavingPro',
+  },
 };
 
 export function getLocalizedTools(lang = 'vi') {
@@ -729,6 +873,198 @@ export function getLocalizedVersionLabel(lang = 'vi') {
 }
 
 const HIGHLIGHTS_I18N = {
+  'v2.7.4.5': {
+    en: {
+      title: 'Wave 2 Complete (/assets): Automated PII & 4-AMC Domain Allowlist Audit Gate',
+      items: [
+        'Added scripts/audit-bank-assets.js (npm run audit:assets) enforcing 100% official 4-AMC HTTPS URL allowlist compliance, zero Law 91/2025/QH15 residual PII, zero raw HTML leaks/duplicates, and zero non-asset vendor notices.',
+        'Automated runtime regression checks for Decree 147/2024 zero-UGC, zero outdated Decree 13/2023 citations, zero copyrighted bank logos in public/, 10/12 Vercel Function ceiling, and GitHub Actions CI gating.',
+      ],
+    },
+    ja: {
+      title: 'Wave 2完了（/assets）：PII除去＆4行AMC限定ドメイン自動監査ゲート',
+      items: [
+        'scripts/audit-bank-assets.js（npm run audit:assets）を実装し、4行公式AMCのHTTPSドメイン100%準拠・法律91/2025個人情報ゼロ・HTML漏洩/重複ゼロ・業者選定通知ゼロを自動検証します。',
+        '政令147/2024 UGC禁止、旧政令13/2023記述排除、public/著作権ロゴ排除、Vercel 10/12上限確認、およびGitHub Actions CIゲートを統合しました。',
+      ],
+    },
+  },
+  'v2.7.4.4': {
+    en: {
+      title: 'Wave 2 (/assets) Part 4: 1-Click Bridges (/assets → /plan & /cic) & Law 37/2024 Checklist',
+      items: [
+        'Added 1-click asset card bridges to Savings Planner (/plan prefilling the 20% earnest-money target) and Loan & CIC Simulator (/cic prefilling starting price & 30% down payment, with return banner).',
+        'Launched an interactive 6-step Auction Due-Diligence Checklist under Amended Property Auction Law 37/2024/QH15 & Law 91/2025/QH15 alongside 5%–20% deposit brackets and zero UGC (Decree 147/2024).',
+      ],
+    },
+    ja: {
+      title: 'Wave 2（/assets）第4弾：/plan・/cic ワンクリック連携＆競売法37/2024チェックリスト',
+      items: [
+        '/assetsの各資産カードから積立プラン（/plan：保証金20%目標を自動入力）およびCICローン試算（/cic：開始価格・頭金30%を自動入力）へのワンクリック連携を追加しました。',
+        '改正競売法37/2024/QH15・個人情報保護法91/2025準拠の6項目事前確認チェックリストと保証金5%〜20%目安表示を実装しました（UGCコメント欄非設置）。',
+      ],
+    },
+  },
+  'v2.7.4.3': {
+    en: {
+      title: 'Launched Vietnam Bank Liquidated Assets Dashboard (/assets) with 78 Live Verified Listings',
+      items: [
+        'Opened /assets (/tai-san-thanh-ly, /amc) presenting 78 live, PII-scrubbed liquidation notices across 4 official bank AMCs (BIDV AMC 15 · Agribank AMC 30 · VietinBank AMC 10 · MB AMC 23).',
+        'Built overview KPIs, official AMC quick-launch cards (strict HTTPS allowlist), multi-faceted filters (keyword, bank, category, province, price bracket, sort), and direct dgts.moj.gov.vn access.',
+      ],
+    },
+    ja: {
+      title: '銀行担保処分・競売資産ダッシュボード（/assets）を公開（公開案件78件取得済）',
+      items: [
+        '/assets（/tai-san-thanh-ly, /amc）を公開し、公式4行AMC（BIDV 15件・Agribank 30件・VietinBank 10件・MB 23件）から取得・PII除去済の78件を一覧化しました。',
+        '概要KPI、公式AMC直リンクカード、キーワード・銀行・種別・省都市・価格帯フィルター、並び替え機能を実装しました。',
+      ],
+    },
+  },
+  'v2.7.4.2': {
+    en: {
+      title: 'Wave 2 (/assets) Part 2: VietinBank & MB AMC Scrapers, Aggregator & GitHub Actions Sync',
+      items: [
+        'Completed all 4 official AMC scrapers with scripts/scrape-vietinbankamc.js and scripts/scrape-mbamc.js, unified in scripts/scrape-bank-assets.js (npm run scrape:assets) with transient failure fallback preservation.',
+        'Configured scheduled GitHub Actions workflow .github/workflows/sync-bank-assets.yml (Node 24 LTS) updating src/data/scraped/bank-assets.json while keeping 10/12 Vercel Free-Tier Functions.',
+      ],
+    },
+    ja: {
+      title: 'Wave 2（/assets）第2弾：VietinBank・MB AMCスクレイパー＆統合CI同期',
+      items: [
+        'scripts/scrape-vietinbankamc.js および scripts/scrape-mbamc.js を実装し、4行統合スクリプト scripts/scrape-bank-assets.js（通信失敗時の既存データ保護機能付き）を完成させました。',
+        '定期実行ワークフロー .github/workflows/sync-bank-assets.yml（Node 24 LTS）を追加し、Vercel関数の10/12制限を増やさず静的JSONを更新します。',
+      ],
+    },
+  },
+  'v2.7.4.1': {
+    en: {
+      title: 'Wave 2 (/assets) Part 1: BIDV AMC & Agribank AMC Scrapers with PoliteFetch + PII Scrubbing',
+      items: [
+        'Added scripts/scrape-bamc.js (BIDV AMC) parsing WordPress REST JSON with SSR HTML fallback while excluding vendor/appraisal selection notices.',
+        'Added scripts/scrape-agribankamc.js (Agribank AMC) cleanly separating collateral auctions and debt (DEBT) auctions through politeFetch & assetPiiScrubber.',
+      ],
+    },
+    ja: {
+      title: 'Wave 2（/assets）第1弾：BIDV AMC・Agribank AMC スクレイパー実装',
+      items: [
+        'scripts/scrape-bamc.js（BIDV AMC）を実装し、WP REST JSON＋HTMLフォールバック取得と業者選定通知の自動除外を実現しました。',
+        'scripts/scrape-agribankamc.js（Agribank AMC）を実装し、担保資産競売と債権売却（DEBT）を分離取得し、politeFetch・PII除去を適用しました。',
+      ],
+    },
+  },
+  'v2.7.4.0': {
+    en: {
+      title: 'Wave 2 Kickoff (/assets): Bank Liquidated Assets Schema, PII Scrubber & 4-AMC Allowlist',
+      items: [
+        'Established src/data/scraped/bank-assets.json schema and scripts/_lib/assetPiiScrubber.js to power the upcoming Vietnam Bank Liquidated Assets Dashboard (/assets across BIDV, Agribank, VietinBank & MB AMC).',
+        'Enforced strict HTTPS official 4-AMC domain allowlisting, vendor/appraisal notice exclusion, and automated personal debtor PII scrubbing (names, CCCD/CMND IDs, mobile phones, emails) compliant with Law 91/2025/QH15.',
+      ],
+    },
+    ja: {
+      title: 'Wave 2開始（/assets）：銀行担保・売却資産スキーマ、PIIマスキング＆4行AMC限定リスト',
+      items: [
+        '銀行担保・売却資産ダッシュボード（/assets：BIDV・Agribank・VietinBank・MB AMC）向けの src/data/scraped/bank-assets.json スキーマと scripts/_lib/assetPiiScrubber.js を整備しました。',
+        '公式4行AMCのHTTPSドメイン限定（Allowlist）、業者選定通知の除外、法律91/2025準拠の債務者個人情報（氏名・CCCD・携帯番号・メール）自動除去を実装しました。',
+      ],
+    },
+  },
+  'v2.7.3.5': {
+    en: {
+      title: 'Sync-3 & Legal L3: Client Cloud Sync Engine & Polite Scraper Guard',
+      items: [
+        'Implemented client sync engine src/utils/wealthCloudSync.js (pullWealthState, pushWealthState, 1500ms debounced scheduleWealthPush, deterministic 3-way mergeWealthStates preserving trees & higher house levels, Demo-safe skip) — completing Priority Wave 1.',
+        'Standardized ethical public data fetching via scripts/_lib/politeFetch.js enforcing robots.txt checks, transparent VnSavingProBot/2.7 User-Agent, and >= 2s per-host throttling across rate scrapers.',
+      ],
+    },
+    ja: {
+      title: 'Sync-3・法令L3：クライアント同期エンジン＆Polite Scraper Guard',
+      items: [
+        'クライアント同期エンジン src/utils/wealthCloudSync.js（pull/push、1500msデバウンス送信、樹木・住宅Lvを保護する3方向マージ mergeWealthStates、Demo除外）を実装し、Wave 1（v2.7.3.0〜.5）を完了しました。',
+        '公開データ取得を scripts/_lib/politeFetch.js に統合し、robots.txt検証・明示的 User-Agent（VnSavingProBot/2.7）・ホスト別2秒以上の待機を強制しました。',
+      ],
+    },
+  },
+  'v2.7.3.4': {
+    en: {
+      title: 'Sync-2: Serverless Cloud Wealth Sync API (wealth_sync & 409 Optimistic Locking)',
+      items: [
+        'Added server-only api/_lib/wealthSync.js and wired GET ?resource=wealth_sync + POST sync_wealth_state directly inside /api/ecosystem (preserving 10/12 Vercel Functions).',
+        'Enforced sync_version optimistic locking (409 Conflict returning serverState on stale writes), <= 64KB payload cap, Demo account write lock (403), and service_role persistence.',
+      ],
+    },
+    ja: {
+      title: 'Sync-2：サーバーレスCloud資産同期API（wealth_sync・409楽観的ロック）',
+      items: [
+        '/api/ecosystem 内にサーバー限定モジュール api/_lib/wealthSync.js を統合し、GET ?resource=wealth_sync と POST sync_wealth_state を実装しました（10/12 Vercel関数制限を維持）。',
+        'sync_version による楽観的ロック（競合時 409 Conflict＋serverState返却）、64KB上限、Demo書き込み禁止（403）、service_role 永続化を強制しています。',
+      ],
+    },
+  },
+  'v2.7.3.3': {
+    en: {
+      title: 'Sync-1: One-Time Cloud Wealth SQL Migration & 6 Hardened Storage Keys',
+      items: [
+        'Created the shared one-time SQL migration (user_wealth_state, household_collaborations.shared_garden_snapshot, and profiles.consent_accepted_at) locked strictly to service_role under Zero Direct Client DB Access.',
+        'Added 6 schema-validated encrypted keys in cryptoStorage.js (ISLAND_CONFIG_STATE, PASSBOOK_ARCHIVE_STATE, GOLD_PORTFOLIO_STATE, GOAL_BUCKETS_STATE, STREAK_STATE, QUEST_STATE) plus seamless legacy vnsaving_sky_island_config_v2 migration.',
+      ],
+    },
+    ja: {
+      title: 'Sync-1：Cloud資産同期SQLマイグレーション＆6種の暗号化ストレージキー追加',
+      items: [
+        'Zero Direct Client DB Accessを維持した service_role 専用の統合SQLマイグレーション（user_wealth_state、shared_garden_snapshot、profiles.consent_accepted_at）を追加しました。',
+        'cryptoStorage.js に6種の新規検証済み暗号化キー（ISLAND_CONFIG_STATE、PASSBOOK_ARCHIVE_STATE、GOLD_PORTFOLIO_STATE、GOAL_BUCKETS_STATE、STREAK_STATE、QUEST_STATE）および旧設定の自動移行機能を追加しました。',
+      ],
+    },
+  },
+  'v2.7.3.2': {
+    en: {
+      title: 'Legal L2: Self-Service Right to Erasure (delete_account) & Explicit Signup Consent',
+      items: [
+        'Added self-service permanent account & Cloud data deletion (Law 91/2025/QH15 Right to Erasure) via a 2-step confirmation modal (typing DELETE) on /profile backed by server-only delete_account calling Supabase Auth Admin service_role (Demo account strictly protected).',
+        'Added a mandatory unchecked-by-default explicit consent checkbox linking to /privacy & /terms and recording consent_accepted_at during account signup in AuthModal.',
+      ],
+    },
+    ja: {
+      title: '法令準拠L2：アカウント自己削除権（delete_account）＆新規登録時の明示的同意',
+      items: [
+        '法律91/2025/QH15に基づき、/profile から DELETE 入力による2段階確認で認証アカウントと全クラウドデータを完全削除できる機能を追加しました（サーバー限定 service_role API・Demoアカウントは保護）。',
+        '新規登録モーダル（AuthModal）に /privacy・/terms リンク付きの明示的同意チェックボックス（既定未チェック・consent_accepted_at記録）を必須化しました。',
+      ],
+    },
+  },
+  'v2.7.3.1': {
+    en: {
+      title: 'Legal L1.2: Trilingual /legal Center, Bank Non-Affiliation & Notice-Takedown',
+      items: [
+        'Launched the trilingual Legal Hub (/legal, /privacy, /terms, /notice-takedown) with 3 tabs: Law 91/2025/QH15 Privacy Policy, Terms & Financial Non-Advice Disclaimers, and Bank Non-Affiliation + 24–48h Notice-and-Takedown channel.',
+        'Added a prominent Bank Non-Affiliation disclaimer box and quick Footer links for Privacy, Terms, and Takedown across desktop and mobile views.',
+      ],
+    },
+    ja: {
+      title: '法令準拠L1.2：3言語対応 /legal 法務センター＆銀行独立宣言',
+      items: [
+        '3言語対応の法務センター（/legal、/privacy、/terms、/notice-takedown）を公開し、個人情報保護法91/2025/QH15方針・免責事項・銀行非提携および24〜48時間削除窓口を整備しました。',
+        'フッターに銀行独立宣言ボックスとプライバシー・規約・削除要請リンクを追加しました。',
+      ],
+    },
+  },
+  'v2.7.3.0': {
+    en: {
+      title: 'Legal L1: Strict Opt-In Cookie Consent & Law 91/2025/QH15 Compliance',
+      items: [
+        'Enforced Strict Opt-In cookies: isAnalyticsAllowed() now defaults to false when consent is unset, and all non-essential toggles in CookieBanner start unchecked until explicitly accepted.',
+        'Updated all personal data protection notices across /cic and the CIC/Home Loan engine from Decree 13/2023/ND-CP to Law 91/2025/QH15 & Decree 356/2025/ND-CP (effective 01/01/2026).',
+      ],
+    },
+    ja: {
+      title: '法令準拠L1：厳格オプトインCookie＆個人情報保護法91/2025/QH15対応',
+      items: [
+        '厳格オプトイン方式に移行：未同意時は isAnalyticsAllowed() を既定で false に変更し、CookieBanner の任意項目も初期状態では未チェックとしました。',
+        '/cic およびCIC・住宅ローンエンジン内の個人データ保護表示を政令13/2023から「個人情報保護法91/2025/QH15・政令356/2025（2026年1月1日施行）」へ更新しました。',
+      ],
+    },
+  },
   'v2.7.2.0': {
     en: {
       title: 'Defense-in-Depth Hardening: Anti-CPU DoS, Origin Guard, Timing-Safe Auth & Strict CSP',

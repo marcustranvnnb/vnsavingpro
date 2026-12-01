@@ -54,6 +54,7 @@ export function AuthForm({ initialMode = 'signin', externalError = '', onSuccess
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPass, setShowPass] = useState(false);
+  const [consentAccepted, setConsentAccepted] = useState(false);
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState(() =>
     externalError ? { tone: 'error', text: externalError } : null
@@ -74,6 +75,17 @@ export function AuthForm({ initialMode = 'signin', externalError = '', onSuccess
   }, [initialMode, passwordRecoveryMode]);
 
   const handleGoogle = async () => {
+    if (mode === 'signup' && !consentAccepted) {
+      setFeedback({
+        tone: 'error',
+        text: tx(
+          'Vui lòng tích chọn đồng ý Chính sách Bảo mật (Luật 91/2025/QH15) & Điều khoản sử dụng trước khi đăng ký.',
+          'Please tick the Privacy Policy (Law 91/2025/QH15) & Terms consent box before signing up.',
+          '登録前にプライバシーポリシー（法律91/2025）および利用規約への同意チェックを入れてください。'
+        ),
+      });
+      return;
+    }
     setBusy(true);
     setFeedback(null);
     try {
@@ -98,12 +110,23 @@ export function AuthForm({ initialMode = 'signin', externalError = '', onSuccess
         notify(tx('Đăng nhập thành công', 'Signed in successfully', 'ログインしました'));
         onSuccess?.();
       } else if (mode === 'signup') {
+        if (!consentAccepted) {
+          throw new Error(
+            tx(
+              'Vui lòng tích chọn đồng ý Chính sách Bảo mật (Luật 91/2025/QH15) & Điều khoản sử dụng.',
+              'Please agree to the Privacy Policy (Law 91/2025/QH15) & Terms of Use to register.',
+              '登録するにはプライバシーポリシー（法律91/2025）と利用規約への同意が必要です。'
+            )
+          );
+        }
         if (password.length < 6) {
           throw new Error(
             tx('Mật khẩu cần tối thiểu 6 ký tự.', 'Password must be at least 6 characters.', 'パスワードは6文字以上で入力してください。')
           );
         }
-        const data = await signUpWithEmail(email, password, fullName);
+        const data = await signUpWithEmail(email, password, fullName, {
+          consentAcceptedAt: new Date().toISOString(),
+        });
         if (data?.session) {
           notify(tx('Tạo tài khoản & đăng nhập thành công', 'Account created & signed in', 'アカウント作成・ログイン完了'));
           onSuccess?.();
@@ -383,6 +406,42 @@ export function AuthForm({ initialMode = 'signin', externalError = '', onSuccess
           </div>
         )}
 
+        {mode === 'signup' && (
+          <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-white/10 bg-white/[0.02] p-3 text-[11px] leading-relaxed text-zinc-300 transition hover:bg-white/[0.04]">
+            <input
+              type="checkbox"
+              checked={consentAccepted}
+              onChange={(e) => setConsentAccepted(e.target.checked)}
+              className="mt-0.5 size-4 shrink-0 accent-indigo-500"
+            />
+            <span>
+              {tx(
+                'Tôi đã đọc và đồng ý với ',
+                'I have read and agree to the ',
+                'VnSavingProの'
+              )}
+              <a
+                href="/privacy"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-indigo-300 underline hover:text-indigo-200"
+              >
+                {tx('Chính sách Bảo mật (Luật 91/2025/QH15)', 'Privacy Policy (Law 91/2025/QH15)', 'プライバシーポリシー（法律91/2025/QH15）')}
+              </a>
+              {tx(' & ', ' & ', ' および ')}
+              <a
+                href="/terms"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-indigo-300 underline hover:text-indigo-200"
+              >
+                {tx('Điều khoản sử dụng', 'Terms of Use', '利用規約')}
+              </a>
+              {tx(' của VnSavingPro.', ' of VnSavingPro.', 'に同意します。')}
+            </span>
+          </label>
+        )}
+
         {feedback && (
           <div
             className={`rounded-xl px-3 py-2.5 text-xs leading-relaxed ${
@@ -395,7 +454,12 @@ export function AuthForm({ initialMode = 'signin', externalError = '', onSuccess
           </div>
         )}
 
-        <Button type="submit" variant="primary" className="w-full" disabled={busy}>
+        <Button
+          type="submit"
+          variant="primary"
+          className="w-full"
+          disabled={busy || (mode === 'signup' && !consentAccepted)}
+        >
           {mode === 'signin' && (
             <>
               <LogIn className="size-4" />

@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { politeFetch } from './politeFetch.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 export const PROJECT_ROOT = path.resolve(__dirname, '../..');
@@ -33,39 +34,11 @@ export function getVietnamIsoTimestamp(date = new Date()) {
     .replace(' ', 'T') + '+07:00';
 }
 
-export async function fetchHtmlWithRetry(url, { retries = 2, timeoutMs = 15000 } = {}) {
-  let lastError = null;
-  for (let attempt = 0; attempt <= retries; attempt++) {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), timeoutMs);
-    try {
-      const res = await fetch(url, {
-        method: 'GET',
-        redirect: 'follow',
-        signal: controller.signal,
-        headers: {
-          'User-Agent':
-            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
-          'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
-          'Accept-Language': 'vi-VN,vi;q=0.9,en-US;q=0.8,en;q=0.7',
-          'Cache-Control': 'no-cache',
-        },
-      });
-      clearTimeout(timer);
-      if (!res.ok) {
-        throw new Error(`HTTP ${res.status} ${res.statusText}`);
-      }
-      const html = await res.text();
-      return { html, finalUrl: res.url || url, status: res.status };
-    } catch (err) {
-      clearTimeout(timer);
-      lastError = err;
-      if (attempt < retries) {
-        await new Promise((r) => setTimeout(r, 800 * (attempt + 1)));
-      }
-    }
-  }
-  throw lastError || new Error(`Failed to fetch ${url}`);
+export async function fetchHtmlWithRetry(
+  url,
+  { retries = 2, timeoutMs = 15000, respectRobots = true, minDelayMs = 2000 } = {}
+) {
+  return politeFetch(url, { retries, timeoutMs, respectRobots, minDelayMs });
 }
 
 function decodeHtmlEntities(str) {

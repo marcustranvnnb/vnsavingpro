@@ -1,7 +1,7 @@
 // ============================================================
 // SERVER-ONLY: VIETNAM CIC CREDIT HEALTH, PASSBOOK PLEDGE ARBITRAGE
 // & 2-STAGE HOME LOAN VS. RENT-AND-SAVE ENGINE
-// Zero PII (Decree 13/2023/ND-CP compliant)
+// Zero PII (Law 91/2025/QH15 & Decree 356/2025/ND-CP compliant)
 // ============================================================
 
 function clamp(v, min, max, fallback = min) {
@@ -571,9 +571,9 @@ export function calculateCicAndLoanBundle(payload = {}) {
     pledgeArbitrage,
     homeLoan,
     privacyNotice: lx(
-      'Tuân thủ Nghị định 13/2023/NĐ-CP: không thu thập CCCD hay số tài khoản ngân hàng. Kiểm tra báo cáo CIC chính thức miễn phí 1 lần/năm tại cic.gov.vn.',
-      'Decree 13/2023/ND-CP compliant: zero ID numbers or bank accounts collected. Verify official annual free report at cic.gov.vn.',
-      '政令13/2023準拠：国民IDや口座番号は一切収集しません。公式レポートはcic.gov.vnで年1回無料照会できます。'
+      'Tuân thủ Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15 & NĐ 356/2025/NĐ-CP: không thu thập CCCD hay số tài khoản ngân hàng. Kiểm tra báo cáo CIC chính thức miễn phí 1 lần/năm tại cic.gov.vn.',
+      'Law 91/2025/QH15 & Decree 356/2025/ND-CP compliant: zero ID numbers or bank accounts collected. Verify official annual free report at cic.gov.vn.',
+      'ベトナム個人情報保護法91/2025/QH15・政令356/2025準拠：国民IDや口座番号は一切収集しません。公式レポートはcic.gov.vnで年1回無料照会できます。'
     ),
   };
 }

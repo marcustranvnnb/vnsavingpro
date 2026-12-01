@@ -34,6 +34,7 @@ const pages = {
   cic: lazy(() => import('./pages/CicLoanSimulator.jsx')),
   garden: lazy(() => import('./pages/Garden.jsx')),
   rates: lazy(() => import('./pages/Rates.jsx')),
+  assets: lazy(() => import('./pages/BankAssets.jsx')),
   calculator: lazy(() => import('./pages/Calculator.jsx')),
   ladder: lazy(() => import('./pages/Ladder.jsx')),
   career: lazy(() => import('./pages/Career.jsx')),
@@ -43,10 +44,11 @@ const pages = {
   referral: lazy(() => import('./pages/Rates.jsx')),
   auth: lazy(() => import('./pages/Auth.jsx')),
   profile: lazy(() => import('./pages/Profile.jsx')),
+  legal: lazy(() => import('./pages/Legal.jsx')),
 };
 
 function Shell() {
-  const { route, params } = useRoute();
+  const { route, params, pathname } = useRoute();
   const { user, profile, passwordRecoveryMode, getAccessToken } = useAuth();
   const { mode, duoPosture, isTabletSplit, isPreviewConstrained } = useDisplayMode();
   const [dataOpen, setDataOpen] = useState(false);
@@ -150,7 +152,7 @@ function Shell() {
         {Page ? (
           <Suspense fallback={<PageSkeleton />}>
             <PageContainer key={route} className={`animate-rise ${pageVerticalClass}`}>
-              <Page params={params} />
+              <Page params={params} pathname={pathname} onOpenCookies={() => setCookieOpen(true)} />
             </PageContainer>
           </Suspense>
         ) : (

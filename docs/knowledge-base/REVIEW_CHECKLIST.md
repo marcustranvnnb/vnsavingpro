@@ -4,6 +4,86 @@ Use this document whenever reviewing the codebase, auditing financial calculatio
 
 ---
 
+## 0x. Completed in Version 2.7.4.5 (2026-12-01 — Wave 2 `/assets` Complete: Automated PII & 4-AMC Allowlist Audit Gate)
+
+- [x] **Automated Legal L4 Audit Gate ([scripts/audit-bank-assets.js](../../scripts/audit-bank-assets.js), [package.json](../../package.json), [.github/workflows/sync-bank-assets.yml](../../.github/workflows/sync-bank-assets.yml))**: Implemented `auditBankAssetsPayload()` (Law `37/2024` & `91/2025` disclosures, `100%` HTTPS 4-AMC allowlist, zero residual PII, zero vendor notices, zero duplicates, zero HTML/entity leaks) and `auditBankAssetsSourceFiles()` (`BankAssets.jsx` safety & zero `<textarea>` UGC check, zero copyrighted bank logos in `public/`, zero outdated Decree `13/2023` in runtime `src/` & `api/`, and `10/12` Vercel function cap), exposed via `npm run audit:assets` and gated inside `sync-bank-assets.yml`.
+
+---
+
+## 0w. Completed in Version 2.7.4.4 (2026-12-01 — Wave 2 `/assets` Step 5: 1-Click Bridges `/assets → /plan` & `/cic` + Law `37/2024/QH15` Checklist)
+
+- [x] **Pure Bridge & Law `37/2024/QH15` Checklist Module ([src/utils/assetBridge.js](../../src/utils/assetBridge.js))**: Implemented `computeAuctionFinancialPreview` (`5%–20%` Art. 39 deposit bounds + `30%`/`70%` financing split), `buildPlannerBridgePayload` (`TARGET_AMOUNT` clamped `50M–500B` VND), `buildCicLoanBridgePayload` (`home_loan` tab, `7Y` for vehicles / `20Y` for real estate), and trilingual `LAW_37_2024_CHECKLIST_ITEMS` (6 checks citing Law `37/2024/QH15` & Law `91/2025/QH15`).
+- [x] **1-Click Card Bridges, Checklist Card & Modal ([src/pages/BankAssets.jsx](../../src/pages/BankAssets.jsx), [src/pages/Planner.jsx](../../src/pages/Planner.jsx), [src/pages/CicLoanSimulator.jsx](../../src/pages/CicLoanSimulator.jsx))**: Wired `Lập quỹ cọc 20%` (`/plan`) and `Mô phỏng vay` (`/cic`) on priced assets, added inline `5%–20%` earnest-money preview, interactive 6-step due-diligence section & contextual modal (zero UGC comments per Decree `147/2024/NĐ-CP`), and dismissible bridge Callout banners inside `/plan` and `/cic` while keeping `bridgedFromAsset` isolated from `CIC_LOAN_STATE` & `/api/calculate`.
+
+---
+
+## 0v. Completed in Version 2.7.4.3 (2026-12-01 — Wave 2 `/assets` Step 4: Dashboard UI `BankAssets.jsx` & 78 Live Verified 4-AMC Listings)
+
+- [x] **Trilingual `/assets` Dashboard UI ([src/pages/BankAssets.jsx](../../src/pages/BankAssets.jsx), [src/tools.js](../../src/tools.js), [src/App.jsx](../../src/App.jsx))**: Built `/assets` (`/tai-san-thanh-ly`, `/liquidation`, `/amc`) with 4 KPI `Stat` cards, 4 official AMC portal cards, search/bank/category/province/price/sort filters, Law `91/2025` & `37/2024` reference Callout, `isSafeAmcUrl` client guard, zero copyrighted logos, and zero UGC comments (Decree `147/2024/NĐ-CP`).
+- [x] **Live 4-AMC Scrape & Scrubber Polish ([scripts/_lib/assetPiiScrubber.js](../../scripts/_lib/assetPiiScrubber.js), [src/data/scraped/bank-assets.json](../../src/data/scraped/bank-assets.json))**: Populated `78` live PII-scrubbed items (`15` BIDV AMC + `30` Agribank AMC + `10` VietinBank AMC + `23` MB AMC), decoded numeric HTML entities, removed truncated tag fragments, extracted Agribank auction dates & MB AMC real summary prices, and scrubbed ALL-CAPS / Unicode individual customer names (`Ý`, `KHÁCH HÀNG ...`).
+
+---
+
+## 0u. Completed in Version 2.7.4.2 (2026-12-01 — Wave 2 `/assets` Step 3: VietinBank & MB AMC Scrapers, Aggregator & GitHub Actions Workflow)
+
+- [x] **Wave 2 AMC Scrapers & CI Automation ([scripts/scrape-vietinbankamc.js](../../scripts/scrape-vietinbankamc.js), [scripts/scrape-mbamc.js](../../scripts/scrape-mbamc.js), [scripts/scrape-bank-assets.js](../../scripts/scrape-bank-assets.js), [.github/workflows/sync-bank-assets.yml](../../.github/workflows/sync-bank-assets.yml))**: Completed all 4 official AMC scrapers (`bamc`, `agribankamc`, `vietinbankamc`, `mbamc`), added `aggregateBankAssets()` with transient-failure fallback preservation + strict `validateBankAssetsPayload()` gate, wired `"scrape:assets"` in `package.json`, and scheduled Node 24 CI sync preserving `10/12` Vercel functions.
+
+---
+
+## 0t. Completed in Version 2.7.4.1 (2026-12-01 — Wave 2 `/assets` Step 2: BIDV AMC & Agribank AMC Scrapers)
+
+- [x] **Wave 1 AMC Scrapers ([scripts/scrape-bamc.js](../../scripts/scrape-bamc.js), [scripts/scrape-agribankamc.js](../../scripts/scrape-agribankamc.js))**: Implemented `parseBamcWpPosts` + `parseBamcHtml` fallback for BIDV AMC (excluding vendor selection notices) and `parseAgribankAmcHtml` separating collateral auctions from debt auctions (`DEBT`) for Agribank AMC, routed via `politeFetch` + `normalizeAssetRecord`.
+
+---
+
+## 0s. Completed in Version 2.7.4.0 (2026-12-01 — Wave 2 `/assets` Step 1: Schema, Legal L4 PII Scrubber & 4-AMC Allowlist)
+
+- [x] **PII Scrubber & 4-AMC Domain Allowlist ([scripts/_lib/assetPiiScrubber.js](../../scripts/_lib/assetPiiScrubber.js), [src/data/scraped/bank-assets.json](../../src/data/scraped/bank-assets.json))**: Created initial structured JSON schema + normalizer (`normalizeAssetRecord`, `validateBankAssetsPayload`, `parseVietnamesePriceVnd`, `extractProvince`, `classifyAssetType`) enforcing Law `91/2025/QH15` debtor PII redaction, non-asset vendor notice filtering, and strict HTTPS domain allowlist (`bamc.com.vn`, `agribankamc.com`, `vietinbankamc.vn`, `mbamc.com.vn`).
+
+---
+
+## 0r. Completed in Version 2.7.3.5 (2026-12-01 — Sync-3 & Legal L3: Client Sync Engine & Polite Scraper Guard · Priority Wave 1 Complete)
+
+- [x] **Client Cloud Wealth Sync Engine ([src/utils/wealthCloudSync.js](../../src/utils/wealthCloudSync.js))**: Added `pullWealthState`, `pushWealthState`, `scheduleWealthPush` (`1500ms` debounce coalescing), `mergeWealthStates` (tree union by ID, `checkIns` dedup, `Math.max(builtHouseLevel)`, passbook/FX/gold/streak union), Demo-safe skip, and `WEALTH_CLOUD_HYDRATED_EVENT` / `WEALTH_SYNC_STATUS_EVENT` dispatchers.
+- [x] **Shared Polite Scraper Guard ([scripts/_lib/politeFetch.js](../../scripts/_lib/politeFetch.js), [scripts/_lib/rateUpdater.js](../../scripts/_lib/rateUpdater.js))**: Enforced RFC-9309 `robots.txt` checks, transparent `VnSavingProBot/2.7` User-Agent, and `>= 2000ms` per-host throttling across all existing bank rate scrapers (`fetchHtmlWithRetry`).
+
+---
+
+## 0q. Completed in Version 2.7.3.4 (2026-12-01 — Sync-2: Serverless `wealth_sync` API & `409` Optimistic Locking)
+
+- [x] **Server-Only Wealth Sync Engine ([api/_lib/wealthSync.js](../../api/_lib/wealthSync.js), [api/ecosystem.js](../../api/ecosystem.js))**: Implemented `GET /api/ecosystem?resource=wealth_sync` and `POST /api/ecosystem` (`action: 'sync_wealth_state'`) preserving `10/12` Vercel functions, sanitizing all 9 wealth fields, enforcing `<= 64KB` payload bounds (`413`), protecting Demo accounts (`403`), and checking `expectedVersion` optimistic locking (`409 Conflict` returning `serverState` + atomic `sync_version` patch or `forceOverwrite`).
+
+---
+
+## 0p. Completed in Version 2.7.3.3 (2026-12-01 — Sync-1: One-Time SQL Migration & 6 Hardened Storage Keys)
+
+- [x] **One-Time Cloud Wealth Sync SQL Migration ([20261201_v273_wealth_cloud_sync.sql](../../supabase/migrations/20261201_v273_wealth_cloud_sync.sql), [supabase/schema.sql](../../supabase/schema.sql))**: Added `public.user_wealth_state` (`wealth_trees`, `island_config`, `active_passbooks`, `passbook_archive`, `fx_portfolio`, `gold_portfolio`, `goal_buckets`, `streak_state`, `quest_state`, `sync_version`), `household_collaborations.shared_garden_snapshot`, and `profiles.consent_accepted_at`, strictly locked to `service_role` with Zero Direct Client DB Access.
+- [x] **6 Hardened Keys & Safe Legacy Migration ([src/utils/cryptoStorage.js](../../src/utils/cryptoStorage.js))**: Added strict validators for `ISLAND_CONFIG_STATE`, `PASSBOOK_ARCHIVE_STATE`, `GOLD_PORTFOLIO_STATE`, `GOAL_BUCKETS_STATE`, `STREAK_STATE`, and `QUEST_STATE` plus `migrateLegacyIslandConfig()` (automatically sealing `vnsaving_sky_island_config_v2` on load while keeping the legacy key readable until `v2.7.5.0`, and wiping it inside `clearAll()`).
+- [ ] **Manual Owner SQL Action (`gvgyztwpjvjvztwhwnue`)**: Paste and run [20261201_v273_wealth_cloud_sync.sql](../../supabase/migrations/20261201_v273_wealth_cloud_sync.sql) once in Supabase SQL Editor.
+
+---
+
+## 0o. Completed in Version 2.7.3.2 (2026-12-01 — Legal L2: Self-Service Right to Erasure & Explicit Signup Consent)
+
+- [x] **Server-Only Account Erasure (`delete_account`) ([api/_lib/supabase.js](../../api/_lib/supabase.js), [api/ecosystem.js](../../api/ecosystem.js))**: Added `sbAdminDeleteUser(userId)` using `service_role` Auth Admin `DELETE /auth/v1/admin/users/:id`, requiring trusted origin, Bearer JWT, and explicit `confirmText` (`DELETE`), while protecting `demo@vnsavingpro.vn` (`403`) and clearing in-memory caches.
+- [x] **Profile 2-Step Delete Modal & Auth Explicit Consent ([src/contexts/AuthContext.jsx](../../src/contexts/AuthContext.jsx), [src/pages/Profile.jsx](../../src/pages/Profile.jsx), [src/components/AuthModal.jsx](../../src/components/AuthModal.jsx))**: Added Danger Zone 2-step confirmation `<Modal>` + `deleteAccount()` (clearing Cloud + `cryptoStorage`) and mandatory unchecked explicit consent checkbox linking to `/privacy` & `/terms` (`consent_accepted_at` metadata).
+
+---
+
+## 0n. Completed in Version 2.7.3.1 (2026-12-01 — Legal L1.2: Trilingual `/legal` Hub, Bank Non-Affiliation & Notice-Takedown)
+
+- [x] **Trilingual Legal Hub ([src/pages/Legal.jsx](../../src/pages/Legal.jsx), [src/tools.js](../../src/tools.js), [src/state.jsx](../../src/state.jsx), [src/App.jsx](../../src/App.jsx))**: Added `/legal` (aliases `/privacy`, `/terms`, `/phap-ly`, `/bao-mat`, `/dieu-khoan`, `/notice-takedown`) with URL-synced 3-tab interface (`Privacy 91/2025`, `Terms & Disclaimers`, `Bank Non-Affiliation & 24–48h Takedown`).
+- [x] **Bank Non-Affiliation Footer ([src/components/Layout.jsx](../../src/components/Layout.jsx))**: Added prominent independence disclaimer and Footer legal navigation links across responsive layouts.
+
+---
+
+## 0m. Completed in Version 2.7.3.0 (2026-12-01 — Legal L1: Strict Opt-In Cookie Consent & Law `91/2025/QH15`)
+
+- [x] **Strict Opt-In Cookie Consent ([src/utils/cookieManager.js](../../src/utils/cookieManager.js), [src/components/CookieBanner.jsx](../../src/components/CookieBanner.jsx))**: Switched `isAnalyticsAllowed()` to return `false` when `consent === null`, initialized non-essential preference and analytics toggles to `false` (unchecked by default), and updated trilingual banner/modal notices for Law `91/2025/QH15` & Decree `356/2025/NĐ-CP`.
+- [x] **Vietnam 2026 Statutory Citations ([src/pages/CicLoanSimulator.jsx](../../src/pages/CicLoanSimulator.jsx), [api/_lib/cicAndLoanVietnam.js](../../api/_lib/cicAndLoanVietnam.js))**: Replaced all outdated Decree `13/2023/NĐ-CP` mentions across `vi`/`en`/`ja` copy and server comments with **Law `91/2025/QH15` & Decree `356/2025/NĐ-CP`** (`01/01/2026`).
+
+---
+
 ## 0l. Completed in Version 2.7.2.0 (2026-11-27 — Tier 2 Defense-in-Depth Hardening)
 
 - [x] **Shared Security Guard & Timing-Safe Verification ([api/_lib/security.js](../../api/_lib/security.js))**: Replaced `===` secret checks across `cron/sync-rates`, `quota-status`, `feedback`, `rates`, and `fx` with SHA-256 `timingSafeEqual`; added `isTrustedOrigin` cross-site CSRF/leeching defense and `applyApiSecurityHeaders` across all 10 API functions.
@@ -179,3 +259,33 @@ Use this document whenever reviewing the codebase, auditing financial calculatio
 - **Vietnam Financial Advisor & Wealth Butler Connector (`/advisors`)**: Verified advisor directory (`FIDT`, `FinPeace`, `AFA Capital`, VWA/CFP/CFA independents) with 1-click anonymized read-only snapshot sharing; full benchmark & architecture in [PRODUCT_ROADMAP_CIC_AND_ADVISORS.md](./PRODUCT_ROADMAP_CIC_AND_ADVISORS.md).
 - **Multi-Goal Portfolio Tracking**: Allow users to track multiple active savings books (e.g., entering actual start dates and maturity dates) with maturity reminders.
 - **Automated Unit Tests**: Add Vitest suite for `api/_lib/calculator.js` and `api/_lib/feasibilityEvaluator.js`.
+
+---
+
+## 4. Active Re-Sequenced `v2.7` Roadmap (`v2.7.3.0` → `v2.7.20.0` — 18 Planned Releases)
+
+Full technical & legal blueprints in [PHASE1_V27_ENHANCEMENT_PLAN.md](./PHASE1_V27_ENHANCEMENT_PLAN.md) and [LEGAL_AND_COMPLIANCE_ROADMAP.md](./LEGAL_AND_COMPLIANCE_ROADMAP.md).
+
+### Priority Wave 1 & Wave 2 — Legal Compliance, Cloud Sync Core & Bank Liquidated Assets (`/assets`) (`v2.7.3.x` → `v2.7.4.x`)
+- [x] **`v2.7.3.x`** *(Priority 1 · `v2.7.3.0–.5` ✅ Wave 1 Complete)*: **Legal Compliance (L1–L3) & Cloud Wealth Sync Foundation** — strict opt-in cookie (`cookieManager.js`), Law `91/2025/QH15` + Decree `356/2025/NĐ-CP` citations, trilingual `/legal` center & bank non-affiliation footer, self-service Right to Erasure (`delete_account`) + explicit signup consent, one-time SQL migration (`user_wealth_state` + `shared_garden_snapshot` + `consent_accepted_at`), optimistic-locked `wealth_sync` API, 6 hardened keys in `cryptoStorage.js`, `wealthCloudSync.js`, & `scripts/_lib/politeFetch.js`. *(Next up: Priority Wave 2 `v2.7.4.0` Bank Liquidated Assets `/assets`.)*
+- [ ] **`v2.7.4.x`** *(Priority 2 · `v2.7.4.0–.3` ✅ Done · Next `v2.7.4.4`→`.5`)*: **Vietnam Bank Liquidated Assets Dashboard (`/assets`) & Legal L4** *(replaces Big4)* — ~~`v2.7.4.0` PII Scrubber & allowlist; `v2.7.4.1–.2` all 4 AMC scrapers & CI workflow; `v2.7.4.3` `/assets` Dashboard UI with 78 live listings~~; remaining: `/plan` + `/cic` bridges & Law `37/2024/QH15` due-diligence checklist (`.4`), and PII/allowlist audit tests (`.5`).
+
+### Wave 3 — Auto Cloud Sync, Passbooks v2, Multi-Goal & Co-op Sky Island (`v2.7.5.x` → `v2.7.13.x`)
+- [ ] **`v2.7.5.x`** (`.0`→`.4`): Multi-Device Sky Island 2.5D & 8-Stage Trees Auto Sync (HUD Sync Pill + 3-way Conflict Resolver Modal).
+- [ ] **`v2.7.6.x`** (`.0`→`.2`): Auto Cloud Sync for Real Passbooks & FX Portfolio + 1-Click Cloud Restore (`DataModal.jsx`).
+- [ ] **`v2.7.7.x`** (`.0`→`.3`): Real Passbooks Tracker v2 — Edit Passbook, 1-Click TT14 Rollover & Archived Settled Passbooks tab.
+- [ ] **`v2.7.8.x`** (`.0`→`.2`): Smart Maturity Alerts (`<=7d`) & Unwatered Tree (`>30d`) Reminder Center + recurring monthly `.ics`.
+- [ ] **`v2.7.9.x`** (`.0`→`.2`): 2-Way Passbook ↔ Wealth Tree Auto-Link (`linkedTreeId`, `syncedPassbookIds` dedup, burst FX & auto House Lv.2–5 check).
+- [ ] **`v2.7.10.x`** (`.0`→`.2`): Multi-Goal Parallel Buckets (`2–5` buckets = 100%) in `/plan` → Batch Plant onto unlocked Sky Island plots.
+- [ ] **`v2.7.11.x`** (`.0`→`.2`): Couple & Family Co-op Sky Island — Part 1 (`sync_garden` RBAC blocking `viewer` + Personal ↔ Shared HUD toggle).
+- [ ] **`v2.7.12.x`** (`.0`→`.2`): Couple & Family Co-op Sky Island — Part 2 (Named Co-op Activity Feed `<=30`, Partner 1 vs. 2 Ratio Bar & Household Badges).
+- [ ] **`v2.7.13.x`** (`.0`→`.2`): Monthly Saving Streak, Net Worth Timeline Chart, Automated `tests/phase1-v27-suite.test.mjs` & `ARCHITECTURE.md` sync.
+
+### Wave 4 — Gold 9999, Safe-Asset Mix, Tet Bonus Tax, PWA, Share Card, Advisor Brief & Graduation (`v2.7.14.x` → `v2.7.20.x`)
+- [ ] **`v2.7.14.x`** (`.0`→`.2`): Gold 9999 & SJC Basket (`/fx?include=gold` + `GOLD_PORTFOLIO_STATE` Cloud Sync + Gold slice in `360° Net Worth`).
+- [ ] **`v2.7.15.x`** (`.0`→`.1`): Safe-Asset Mix Simulator (`/plan` blend of VND Term Deposits + Gold + FX vs. Fisher inflation baseline).
+- [ ] **`v2.7.16.x`** (`.0`→`.1`): 13th-Month Salary, Tet Bonus & Annual 2026 PIT Reconciliation (`/salary` under `NQ 110/2025` & `Luật 109/2025`) + 1-click garden bonus.
+- [ ] **`v2.7.17.x`** (`.0`→`.2`): Installable PWA (`manifest.webmanifest` + `sw.js` caching `public/assets/garden/*`, strict network-only for `/api/*`).
+- [ ] **`v2.7.18.x`** (`.0`→`.1`): Privacy-Safe Sky Island & Milestone Share Card (Canvas PNG `1080×1350` / `1200×630`, VND hidden by default).
+- [ ] **`v2.7.19.x`** (`.0`→`.1`): 1-Click Anonymous Financial Brief (**Law `91/2025/QH15`** compliant) & 7-Day Read-Only Advisor Token (`/ecosystem` Beta + Profile Action Checklist).
+- [ ] **`v2.7.20.x`** (`.0`→`.2`): Branch `v2.7` Graduation — Miu Vang Monthly Quests, Modular Refactor (`Planner.jsx` & `api/ecosystem.js`) & GitHub Actions CI Quality Gate before `v2.8.0.0`.

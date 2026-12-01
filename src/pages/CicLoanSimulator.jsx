@@ -11,6 +11,7 @@ import {
   ShieldCheck,
   Sparkles,
   TrendingUp,
+  X,
 } from 'lucide-react';
 import { AdaptiveGrid, WorkspaceSplit } from '../components/AdaptiveLayout.jsx';
 import { FeedbackWidget } from '../components/FeedbackWidget.jsx';
@@ -34,7 +35,7 @@ import {
 } from '../components/ui.jsx';
 import { useAuth } from '../contexts/AuthContext.jsx';
 import { useI18n } from '../i18n/index.jsx';
-import { href, useRates, useToast } from '../state.jsx';
+import { href, navigate, useRates, useToast } from '../state.jsx';
 import {
   consumeToolRestoreState,
   loadActivePassbooks,
@@ -137,7 +138,7 @@ const INITIAL_RESULT = {
     summaryNote: 'Kết quả tham khảo ban đầu — bấm Chạy mô hình để tính chính xác theo số liệu của bạn.',
   },
   privacyNotice:
-    'Tuân thủ Nghị định 13/2023/NĐ-CP: không thu thập CCCD hay số tài khoản ngân hàng. Kiểm tra báo cáo CIC chính thức miễn phí 1 lần/năm tại cic.gov.vn.',
+    'Tuân thủ Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15 & NĐ 356/2025/NĐ-CP: không thu thập CCCD hay số tài khoản ngân hàng. Kiểm tra báo cáo CIC chính thức miễn phí 1 lần/năm tại cic.gov.vn.',
 };
 
 export default function CicLoanSimulator() {
@@ -148,13 +149,20 @@ export default function CicLoanSimulator() {
 
   const initialRestored = useMemo(() => consumeToolRestoreState('cic'), []);
   const [tab, setTab] = useState(() => (initialRestored?.activeTab === 'home_loan' ? 'home_loan' : 'cic_pledge'));
+  const [bridgedAsset, setBridgedAsset] = useState(() => initialRestored?.bridgedFromAsset || null);
 
   const [state, setState] = useState(() => {
-    if (initialRestored && Object.keys(initialRestored).length > 0) {
-      return { ...DEFAULT_CIC_LOAN_STATE, ...initialRestored };
-    }
     const saved = loadSavedCicLoanState();
-    if (saved && Object.keys(saved).length > 0) {
+    const hasSaved = saved && Object.keys(saved).length > 0;
+    if (initialRestored && Object.keys(initialRestored).length > 0) {
+      const { bridgedFromAsset: _ignoredAsset, activeTab: _ignoredTab, ...restoredFields } = initialRestored;
+      return {
+        ...DEFAULT_CIC_LOAN_STATE,
+        ...(hasSaved ? saved : {}),
+        ...restoredFields,
+      };
+    }
+    if (hasSaved) {
       return { ...DEFAULT_CIC_LOAN_STATE, ...saved };
     }
     const plan = loadSavedPlannerState();
@@ -235,7 +243,7 @@ export default function CicLoanSimulator() {
     <div className="space-y-6">
       <PageHeader
         icon={Landmark}
-        eyebrow={tx('Không thu thập CCCD · Nghị định 13/2023/NĐ-CP', 'Zero-PII Simulation · Decree 13 Compliant', '個人情報不要・政令13/2023準拠')}
+        eyebrow={tx('Không thu thập CCCD · Luật 91/2025/QH15', 'Zero-PII Simulation · Law 91/2025/QH15', '個人情報不要・個人情報保護法91/2025準拠')}
         title={tx('Sức Khỏe Tín Dụng CIC & Mô Phỏng Vay Mua Nhà 2 Giai Đoạn', 'CIC Credit Health & 2-Stage Home Loan Simulator', 'CIC信用スコア＆2段階金利住宅ローン比較')}
         description={tx(
           'Ước tính điểm CIC (403–706 · Hạng 1–10), so sánh Vay cầm cố sổ tiết kiệm vs. Phá sổ sớm, và giải bài toán Mua nhà (Ưu đãi + Thả nổi) hay Thuê nhà gửi tiết kiệm.',
@@ -259,6 +267,44 @@ export default function CicLoanSimulator() {
           </div>
         }
       />
+
+      {bridgedAsset && (
+        <Callout icon={Building2} tone="brand">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="space-y-1 text-xs">
+              <div className="font-semibold text-indigo-200">
+                {tx(
+                  `Đang mô phỏng vay cho tài sản từ ${bridgedAsset.bankName || 'AMC Ngân hàng'}`,
+                  `Simulating loan for asset from ${bridgedAsset.bankName || 'Bank AMC'}`,
+                  `${bridgedAsset.bankName || '銀行AMC'} の競売資産ローン試算中`
+                )}
+              </div>
+              <p className="text-zinc-200">{bridgedAsset.title}</p>
+              <div className="text-[11px] tabular-nums text-zinc-400">
+                {tx('Giá tham khảo:', 'Reference price:', '参考価格:')}{' '}
+                <strong className="text-white">{vnd(state.assetPrice, lang)}</strong> ·{' '}
+                {tx('Trả trước (30%):', 'Down payment (30%):', '頭金 (30%):')}{' '}
+                <strong className="text-emerald-300">{vnd(state.downPayment, lang)}</strong> ·{' '}
+                {tx('Thời hạn:', 'Term:', '期間:')} <strong className="text-white">{state.loanYears}N</strong>
+              </div>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <Button type="button" size="sm" variant="secondary" onClick={() => navigate('/assets')}>
+                {tx('← Quay lại /assets', '← Back to /assets', '← /assets へ戻る')}
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                aria-label={tx('Đóng thông báo', 'Dismiss', '閉じる')}
+                onClick={() => setBridgedAsset(null)}
+              >
+                <X className="size-3.5" />
+              </Button>
+            </div>
+          </div>
+        </Callout>
+      )}
 
       <WorkspaceSplit
         resultId="cic-results"
@@ -415,8 +461,8 @@ export default function CicLoanSimulator() {
                   label={tx('Giá trị tài sản (Nhà / Xe)', 'Target Asset Price', '物件・資産価格')}
                   value={state.assetPrice}
                   onChange={(v) => setField('assetPrice', v)}
-                  min={200_000_000}
-                  max={20_000_000_000}
+                  min={50_000_000}
+                  max={Math.max(20_000_000_000, Number(state.assetPrice) || 20_000_000_000)}
                   step={50_000_000}
                   presets={[800_000_000, 1_800_000_000, 2_400_000_000, 4_000_000_000].map((v) => ({ value: v, label: chip(v, lang) }))}
                 />

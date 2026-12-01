@@ -4,6 +4,145 @@ All notable architectural changes, reviews, and configuration updates are record
 
 ---
 
+## [2026-12-01] — Version 2.7.4.5: Wave 2 (`/assets`) Complete — Automated PII & 4-AMC Allowlist Audit Gate
+
+- **Request**: Ship `v2.7.4.5` adding an automated Legal L1–L4 & 4-AMC allowlist audit gate before bundling/pushing Wave 1 + Wave 2 under Option B.
+- **Changes Implemented**:
+  - **Version Bump (`v2.7.4.5`)**: Ran `node scripts/bump-version.js build`, updating [src/version.json](../../src/version.json), [package.json](../../package.json), and prepending trilingual `v2.7.4.5` highlights in [src/tools.js](../../src/tools.js).
+  - **Automated Audit Gate ([scripts/audit-bank-assets.js](../../scripts/audit-bank-assets.js), [package.json](../../package.json), [.github/workflows/sync-bank-assets.yml](../../.github/workflows/sync-bank-assets.yml))**: Added `auditBankAssetsPayload` + `auditBankAssetsSourceFiles` (`npm run audit:assets`) and enforced it prior to commits in `sync-bank-assets.yml`.
+
+---
+
+## [2026-12-01] — Version 2.7.4.4: Wave 2 (`/assets`) Step 5 — 1-Click Ecosystem Bridges & Law `37/2024/QH15` Checklist
+
+- **Request**: Ship `v2.7.4.4` connecting `/assets` to `/plan` (deposit target) and `/cic` (mortgage/loan simulator) alongside an interactive Amended Property Auction Law `37/2024/QH15` due-diligence checklist.
+- **Changes Implemented**:
+  - **Version Bump (`v2.7.4.4`)**: Ran `node scripts/bump-version.js build`, updating [src/version.json](../../src/version.json), [package.json](../../package.json), and prepending trilingual `v2.7.4.4` highlights in [src/tools.js](../../src/tools.js).
+  - **Pure Bridge & Legal Helper ([src/utils/assetBridge.js](../../src/utils/assetBridge.js))**: Added DOM-free `computeAuctionFinancialPreview`, `buildPlannerBridgePayload`, `buildCicLoanBridgePayload`, and 6-item trilingual `LAW_37_2024_CHECKLIST_ITEMS` (`0` extra Vercel functions).
+  - **UI & Cross-Tool Restoration ([src/pages/BankAssets.jsx](../../src/pages/BankAssets.jsx), [src/pages/Planner.jsx](../../src/pages/Planner.jsx), [src/pages/CicLoanSimulator.jsx](../../src/pages/CicLoanSimulator.jsx))**: Added 1-click `/plan` & `/cic` handoffs via `saveToolRestoreState`, inline `5%–20%` earnest-money preview, interactive Law `37/2024/QH15` checklist card & contextual modal (zero UGC per Decree `147/2024/NĐ-CP`), widened `CicLoanSimulator` `assetPrice` lower bound (`50M`), stripped `bridgedFromAsset` before state persistence/API calls, and rendered dismissible bridge Callouts with `← /assets` navigation.
+
+---
+
+## [2026-12-01] — Version 2.7.4.3: Wave 2 (`/assets`) Step 4 — Dashboard UI `BankAssets.jsx` & 78 Live Verified Listings
+
+- **Request**: Ship `v2.7.4.3` building the trilingual `/assets` Dashboard UI and populating `src/data/scraped/bank-assets.json` with live curated 4-AMC listings.
+- **Changes Implemented**:
+  - **Version Bump (`v2.7.4.3`)**: Ran `node scripts/bump-version.js build`, updating [src/version.json](../../src/version.json), [package.json](../../package.json), and prepending trilingual `v2.7.4.3` highlights in [src/tools.js](../../src/tools.js).
+  - **Trilingual `/assets` Dashboard ([src/pages/BankAssets.jsx](../../src/pages/BankAssets.jsx), [src/tools.js](../../src/tools.js), [src/App.jsx](../../src/App.jsx))**: Built KPIs, official AMC quick-launch cards, multi-faceted filters (search, bank, asset type, province, price bracket, sort), `isSafeAmcUrl` HTTPS allowlist guard, zero copyrighted logos, and zero UGC comment sections.
+  - **Live 4-AMC Scrape & Parser Refinement ([scripts/_lib/assetPiiScrubber.js](../../scripts/_lib/assetPiiScrubber.js), [scripts/scrape-{bamc,vietinbankamc,mbamc,bank-assets}.js](../../scripts/scrape-bank-assets.js), [src/data/scraped/bank-assets.json](../../src/data/scraped/bank-assets.json))**: Synced `78` live PII-scrubbed records (`15` BIDV AMC, `30` Agribank AMC, `10` VietinBank AMC, `23` MB AMC) with decoded numeric entities, cleaned HTML fragments, detail-only URL filters, and Law `91/2025/QH15` PII redaction.
+
+---
+
+## [2026-12-01] — Version 2.7.4.2: Wave 2 (`/assets`) Part 2 — VietinBank & MB AMC Scrapers, Aggregator & CI Sync
+
+- **Request**: Ship `v2.7.4.2` completing all 4 official bank AMC scrapers and automating scheduled updates into static JSON without adding Vercel Serverless Functions.
+- **Changes Implemented**:
+  - **Version Bump (`v2.7.4.2`)**: Ran `node scripts/bump-version.js build`, updating [src/version.json](../../src/version.json), [package.json](../../package.json), and prepending trilingual `v2.7.4.2` highlights in [src/tools.js](../../src/tools.js).
+  - **Wave 2 Scrapers & Aggregator ([scripts/scrape-vietinbankamc.js](../../scripts/scrape-vietinbankamc.js), [scripts/scrape-mbamc.js](../../scripts/scrape-mbamc.js), [scripts/scrape-bank-assets.js](../../scripts/scrape-bank-assets.js))**: Parsed VietinBank AMC and MB AMC SSR pages through `politeFetch` + `normalizeAssetRecord`, combined all 4 AMCs in `aggregateBankAssets()` with transient-failure fallback preservation and mandatory `validateBankAssetsPayload()` verification.
+  - **NPM Script & Scheduled Workflow ([package.json](../../package.json), [.github/workflows/sync-bank-assets.yml](../../.github/workflows/sync-bank-assets.yml))**: Exposed `npm run scrape:assets` and configured twice-weekly Node 24 GitHub Action commits to `src/data/scraped/bank-assets.json`.
+
+---
+
+## [2026-12-01] — Version 2.7.4.1: Wave 2 (`/assets`) Part 1 — BIDV AMC & Agribank AMC Scrapers
+
+- **Request**: Ship `v2.7.4.1` adding Wave 1 official AMC scrapers for BIDV AMC (`bamc.com.vn`) and Agribank AMC (`agribankamc.com`) wired through `politeFetch.js` and `assetPiiScrubber.js`.
+- **Changes Implemented**:
+  - **Version Bump (`v2.7.4.1`)**: Ran `node scripts/bump-version.js build`, updating [src/version.json](../../src/version.json), [package.json](../../package.json), and prepending trilingual `v2.7.4.1` highlights in [src/tools.js](../../src/tools.js).
+  - **BIDV AMC Scraper ([scripts/scrape-bamc.js](../../scripts/scrape-bamc.js))**: Added `parseBamcWpPosts`, `parseBamcHtml` fallback, and `runBamcScraper` upgrading HTTP links to HTTPS, excluding appraisal/auction-org selection notices, and scrubbing borrower PII.
+  - **Agribank AMC Scraper ([scripts/scrape-agribankamc.js](../../scripts/scrape-agribankamc.js))**: Added `parseAgribankAmcHtml` and `runAgribankAmcScraper` separating `/dau-gia-tai-san.html` collateral listings from `/dau-gia-khoan-no.html` (`DEBT`), with portal HTML fallback.
+
+---
+
+## [2026-12-01] — Version 2.7.4.0: Priority Wave 2 (`/assets`) Kickoff — Schema, PII Scrubber & 4-AMC Domain Allowlist
+
+- **Request**: Start **Priority Wave 2 (`v2.7.4.0` → `v2.7.4.5`)** building the foundation for the Vietnam Bank Liquidated Assets Dashboard (`/assets`) with strict Legal L4 safeguards.
+- **Changes Implemented**:
+  - **Version Bump (`v2.7.4.0`)**: Ran `node scripts/bump-version.js patch`, updating [src/version.json](../../src/version.json), [package.json](../../package.json), and prepending trilingual `v2.7.4.0` highlights in [src/tools.js](../../src/tools.js).
+  - **PII Scrubber & 4-AMC Allowlist ([scripts/_lib/assetPiiScrubber.js](../../scripts/_lib/assetPiiScrubber.js))**: Built `isAllowedAmcUrl` (strict HTTPS allowlist for `bamc.com.vn`, `agribankamc.com`, `vietinbankamc.vn`, `mbamc.com.vn`), `scrubAssetPii` + `containsResidualPii` (Law `91/2025/QH15` removal of individual debtor names, CCCD/CMND IDs, mobile numbers, emails while preserving corporate names), `isNonAssetVendorNotice`, `classifyAssetType`, `parseVietnamesePriceVnd`, `extractProvince`, `normalizeAssetRecord`, and `validateBankAssetsPayload`.
+  - **Initial Schema ([src/data/scraped/bank-assets.json](../../src/data/scraped/bank-assets.json))**: Created initial v1.0 JSON envelope with 4 AMC source metadata slots and Law `37/2024/QH15` + `91/2025/QH15` disclaimer (`0` extra Vercel functions).
+
+---
+
+## [2026-12-01] — Version 2.7.3.5: Sync-3 & Legal L3 — Client Sync Engine & Polite Scraper Guard (`v2.7.3.x` Wave 1 Complete)
+
+- **Request**: Ship `v2.7.3.5`, completing **Priority Wave 1 (`v2.7.3.0` → `v2.7.3.5`)** with the client-side Cloud Sync engine and ethical public-data scraper guard.
+- **Changes Implemented**:
+  - **Version Bump (`v2.7.3.5`)**: Ran `node scripts/bump-version.js build`, updating [src/version.json](../../src/version.json), [package.json](../../package.json), and prepending trilingual `v2.7.3.5` highlights in [src/tools.js](../../src/tools.js).
+  - **Client Cloud Wealth Sync ([src/utils/wealthCloudSync.js](../../src/utils/wealthCloudSync.js))**: Added `pullWealthState`, `pushWealthState` (with `409` conflict reporting), `scheduleWealthPush` (`1500ms` debounce coalescing), `mergeWealthStates` (tree union, check-in dedup, `Math.max(builtHouseLevel)`), Demo-skip protection, and live sync status/hydration events.
+  - **Polite Scraper Guard ([scripts/_lib/politeFetch.js](../../scripts/_lib/politeFetch.js), [scripts/_lib/rateUpdater.js](../../scripts/_lib/rateUpdater.js))**: Implemented RFC-9309 `robots.txt` parser/guard (`RobotsDisallowedError`), transparent `VnSavingProBot/2.7 (+https://vnsavingpro.vercel.app/legal)` User-Agent, `>= 2000ms` per-host throttling, and delegated `fetchHtmlWithRetry` through `politeFetch()`.
+
+---
+
+## [2026-12-01] — Version 2.7.3.4: Sync-2 — Serverless Cloud Wealth Sync API (`wealth_sync` & `409` Optimistic Locking)
+
+- **Request**: Ship `v2.7.3.4` exposing authenticated read/write Cloud Wealth Sync endpoints on `/api/ecosystem` without increasing Vercel Serverless Function count (`10 / 12`).
+- **Changes Implemented**:
+  - **Version Bump (`v2.7.3.4`)**: Ran `node scripts/bump-version.js build`, updating [src/version.json](../../src/version.json), [package.json](../../package.json), and prepending trilingual `v2.7.3.4` highlights in [src/tools.js](../../src/tools.js).
+  - **Server-Only Sync Engine ([api/_lib/wealthSync.js](../../api/_lib/wealthSync.js), [api/ecosystem.js](../../api/ecosystem.js))**: Implemented `getWealthSyncState` (`GET /api/ecosystem?resource=wealth_sync`) and `syncWealthState` (`POST action: 'sync_wealth_state'`) with field validation (`wealthTrees`, `islandConfig`, `activePassbooks`, `passbookArchive`, `fxPortfolio`, `goldPortfolio`, `goalBuckets`, `streakState`, `questState`), `<= 64KB` UTF-8 cap (`413`), Demo write block (`403`), and optimistic `sync_version` locking (`409 Conflict` returning `serverState` unless `forceOverwrite: true`).
+
+---
+
+## [2026-12-01] — Version 2.7.3.3: Sync-1 — One-Time Cloud Wealth Sync SQL Migration & 6 Hardened Storage Keys
+
+- **Request**: Ship `v2.7.3.3` establishing the shared Postgres table (`user_wealth_state`), household co-op garden column (`shared_garden_snapshot`), `profiles.consent_accepted_at`, and 6 schema-validated encrypted keys in `cryptoStorage.js`.
+- **Changes Implemented**:
+  - **Version Bump (`v2.7.3.3`)**: Ran `node scripts/bump-version.js build`, updating [src/version.json](../../src/version.json), [package.json](../../package.json), and prepending trilingual `v2.7.3.3` highlights in [src/tools.js](../../src/tools.js).
+  - **One-Time SQL Migration ([supabase/migrations/20261201_v273_wealth_cloud_sync.sql](../../supabase/migrations/20261201_v273_wealth_cloud_sync.sql), [supabase/schema.sql](../../supabase/schema.sql))**: Defined `public.user_wealth_state` (`service_role`-only RLS, Zero Direct Client DB Access preserved), `household_collaborations.shared_garden_snapshot`, and `profiles.consent_accepted_at`.
+  - **Hardened Keys & Legacy Migration ([src/utils/cryptoStorage.js](../../src/utils/cryptoStorage.js))**: Added `ISLAND_CONFIG_STATE`, `PASSBOOK_ARCHIVE_STATE`, `GOLD_PORTFOLIO_STATE`, `GOAL_BUCKETS_STATE`, `STREAK_STATE`, and `QUEST_STATE` validators + `migrateLegacyIslandConfig()` for non-destructive migration of `vnsaving_sky_island_config_v2`.
+
+---
+
+## [2026-12-01] — Version 2.7.3.2: Legal L2 — Self-Service Right to Erasure (`delete_account`) & Explicit Signup Consent
+
+- **Request**: Ship `v2.7.3.2` providing self-service permanent account & Cloud data deletion (`Law 91/2025/QH15` Right to Erasure) plus mandatory unchecked explicit consent during account signup.
+- **Changes Implemented**:
+  - **Version Bump (`v2.7.3.2`)**: Ran `node scripts/bump-version.js build`, updating [src/version.json](../../src/version.json), [package.json](../../package.json), and prepending trilingual `v2.7.3.2` highlights in [src/tools.js](../../src/tools.js).
+  - **Server-Only Auth Admin Erasure ([api/_lib/supabase.js](../../api/_lib/supabase.js), [api/ecosystem.js](../../api/ecosystem.js))**: Added `sbAdminDeleteUser(userId)` (`DELETE /auth/v1/admin/users/:id` via `service_role`) and `action: 'delete_account'` with `isTrustedOrigin`, Bearer JWT verification, `PROTECTED_DEMO_EMAILS` (`403` guard), `confirmText` (`DELETE` / `XOA`) check, and cache cleanup.
+  - **Client Lifecycle & Consent ([src/contexts/AuthContext.jsx](../../src/contexts/AuthContext.jsx), [src/components/AuthModal.jsx](../../src/components/AuthModal.jsx), [src/pages/Profile.jsx](../../src/pages/Profile.jsx))**: Added `deleteAccount()` clearing Cloud + `cryptoStorage` on `/profile` via a 2-step Danger Zone `<Modal>`, and added an unchecked-by-default explicit consent checkbox in `AuthModal` (blocking signup / Google OAuth signup until checked and attaching `consent_accepted_at` metadata).
+
+---
+
+## [2026-12-01] — Version 2.7.3.1: Legal L1.2 — Trilingual `/legal` Center, Bank Non-Affiliation & Notice-Takedown
+
+- **Request**: Ship `v2.7.3.1` completing Wave L1 by adding a trilingual `/legal` hub (`/privacy`, `/terms`, `/notice-takedown`) and a clear Bank Non-Affiliation notice + legal links in the global Footer.
+- **Changes Implemented**:
+  - **Version Bump (`v2.7.3.1`)**: Ran `node scripts/bump-version.js build`, updating [src/version.json](../../src/version.json), [package.json](../../package.json), and prepending trilingual `v2.7.3.1` highlights in [src/tools.js](../../src/tools.js).
+  - **Trilingual Legal Hub ([src/pages/Legal.jsx](../../src/pages/Legal.jsx))**: Implemented 3 URL-synced tabs (`resolveLegalTab`) covering Law `91/2025/QH15` & Decree `356/2025/NĐ-CP` Privacy Policy (with 1-click Cookie Settings & `/profile` links), Terms & Financial Disclaimers (`Luật 37/2024/QH15`, `NĐ 147/2024/NĐ-CP` no-comments guard), and Bank Non-Affiliation / Trademark Independence / 24–48h Notice-and-Takedown channel (`legal@vnsavingpro.vn` + GitHub Issues).
+  - **Routing & Reactive Pathname ([src/tools.js](../../src/tools.js), [src/state.jsx](../../src/state.jsx), [src/App.jsx](../../src/App.jsx))**: Registered `legal` route + aliases (`/privacy`, `/terms`, `/phap-ly`, `/bao-mat`, `/dieu-khoan`, `/notice-takedown`), exposed `pathname` in `readLocation()`, and wired code-split lazy loading in `App.jsx`.
+  - **Footer Independence Notice ([src/components/Layout.jsx](../../src/components/Layout.jsx))**: Added compact trilingual Bank Non-Affiliation notice box and clickable `/privacy`, `/terms`, and `/legal?tab=banks` Footer links.
+
+---
+
+## [2026-12-01] — Version 2.7.3.0: Legal L1 — Strict Opt-In Cookie Consent & Law `91/2025/QH15` Compliance
+
+- **Request**: Implement `v2.7.3.0` (first micro-version of Priority Wave 1) to close the strict opt-in analytics cookie gap and replace outdated Decree `13/2023/NĐ-CP` notices with Vietnam 2026 personal data protection law (`91/2025/QH15` + `NĐ 356/2025/NĐ-CP`).
+- **Changes Implemented**:
+  - **Version Bump (`v2.7.3.0`)**: Ran `node scripts/bump-version.js patch`, updating [src/version.json](../../src/version.json), [package.json](../../package.json), and prepending trilingual `v2.7.3.0` highlights in [src/tools.js](../../src/tools.js).
+  - **Strict Opt-In Cookies ([src/utils/cookieManager.js](../../src/utils/cookieManager.js), [src/components/CookieBanner.jsx](../../src/components/CookieBanner.jsx))**: Changed `isAnalyticsAllowed()` to return `false` when `consent === null`, defaulted `prefsEnabled` and `analyticsEnabled` states to `false` (no pre-checked non-essential boxes), and updated banner/modal notices across `vi`/`en`/`ja`.
+  - **Vietnam 2026 Law Citations ([src/pages/CicLoanSimulator.jsx](../../src/pages/CicLoanSimulator.jsx), [api/_lib/cicAndLoanVietnam.js](../../api/_lib/cicAndLoanVietnam.js))**: Replaced all Decree `13/2023/NĐ-CP` strings with **Law `91/2025/QH15` & Decree `356/2025/NĐ-CP`** (`01/01/2026`), leaving `0` `13/2023` references in `src/` and `api/`.
+
+---
+
+## [2026-12-01] — Roadmap ADR: Re-Sequence `v2.7` to Prioritize Legal L1–L4 + Cloud Sync Core (`v2.7.3.x`) & Bank Liquidated Assets `/assets` (`v2.7.4.x`)
+
+- **Request**: Drop Big4 yield comparison for this phase, promote the **Vietnam Bank Liquidated Assets Dashboard (`/assets` — BIDV AMC, Agribank AMC, VietinBank AMC, MB AMC)** + Legal compliance roadmap (`Law 91/2025/QH15`, `NĐ 356/2025/NĐ-CP`, `Law 37/2024/QH15`, `NĐ 147/2024/NĐ-CP`), and break every release into `.0` → `.5` incremental build sub-versions starting from `v2.7.3.x` and `v2.7.4.x`.
+- **Decisions Recorded**:
+  1. **Priority Wave 1 (`v2.7.3.0` → `v2.7.3.5`)**: Fix strict opt-in cookie consent & Law `91/2025/QH15` citations (`v2.7.3.0`), ship trilingual `/legal` center & bank non-affiliation Footer (`v2.7.3.1`), add self-service Right to Erasure (`delete_account`) & explicit signup consent (`v2.7.3.2`), apply the one-time SQL migration (`user_wealth_state`, `shared_garden_snapshot`, `profiles.consent_accepted_at`) + 6 encrypted keys (`v2.7.3.3`), ship `wealth_sync` API (`v2.7.3.4`), and add `wealthCloudSync.js` + `politeFetch.js` (`v2.7.3.5`).
+  2. **Priority Wave 2 (`v2.7.4.0` → `v2.7.4.5`)**: Replaced Big4 comparison and promoted Bank Liquidated Assets `/assets` to `v2.7.4.x` (`bank-assets.json` + PII Scrubber + 4-AMC domain allowlist, GitHub Actions scrapers keeping `10/12` Vercel functions, `/assets` Dashboard linking to official AMC portals, `/plan` + `/cic` bridges, Law `37/2024/QH15` checklist with zero UGC comments per Decree `147/2024/NĐ-CP`, and automated PII/allowlist tests).
+  3. **Re-Numbered Subsequent Waves**: Shifted Sky Island/Passbook Cloud Sync, Passbooks v2, Alerts, Multi-Goal & Co-op Sky Island to `v2.7.5.x` → `v2.7.13.x`, followed by Gold 9999/SJC (`v2.7.14.x`) through `v2.7.20.x` graduation (updating `v2.7.19.x` financial brief to Law `91/2025/QH15`).
+- **Documentation Updated**: Created [LEGAL_AND_COMPLIANCE_ROADMAP.md](./LEGAL_AND_COMPLIANCE_ROADMAP.md) and updated [PHASE1_V27_ENHANCEMENT_PLAN.md](./PHASE1_V27_ENHANCEMENT_PLAN.md), [INDEX.md](./INDEX.md), and [REVIEW_CHECKLIST.md](./REVIEW_CHECKLIST.md).
+
+---
+
+## [2026-11-30] — Roadmap ADR: Complete `v2.7` Enhancement Plan Extended to `v2.7.3.0` → `v2.7.20.0` (18 Releases)
+
+- **Request**: Map Phase 1 into `v2.7` (`v2.7.3.0` → `v2.7.12.0`) and extend the detailed version-by-version enhancement roadmap through `v2.7.20.0`.
+- **Documentation Updated**:
+  - Created and extended [PHASE1_V27_ENHANCEMENT_PLAN.md](./PHASE1_V27_ENHANCEMENT_PLAN.md) covering all 18 releases inside branch `v2.7`: **Phase 1A (`v2.7.3.0` → `v2.7.12.0`)** (Cloud Wealth Sync, Passbooks v2 & TT14 Rollover, Smart Maturity Alerts, 2-Way Passbook-Tree Link, Multi-Goal Buckets, Co-op Sky Island, Saving Streak & Timeline) and **Phase 1B (`v2.7.13.0` → `v2.7.20.0`)** (Gold 9999/SJC Basket, Big4 Yield Gap Benchmark, Safe-Asset Mix, Tet Bonus & 2026 PIT Settlement, PWA Offline Cache, Privacy-Safe Share Card, 7-Day Anonymous Advisor Brief, and Miu Vang Monthly Quests + Modular Refactor + CI Gate), preserving `10/12` Vercel Functions & Zero Direct DB Access.
+  - Updated [INDEX.md](./INDEX.md) and expanded Section 4 of [REVIEW_CHECKLIST.md](./REVIEW_CHECKLIST.md) with all 18 trackable `v2.7.3.0` → `v2.7.20.0` milestones.
+
+---
+
 ## [2026-11-27] — Version 2.7.2.0: Tier 2 Defense-in-Depth — Timing-Safe Auth, Origin Guard, CPU DoS Bounds & Strict CSP
 
 - **Request**: Further strengthen platform security across API endpoints, headers, and compute bounds while maintaining $0 Free-Tier compatibility.

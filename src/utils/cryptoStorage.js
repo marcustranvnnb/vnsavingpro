@@ -9,6 +9,7 @@
 
 const STORAGE_KEY_PREFIX = 'VNSAVING_SECURE_';
 const ENTROPY_KEY = 'VNSAVING_DEVICE_SEED';
+export const LEGACY_ISLAND_CONFIG_KEY = 'vnsaving_sky_island_config_v2';
 const ALLOWED_KEYS = new Set([
   'CUSTOM_RATES',
   'CUSTOM_REFERRAL_CODES',
@@ -22,6 +23,12 @@ const ALLOWED_KEYS = new Set([
   'ACTIVE_PASSBOOKS_STATE',
   'CIC_LOAN_STATE',
   'WEALTH_TREES_STATE',
+  'ISLAND_CONFIG_STATE',
+  'PASSBOOK_ARCHIVE_STATE',
+  'GOLD_PORTFOLIO_STATE',
+  'GOAL_BUCKETS_STATE',
+  'STREAK_STATE',
+  'QUEST_STATE',
 ]);
 
 const ALLOWED_BANKS = new Set(['cake', 'tnex', 'timo', 'liobank']);
@@ -594,6 +601,129 @@ export function validateBySchema(key, raw) {
         }));
     }
 
+    case 'ISLAND_CONFIG_STATE': {
+      if (!isPlainObject(raw)) return null;
+      const validThemes = new Set(['SUNNY_MORNING', 'NOURISHING_RAIN', 'STARRY_FIREFLY']);
+      return {
+        gardenName: sanitizeText(raw.gardenName || '', 60),
+        builtHouseLevel: Math.round(clampNum(raw.builtHouseLevel, 1, 1, 5)),
+        themeId: validThemes.has(raw.themeId) ? raw.themeId : 'SUNNY_MORNING',
+        unlockedDecor: Array.isArray(raw.unlockedDecor)
+          ? raw.unlockedDecor
+              .slice(0, 24)
+              .map((d) => sanitizeReferralCode(d))
+              .filter(Boolean)
+          : [],
+        updatedAt: sanitizeText(raw.updatedAt || '', 40),
+      };
+    }
+
+    case 'PASSBOOK_ARCHIVE_STATE': {
+      if (!Array.isArray(raw)) return null;
+      const validOwners = new Set(['SELF', 'PARTNER', 'JOINT']);
+      const validTags = new Set(['EMERGENCY', 'GOAL']);
+      const validRenew = new Set(['PRINCIPAL_AND_INTEREST', 'PRINCIPAL_ONLY', 'CLOSE']);
+      const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+      return raw
+        .filter((item) => isPlainObject(item))
+        .slice(0, 60)
+        .map((item, idx) => ({
+          id: sanitizeReferralCode(item.id || '') || `pba_${idx}_${Date.now().toString(36)}`,
+          bankId: ALLOWED_BANKS.has(item.bankId) ? item.bankId : 'cake',
+          label: sanitizeText(item.label || 'Sổ tiết kiệm đã tất toán', 80),
+          owner: validOwners.has(item.owner) ? item.owner : 'SELF',
+          fundTag: validTags.has(item.fundTag) ? item.fundTag : 'GOAL',
+          principal: clampNum(item.principal, 10_000_000, 50_000, 500_000_000_000),
+          ratePct: clampNum(item.ratePct, 6.9, 0.1, 25),
+          tenureMonths: Math.round(clampNum(item.tenureMonths, 12, 1, 36)),
+          openDate: DATE_RE.test(String(item.openDate || '')) ? String(item.openDate) : '2026-01-01',
+          closedDate: DATE_RE.test(String(item.closedDate || ''))
+            ? String(item.closedDate)
+            : new Date().toISOString().slice(0, 10),
+          realizedInterest: clampNum(item.realizedInterest, 0, 0, 100_000_000_000),
+          renewMode: validRenew.has(item.renewMode) ? item.renewMode : 'CLOSE',
+          rolledIntoId: sanitizeReferralCode(item.rolledIntoId || ''),
+        }));
+    }
+
+    case 'GOLD_PORTFOLIO_STATE': {
+      if (!isPlainObject(raw)) return null;
+      const validTypes = new Set(['SJC', 'RING_9999']);
+      const validUnits = new Set(['CHI', 'LUONG']);
+      const cleanHoldings = Array.isArray(raw.holdings)
+        ? raw.holdings
+            .filter((h) => isPlainObject(h))
+            .slice(0, 20)
+            .map((h, idx) => ({
+              id: sanitizeReferralCode(h.id || '') || `gold_${idx}_${Date.now().toString(36)}`,
+              type: validTypes.has(h.type) ? h.type : 'RING_9999',
+              unit: validUnits.has(h.unit) ? h.unit : 'CHI',
+              quantity: Number(clampNum(h.quantity, 0, 0, 10_000).toFixed(4)),
+              avgBuyPriceVnd: clampNum(h.avgBuyPriceVnd, 0, 0, 500_000_000),
+              note: sanitizeText(h.note || '', 60),
+            }))
+        : [];
+      return {
+        holdings: cleanHoldings,
+        updatedAt: sanitizeText(raw.updatedAt || '', 40),
+      };
+    }
+
+    case 'GOAL_BUCKETS_STATE': {
+      if (!Array.isArray(raw)) return null;
+      const validModes = new Set(['INDIVIDUAL', 'COUPLE', 'FAMILY']);
+      return raw
+        .filter((b) => isPlainObject(b))
+        .slice(0, 5)
+        .map((b, idx) => ({
+          id: sanitizeReferralCode(b.id || '') || `goal_${idx}_${Date.now().toString(36)}`,
+          title: sanitizeText(b.title || 'Mục tiêu tiết kiệm', 100),
+          targetAmount: clampNum(b.targetAmount, 100_000_000, 1_000_000, 500_000_000_000),
+          allocationPct: Number(clampNum(b.allocationPct, 0, 0, 100).toFixed(2)),
+          speciesId: sanitizeReferralCode(b.speciesId || ''),
+          householdMode: validModes.has(b.householdMode) ? b.householdMode : 'INDIVIDUAL',
+          plantedTreeId: sanitizeReferralCode(b.plantedTreeId || ''),
+        }));
+    }
+
+    case 'STREAK_STATE': {
+      if (!isPlainObject(raw)) return null;
+      const MONTH_RE = /^\d{4}-\d{2}$/;
+      const activeMonths = Array.isArray(raw.activeMonths)
+        ? Array.from(
+            new Set(
+              raw.activeMonths
+                .map((m) => String(m || '').trim())
+                .filter((m) => MONTH_RE.test(m))
+            )
+          ).slice(0, 36)
+        : [];
+      return {
+        currentStreak: Math.round(clampNum(raw.currentStreak, 0, 0, 240)),
+        longestStreak: Math.round(clampNum(raw.longestStreak, 0, 0, 240)),
+        lastActiveMonth: MONTH_RE.test(String(raw.lastActiveMonth || '').trim())
+          ? String(raw.lastActiveMonth).trim()
+          : '',
+        activeMonths,
+        totalCheckIns: Math.round(clampNum(raw.totalCheckIns, 0, 0, 2000)),
+      };
+    }
+
+    case 'QUEST_STATE': {
+      if (!isPlainObject(raw)) return null;
+      const MONTH_RE = /^\d{4}-\d{2}$/;
+      const cleanIdList = (arr) =>
+        Array.isArray(arr)
+          ? Array.from(new Set(arr.slice(0, 20).map((id) => sanitizeReferralCode(id)).filter(Boolean)))
+          : [];
+      return {
+        monthKey: MONTH_RE.test(String(raw.monthKey || '').trim()) ? String(raw.monthKey).trim() : '',
+        completedQuestIds: cleanIdList(raw.completedQuestIds),
+        claimedRewardIds: cleanIdList(raw.claimedRewardIds),
+        updatedAt: sanitizeText(raw.updatedAt || '', 40),
+      };
+    }
+
     default:
       return null;
   }
@@ -637,6 +767,53 @@ export function auditAndCleanStorage() {
 // Run startup storage hygiene immediately
 auditAndCleanStorage();
 
+/**
+ * Safely migrate legacy raw localStorage `vnsaving_sky_island_config_v2` into encrypted `ISLAND_CONFIG_STATE`.
+ * Leaves legacy key intact by default until IsometricSkyIsland.jsx switches to cryptoStorage in v2.7.5.0.
+ */
+export function migrateLegacyIslandConfig({ removeLegacy = false } = {}) {
+  const storage = getStorage();
+  if (!storage) return null;
+
+  const targetFullKey = `${STORAGE_KEY_PREFIX}ISLAND_CONFIG_STATE`;
+  const existingSealed = storage.getItem(targetFullKey);
+  if (existingSealed) {
+    const existingDecoded = unsealPayload(existingSealed);
+    const existingValid = existingDecoded ? validateBySchema('ISLAND_CONFIG_STATE', existingDecoded) : null;
+    if (existingValid) {
+      if (removeLegacy) {
+        try {
+          storage.removeItem(LEGACY_ISLAND_CONFIG_KEY);
+        } catch {
+          // Ignore storage removal errors
+        }
+      }
+      return existingValid;
+    }
+  }
+
+  try {
+    const rawLegacy = storage.getItem(LEGACY_ISLAND_CONFIG_KEY);
+    if (!rawLegacy || rawLegacy.length > MAX_PAYLOAD_CHARS) return null;
+    const parsedLegacy = JSON.parse(rawLegacy);
+    const validated = validateBySchema('ISLAND_CONFIG_STATE', parsedLegacy);
+    if (!validated) return null;
+
+    const finalJson = safeStringify(validated);
+    if (!finalJson || finalJson.length > MAX_PAYLOAD_CHARS) return null;
+    const sealed = sealPayload(finalJson);
+    if (sealed.length > MAX_PAYLOAD_CHARS) return null;
+
+    storage.setItem(targetFullKey, sealed);
+    if (removeLegacy) {
+      storage.removeItem(LEGACY_ISLAND_CONFIG_KEY);
+    }
+    return validated;
+  } catch {
+    return null;
+  }
+}
+
 export const cryptoStorage = {
   save: (key, data) => {
     if (!ALLOWED_KEYS.has(key)) return false;
@@ -668,7 +845,13 @@ export const cryptoStorage = {
     const fullKey = `${STORAGE_KEY_PREFIX}${key}`;
     try {
       const raw = storage.getItem(fullKey);
-      if (!raw) return cloneDefault(defaultValue);
+      if (!raw) {
+        if (key === 'ISLAND_CONFIG_STATE') {
+          const migrated = migrateLegacyIslandConfig({ removeLegacy: false });
+          if (migrated) return migrated;
+        }
+        return cloneDefault(defaultValue);
+      }
 
       const unsealed = unsealPayload(raw);
       if (unsealed === null) {
@@ -702,7 +885,7 @@ export const cryptoStorage = {
     const storage = getStorage();
     if (!storage) return;
     Object.keys(storage).forEach((k) => {
-      if (k.startsWith(STORAGE_KEY_PREFIX) || k === ENTROPY_KEY) {
+      if (k.startsWith(STORAGE_KEY_PREFIX) || k === ENTROPY_KEY || k === LEGACY_ISLAND_CONFIG_KEY) {
         storage.removeItem(k);
       }
     });

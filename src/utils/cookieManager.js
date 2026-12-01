@@ -136,7 +136,7 @@ export function syncUserPrefCookie(patch = {}) {
 
 export function isAnalyticsAllowed() {
   const consent = getCookieConsent();
-  if (consent === null) return true;
+  if (consent === null) return false;
   return Boolean(consent.analytics);
 }
 

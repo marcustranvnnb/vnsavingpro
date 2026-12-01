@@ -1,0 +1,40 @@
+name: Periodic Bank Liquidated Assets Sync (All 4 AMCs)
+
+on:
+  schedule:
+    # 02:30 UTC = 09:30 AM Asia/Ho_Chi_Minh (UTC+7) every Monday and Thursday
+    - cron: '30 2 * * 1,4'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync-bank-assets:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24 LTS
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Scrape & scrub all 4 official bank AMCs (BIDV, Agribank, VietinBank, MB)
+        run: npm run scrape:assets
+
+      - name: Run Legal L4 PII & 4-AMC Allowlist Audit Gate
+        run: npm run audit:assets
+
+      - name: Commit and push updated bank-assets.json if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ -n "$(git status --porcelain src/data/scraped/bank-assets.json)" ]; then
+            git add src/data/scraped/bank-assets.json
+            git commit -m "chore(assets): sync BIDV, Agribank, VietinBank & MB AMC listings"
+            git push
+          else
+            echo "No bank asset changes detected."
+          fi

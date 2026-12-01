@@ -25,7 +25,7 @@ function readLocation() {
     window.history.replaceState({}, '', cleanUrl);
   }
   const params = Object.fromEntries(new URLSearchParams(window.location.search));
-  return { route: resolveRouteId(window.location.pathname), params };
+  return { route: resolveRouteId(window.location.pathname), pathname: window.location.pathname, params };
 }
 
 export function navigate(to, { replace = false } = {}) {

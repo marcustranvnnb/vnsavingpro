@@ -3,6 +3,7 @@ import { readJsonBody } from './_lib/http.js';
 import {
   getUserFromBearerToken,
   isSupabaseConfigured,
+  sbAdminDeleteUser,
   sbDelete,
   sbInsert,
   sbPatch,
@@ -12,9 +13,15 @@ import {
 import { checkAndTrackQuota, sendPocQuotaResponse } from './_lib/quotaGuard.js';
 import { createRateLimiter } from './_lib/rateLimit.js';
 import { applyApiSecurityHeaders, isTrustedOrigin } from './_lib/security.js';
+import {
+  clearMemoryWealthState,
+  getWealthSyncState,
+  syncWealthState,
+} from './_lib/wealthSync.js';
 
 const ecosystemLimiter = createRateLimiter({ windowMs: 60_000, maxRequests: 60, maxEntries: 2000 });
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const PROTECTED_DEMO_EMAILS = new Set(['demo@vnsavingpro.vn']);
 
 const COMMUNITY_THRESHOLDS = {
   minVotes: 10,
@@ -516,7 +523,7 @@ export default async function handler(req, res) {
     const hasAuthHeader = Boolean(req.headers?.authorization);
     const auth = hasAuthHeader ? await getUserFromBearerToken(req) : { ok: false, user: null };
 
-    if (['households', 'stewards', 'my_status', 'profile'].includes(resource) && (!auth.ok || !auth.user?.id)) {
+    if (['households', 'stewards', 'my_status', 'profile', 'wealth_sync'].includes(resource) && (!auth.ok || !auth.user?.id)) {
       return res.status(401).json({ ok: false, error: 'Vui lòng đăng nhập để truy cập dữ liệu cá nhân hoá.' });
     }
 
@@ -572,6 +579,18 @@ export default async function handler(req, res) {
           steward_enabled: Boolean(memProf.stewardEnabled),
         },
         storage: 'memory',
+      });
+    }
+
+    if (resource === 'wealth_sync') {
+      res.setHeader('Cache-Control', 'no-store');
+      const result = await getWealthSyncState(auth.user.id, supabaseConnected);
+      return res.status(200).json({
+        ok: true,
+        state: result.state,
+        syncVersion: result.syncVersion,
+        updatedAt: result.updatedAt,
+        storage: result.storage,
       });
     }
 
@@ -759,6 +778,67 @@ export default async function handler(req, res) {
         },
         storage: 'memory',
       });
+    }
+
+    if (action === 'delete_account') {
+      const normalizedEmail = String(user.email || '').trim().toLowerCase();
+      if (PROTECTED_DEMO_EMAILS.has(normalizedEmail)) {
+        return res.status(403).json({
+          ok: false,
+          error: 'Không thể xóa Tài khoản Demo công khai.',
+        });
+      }
+
+      const confirmText = cleanStr(body.confirmText, 24).toUpperCase();
+      if (!['DELETE', 'XOA', 'XÓA'].includes(confirmText)) {
+        return res.status(400).json({
+          ok: false,
+          error: 'Vui lòng nhập DELETE để xác nhận xóa vĩnh viễn tài khoản.',
+        });
+      }
+
+      memoryProfiles.delete(userId);
+      memorySpacesByUser.delete(userId);
+      clearMemoryWealthState(userId);
+      for (const [tplId, tpl] of memoryTemplates.entries()) {
+        if (tpl?.authorUserId === userId) {
+          memoryTemplates.delete(tplId);
+        }
+      }
+      for (const [code, mandate] of memoryMandates.entries()) {
+        if (mandate?.ownerUserId === userId) {
+          memoryMandates.delete(code);
+        }
+      }
+
+      if (supabaseConnected) {
+        const delRes = await sbAdminDeleteUser(userId);
+        if (!delRes.ok) {
+          return res.status(delRes.status >= 400 && delRes.status < 600 ? delRes.status : 502).json({
+            ok: false,
+            error: delRes.error || 'Không thể xóa tài khoản trên Supabase Auth lúc này.',
+          });
+        }
+      }
+
+      return res.status(200).json({
+        ok: true,
+        deletedUserId: userId,
+        deletedAt: nowIso,
+      });
+    }
+
+    if (action === 'sync_wealth_state') {
+      const normalizedEmail = String(user.email || '').trim().toLowerCase();
+      if (PROTECTED_DEMO_EMAILS.has(normalizedEmail)) {
+        return res.status(403).json({
+          ok: false,
+          error: 'Tài khoản Demo chỉ hoạt động cục bộ, không đồng bộ Cloud.',
+        });
+      }
+      const result = await syncWealthState(userId, body, { supabaseConnected, nowIso });
+      const { status: httpStatus, ...payload } = result;
+      return res.status(httpStatus || 200).json(payload);
     }
 
     if (action === 'publish_template') {

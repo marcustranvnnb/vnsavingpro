@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import {
+  AlertTriangle,
   ArrowUpRight,
   Award,
   BookmarkPlus,
@@ -27,7 +28,7 @@ import {
   Users,
   User as UserIcon,
 } from 'lucide-react';
-import { Badge, Button, Card, CardHeader, PageHeader, Progress, cx } from '../components/ui.jsx';
+import { Badge, Button, Card, CardHeader, Modal, PageHeader, Progress, cx } from '../components/ui.jsx';
 import { DualPaneSection } from '../components/AdaptiveLayout.jsx';
 import { ActivePassbooksTracker } from '../components/ActivePassbooksTracker.jsx';
 import { UnifiedNetWorthCard } from '../components/UnifiedNetWorthCard.jsx';
@@ -89,6 +90,7 @@ export default function Profile({ params }) {
     getAccessToken,
     updateProfile,
     updatePassword,
+    deleteAccount,
     signOut,
   } = useAuth();
   const { banks, replaceAll } = useRates();
@@ -108,6 +110,11 @@ export default function Profile({ params }) {
 
   const [newPassword, setNewPassword] = useState('');
   const [savingPass, setSavingPass] = useState(false);
+
+  const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+  const [deleteConfirmInput, setDeleteConfirmInput] = useState('');
+  const [deletingAccount, setDeletingAccount] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
 
   const [plans, setPlans] = useState([]);
   const [plansLoading, setPlansLoading] = useState(false);
@@ -452,6 +459,35 @@ export default function Profile({ params }) {
       notify(err?.message || tx('Không thể đổi mật khẩu', 'Could not change password', 'パスワードを変更できませんでした'));
     } finally {
       setSavingPass(false);
+    }
+  };
+
+  const canConfirmAccountDelete = ['DELETE', 'XOA', 'XÓA'].includes(deleteConfirmInput.trim().toUpperCase());
+
+  const handleDeleteAccountConfirm = async (e) => {
+    e.preventDefault();
+    if (!canConfirmAccountDelete || deletingAccount) return;
+    setDeletingAccount(true);
+    setDeleteError('');
+    try {
+      await deleteAccount(deleteConfirmInput.trim());
+      setDeleteModalOpen(false);
+      setDeleteConfirmInput('');
+      notify(
+        tx(
+          'Đã xóa vĩnh viễn tài khoản và toàn bộ dữ liệu Cloud theo Luật 91/2025/QH15.',
+          'Permanently deleted account and all Cloud data under Law 91/2025/QH15.',
+          '個人情報保護法91/2025に基づきアカウントと全クラウドデータを完全削除しました。'
+        )
+      );
+      navigate('/', { replace: true });
+    } catch (err) {
+      setDeleteError(
+        err?.message ||
+          tx('Không thể xóa tài khoản lúc này.', 'Unable to delete account right now.', '現在アカウントを削除できません。')
+      );
+    } finally {
+      setDeletingAccount(false);
     }
   };
 
@@ -989,6 +1025,51 @@ export default function Profile({ params }) {
                     : tx('Cập nhật mật khẩu', 'Update Password', 'パスワードを更新')}
                 </Button>
               </form>
+            </Card>
+
+            <Card className="border-red-500/20 p-5">
+              <CardHeader
+                title={tx('Quyền Xóa Dữ Liệu & Tài Khoản (Luật 91/2025)', 'Right to Erasure & Account Deletion', 'データ消去権・アカウント削除')}
+                description={tx(
+                  'Theo Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15, bạn có thể xóa vĩnh viễn tài khoản Supabase Auth, hồ sơ, kịch bản Cloud, lịch sử tính toán và dữ liệu mã hóa cục bộ trên trình duyệt.',
+                  'Under Law 91/2025/QH15, permanently delete your Supabase Auth account, profile, Cloud scenarios, history, and locally encrypted browser data.',
+                  '法律91/2025に基づき、認証アカウント・プロフィール・クラウド保存データおよび端末内の暗号化データを完全に削除できます。'
+                )}
+                right={<AlertTriangle className="size-4 text-red-400" />}
+              />
+              <div className="mt-4 space-y-3">
+                {isDemoSession ? (
+                  <p className="rounded-xl bg-amber-500/10 px-3 py-2.5 text-xs leading-relaxed text-amber-200 ring-1 ring-inset ring-amber-400/20">
+                    {tx(
+                      'Tài khoản Demo dùng chung không thể xóa. Nếu muốn dọn dữ liệu thử nghiệm trên trình duyệt, bạn chỉ cần Đăng xuất.',
+                      'Shared Demo Account cannot be deleted. Simply Sign Out to clear local session preview state.',
+                      '共有Demoアカウントは削除できません。ログアウトすると体験状態を終了できます。'
+                    )}
+                  </p>
+                ) : (
+                  <p className="text-xs leading-relaxed text-zinc-400">
+                    {tx('Xem chi tiết quyền dữ liệu tại ', 'Review full data rights at ', 'データ保護権利の詳細は ')}
+                    <a href="/privacy" className="font-medium text-indigo-300 underline hover:text-indigo-200">
+                      /privacy
+                    </a>
+                    .
+                  </p>
+                )}
+                <Button
+                  type="button"
+                  variant="danger"
+                  className="w-full"
+                  disabled={isDemoSession}
+                  onClick={() => {
+                    setDeleteError('');
+                    setDeleteConfirmInput('');
+                    setDeleteModalOpen(true);
+                  }}
+                >
+                  <Trash2 className="size-4" />
+                  {tx('Xóa tài khoản & Toàn bộ dữ liệu Cloud', 'Delete Account & All Cloud Data', 'アカウントと全データを完全削除')}
+                </Button>
+              </div>
             </Card>
           </div>
         }
@@ -1542,6 +1623,71 @@ export default function Profile({ params }) {
           </div>
         }
       />
+
+      <Modal
+        open={deleteModalOpen}
+        onClose={() => {
+          if (!deletingAccount) setDeleteModalOpen(false);
+        }}
+        title={tx('Xác nhận Xóa Vĩnh Viễn Tài Khoản', 'Confirm Permanent Account Deletion', 'アカウント完全削除の確認')}
+        className="max-w-md"
+      >
+        <form onSubmit={handleDeleteAccountConfirm} className="space-y-4">
+          <div className="flex items-start gap-3 rounded-xl border border-red-500/25 bg-red-500/10 p-3.5 text-xs leading-relaxed text-red-200">
+            <AlertTriangle className="mt-0.5 size-4 shrink-0 text-red-400" />
+            <span>
+              {tx(
+                'Hành động này KHÔNG THỂ HOÀN TÁC. Tài khoản đăng nhập, hồ sơ, kế hoạch đã lưu trên Cloud, lịch sử tính toán, không gian cộng tác và bộ nhớ cục bộ sẽ bị xóa sạch.',
+                'This action CANNOT BE UNDONE. Your login account, profile, Cloud scenarios, history, collaborations, and local encrypted storage will be permanently erased.',
+                'この操作は取り消せません。ログインアカウント、プロフィール、クラウド保存プラン、履歴、共同スペース、端末内暗号化データが完全に消去されます。'
+              )}
+            </span>
+          </div>
+
+          <div>
+            <label className="mb-1.5 block text-xs font-medium text-zinc-300">
+              {tx('Nhập chữ DELETE để xác nhận:', 'Type DELETE to confirm:', '確認のため DELETE と入力してください：')}
+            </label>
+            <input
+              type="text"
+              value={deleteConfirmInput}
+              onChange={(e) => setDeleteConfirmInput(e.target.value)}
+              placeholder="DELETE"
+              autoComplete="off"
+              className="h-10 w-full rounded-xl border border-red-400/30 bg-canvas/80 px-3 font-mono text-sm uppercase text-white placeholder:text-zinc-500 focus:border-red-400 focus:outline-none"
+            />
+          </div>
+
+          {deleteError && (
+            <div className="rounded-xl bg-red-500/10 px-3 py-2 text-xs text-red-300 ring-1 ring-inset ring-red-500/25">
+              {deleteError}
+            </div>
+          )}
+
+          <div className="flex flex-wrap justify-end gap-2 pt-1">
+            <Button
+              type="button"
+              size="sm"
+              variant="secondary"
+              disabled={deletingAccount}
+              onClick={() => setDeleteModalOpen(false)}
+            >
+              {tx('Hủy bỏ', 'Cancel', 'キャンセル')}
+            </Button>
+            <Button
+              type="submit"
+              size="sm"
+              variant="danger"
+              disabled={!canConfirmAccountDelete || deletingAccount}
+            >
+              <Trash2 className="size-3.5" />
+              {deletingAccount
+                ? tx('Đang xóa...', 'Deleting...', '削除中...')
+                : tx('Xóa vĩnh viễn ngay', 'Delete Forever', '完全に削除する')}
+            </Button>
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 }

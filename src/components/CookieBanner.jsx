@@ -39,14 +39,16 @@ export function CookieBanner({ settingsOpen, onCloseSettings, onOpenSettings }) 
   const { lang, tx } = useI18n();
   const notify = useToast();
   const [bannerVisible, setBannerVisible] = useState(false);
-  const [prefsEnabled, setPrefsEnabled] = useState(true);
-  const [analyticsEnabled, setAnalyticsEnabled] = useState(true);
+  const [prefsEnabled, setPrefsEnabled] = useState(false);
+  const [analyticsEnabled, setAnalyticsEnabled] = useState(false);
   const [activeCookies, setActiveCookies] = useState([]);
 
   useEffect(() => {
     const existing = getCookieConsent();
     if (!existing) {
       setBannerVisible(true);
+      setPrefsEnabled(false);
+      setAnalyticsEnabled(false);
     } else {
       setPrefsEnabled(existing.preferences);
       setAnalyticsEnabled(existing.analytics);
@@ -59,6 +61,9 @@ export function CookieBanner({ settingsOpen, onCloseSettings, onOpenSettings }) 
       if (existing) {
         setPrefsEnabled(existing.preferences);
         setAnalyticsEnabled(existing.analytics);
+      } else {
+        setPrefsEnabled(false);
+        setAnalyticsEnabled(false);
       }
       setActiveCookies(getActiveCookiesList(lang));
     }
@@ -93,9 +98,9 @@ export function CookieBanner({ settingsOpen, onCloseSettings, onOpenSettings }) 
                 </div>
                 <p className="leading-relaxed text-zinc-400">
                   {tx(
-                    'Cookie giúp ghi nhớ ngân hàng, kỳ hạn bạn chọn và đo lường trải nghiệm trang. Số liệu tài chính cá nhân của bạn vẫn chỉ được lưu cục bộ trên thiết bị.',
-                    'Cookies remember your preferred bank, tenure, and language while measuring UX. Personal financial figures remain locally encrypted on your device.',
-                    'Cookieは選択した銀行・期間・言語設定の保持とUX計測に使用されます。個人の資産数値は端末内に暗号化保存されます。'
+                    'Cookie tuỳ chọn và đo lường được tắt mặc định theo Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15 & NĐ 356/2025/NĐ-CP cho đến khi bạn chủ động đồng ý. Số liệu tài chính cá nhân chỉ được mã hóa lưu cục bộ.',
+                    'Non-essential preference and analytics cookies remain off by default under Law 91/2025/QH15 & Decree 356/2025/ND-CP until you explicitly opt in. Personal financial figures stay locally encrypted.',
+                    '個人情報保護法91/2025/QH15・政令356/2025に基づき、環境設定および分析Cookieは明示的に同意するまで既定でオフになります。資産データは端末内に暗号化保存されます。'
                   )}
                 </p>
               </div>
@@ -144,9 +149,9 @@ export function CookieBanner({ settingsOpen, onCloseSettings, onOpenSettings }) 
         <div className="space-y-4">
           <p className="text-xs leading-relaxed text-zinc-400">
             {tx(
-              'Bạn có toàn quyền bật hoặc tắt các nhóm cookie không thiết yếu dưới đây. Thay đổi có hiệu lực ngay lập tức trên trình duyệt này.',
-              'You can enable or disable non-essential cookie categories below. Changes take effect immediately in this browser.',
-              '以下の任意Cookieカテゴリはいつでもオン/オフできます。変更はこのブラウザに即時反映されます。'
+              'Tuân thủ Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15 & NĐ 356/2025/NĐ-CP: mọi nhóm cookie không thiết yếu đều tắt mặc định (Strict Opt-In) và chỉ kích hoạt khi bạn chủ động bật.',
+              'Compliant with Law 91/2025/QH15 & Decree 356/2025/ND-CP: all non-essential cookie categories remain disabled by default (Strict Opt-In) until explicitly enabled.',
+              '個人情報保護法91/2025/QH15・政令356/2025準拠：任意Cookieは既定ですべて無効（厳格オプトイン）であり、明示的に有効化した場合のみ動作します。'
             )}
           </p>
 

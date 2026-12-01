@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
+  Building2,
   CheckCircle2,
   ChevronDown,
   ChevronRight,
@@ -21,8 +22,9 @@ import {
   RotateCcw,
   Share2,
   Printer,
+  X,
 } from 'lucide-react';
-import { href, useRates, useToast } from '../state.jsx';
+import { href, navigate, useRates, useToast } from '../state.jsx';
 import { useAuth } from '../contexts/AuthContext.jsx';
 import { useI18n } from '../i18n/index.jsx';
 import { loadSavedPlannerState, consumeToolRestoreState, recordToolRun, useServerCalc } from '../utils/apiClient.js';
@@ -689,6 +691,7 @@ export default function Planner({ params = {} }) {
   const savedLocal = useMemo(() => loadSavedPlannerState(), []);
   const restored = useMemo(() => consumeToolRestoreState('plan'), []);
   const saved = useMemo(() => (restored ? { ...savedLocal, ...restored } : savedLocal), [savedLocal, restored]);
+  const [bridgedAsset, setBridgedAsset] = useState(() => restored?.bridgedFromAsset || null);
   const pset = (arr) => presets(arr, lang);
 
   const [householdMode, setHouseholdMode] = useState(() => {
@@ -1268,6 +1271,43 @@ export default function Planner({ params = {} }) {
           </>
         }
       />
+
+      {bridgedAsset && (
+        <Callout icon={Building2} tone="brand" className="mb-5">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="space-y-1 text-xs">
+              <div className="font-semibold text-indigo-200">
+                {tx(
+                  `Mục tiêu quỹ cọc 20% từ ${bridgedAsset.bankName || 'AMC Ngân hàng'}`,
+                  `20% Earnest-Money Target from ${bridgedAsset.bankName || 'Bank AMC'}`,
+                  `${bridgedAsset.bankName || '銀行AMC'} 保証金（20%）積立目標`
+                )}
+              </div>
+              <p className="text-zinc-200">{bridgedAsset.title}</p>
+              <div className="text-[11px] tabular-nums text-zinc-400">
+                {tx('Giá khởi điểm:', 'Starting price:', '開始価格:')}{' '}
+                <strong className="text-white">{vnd(bridgedAsset.startingPriceVnd, lang)}</strong> ·{' '}
+                {tx('Mục tiêu tích lũy đặt cọc (20%):', 'Deposit goal (20%):', '保証金目標 (20%):')}{' '}
+                <strong className="text-emerald-300">{vnd(targetAmount, lang)}</strong>
+              </div>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <Button type="button" size="sm" variant="secondary" onClick={() => navigate('/assets')}>
+                {tx('← Quay lại /assets', '← Back to /assets', '← /assets へ戻る')}
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                aria-label={tx('Đóng thông báo', 'Dismiss', '閉じる')}
+                onClick={() => setBridgedAsset(null)}
+              >
+                <X className="size-3.5" />
+              </Button>
+            </div>
+          </div>
+        </Callout>
+      )}
 
       <WorkspaceSplit
         resultsId="planner-results"

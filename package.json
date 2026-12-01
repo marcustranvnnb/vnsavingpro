@@ -1,8 +1,8 @@
 {
   "name": "vnsavingpro",
   "private": true,
-  "version": "2.7.2",
-  "appVersion": "2.7.2.0",
+  "version": "2.7.4",
+  "appVersion": "2.7.4.5",
   "type": "module",
   "engines": {
     "node": "24.x"
@@ -16,7 +16,9 @@
     "scrape:timo": "node scripts/scrape-timo.js",
     "scrape:liobank": "node scripts/scrape-liobank.js",
     "scrape:cake": "node scripts/scrape-cake.js",
-    "scrape:all": "node scripts/scrape-all.js"
+    "scrape:all": "node scripts/scrape-all.js",
+    "scrape:assets": "node scripts/scrape-bank-assets.js",
+    "audit:assets": "node scripts/audit-bank-assets.js"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.109.0",

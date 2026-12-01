@@ -13,6 +13,7 @@ import {
   LogOut,
   MonitorSmartphone,
   RotateCcw,
+  Scale,
   ShieldCheck,
   Sparkles,
   User,
@@ -866,6 +867,16 @@ export function Footer({ onOpenCookies }) {
               'ベトナムのネット銀行向け個人・カップル・家族用貯蓄プランナー。金利情報は各銀行の公式公開ページから取得しています。キャンペーン等の詳細は必ず各行公式アプリにてご確認ください。試算結果は参考値です。'
             )}
           </p>
+          <p className="mt-2.5 flex items-start gap-2 rounded-xl border border-amber-400/15 bg-amber-500/[0.04] px-3 py-2 text-[11px] leading-relaxed text-zinc-400">
+            <Scale className="mt-0.5 size-3.5 shrink-0 text-amber-300" />
+            <span>
+              {tx(
+                'Tuyên bố độc lập: VnSavingPro là công cụ tổng hợp độc lập, không liên kết, không được tài trợ và không đại diện cho bất kỳ ngân hàng hay công ty AMC nào.',
+                'Independence Notice: VnSavingPro is an independent reference platform and is not affiliated with, sponsored by, or representing any bank or AMC.',
+                '独立宣言：VnSavingProは独立した試算・比較ツールであり、いかなる銀行やAMCとも提携・代理関係にありません。'
+              )}
+            </span>
+          </p>
           <a
             href="https://unikorn.vn/p/vnsavingpro?ref=embed-vnsavingpro"
             target="_blank"
@@ -906,6 +917,17 @@ export function Footer({ onOpenCookies }) {
                 <Cookie className="size-3" /> {tx('Cài đặt Cookie', 'Cookie Settings', 'Cookie設定')}
               </button>
             )}
+            <nav aria-label={tx('Pháp lý', 'Legal', '法務情報')} className="inline-flex flex-wrap items-center gap-2 text-[11px] text-zinc-400">
+              <a href="/privacy" className="rounded-md px-1.5 py-0.5 transition hover:bg-white/[0.05] hover:text-white">
+                {tx('Bảo mật (91/2025)', 'Privacy (91/2025)', 'プライバシー')}
+              </a>
+              <a href="/terms" className="rounded-md px-1.5 py-0.5 transition hover:bg-white/[0.05] hover:text-white">
+                {tx('Điều khoản', 'Terms', '利用規約')}
+              </a>
+              <a href="/legal?tab=banks" className="rounded-md px-1.5 py-0.5 transition hover:bg-white/[0.05] hover:text-white">
+                {tx('Độc lập Ngân hàng & Gỡ bỏ', 'Bank Non-Affiliation & Takedown', '銀行独立・削除窓口')}
+              </a>
+            </nav>
             <div className="inline-flex items-center gap-1 rounded-full bg-white/[0.03] p-0.5 ring-1 ring-inset ring-white/[0.08]">
               {SUPPORTED_LANGS.map((item) => (
                 <button
