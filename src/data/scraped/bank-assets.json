@@ -1,15 +1,15 @@
 {
   "schemaVersion": "1.0",
-  "updatedAt": "2026-12-01T14:04:09+07:00",
-  "updatedDate": "01/12/2026",
+  "updatedAt": "2026-12-04T10:31:11+07:00",
+  "updatedDate": "04/12/2026",
   "disclaimer": "Dữ liệu tổng hợp tham khảo từ trang công bố công khai của các AMC ngân hàng theo Luật Đấu giá tài sản sửa đổi 37/2024/QH15 & Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15. Vui lòng xem chi tiết pháp lý và nộp hồ sơ trực tiếp tại website chính thức của ngân hàng hoặc dgts.moj.gov.vn.",
   "sources": {
     "bamc": {
       "bankId": "bamc",
       "bankName": "BIDV AMC",
       "portalUrl": "https://bamc.com.vn/trang-chu/",
-      "count": 15,
-      "lastSyncedAt": "2026-12-01T14:04:09+07:00",
+      "count": 16,
+      "lastSyncedAt": "2026-12-04T10:31:11+07:00",
       "status": "synced"
     },
     "agribankamc": {
@@ -17,15 +17,15 @@
       "bankName": "Agribank AMC",
       "portalUrl": "https://www.agribankamc.com/",
       "count": 30,
-      "lastSyncedAt": "2026-12-01T14:04:11+07:00",
+      "lastSyncedAt": "2026-12-04T10:31:15+07:00",
       "status": "synced"
     },
     "vietinbankamc": {
       "bankId": "vietinbankamc",
       "bankName": "VietinBank AMC",
       "portalUrl": "https://vietinbankamc.vn/",
-      "count": 10,
-      "lastSyncedAt": "2026-12-01T14:04:13+07:00",
+      "count": 8,
+      "lastSyncedAt": "2026-12-04T10:31:19+07:00",
       "status": "synced"
     },
     "mbamc": {
@@ -33,7 +33,7 @@
       "bankName": "MB AMC",
       "portalUrl": "https://mbamc.com.vn/tai-san",
       "count": 23,
-      "lastSyncedAt": "2026-12-01T14:04:14+07:00",
+      "lastSyncedAt": "2026-12-04T10:31:22+07:00",
       "status": "synced"
     }
   },
@@ -51,7 +51,7 @@
       "auctionDate": null,
       "status": "ACTIVE",
       "sourceUrl": "https://mbamc.com.vn/tai-san-ban/ban-dat-nghi-duong-view-long-ho-dau-tieng-thanh-pho-ho-chi-minh",
-      "scrapedAt": "2026-12-01T14:04:14+07:00"
+      "scrapedAt": "2026-12-04T10:31:22+07:00"
     },
     {
       "id": "mbamc_b1a6c7b81ad3",
@@ -66,7 +66,7 @@
       "auctionDate": null,
       "status": "ACTIVE",
       "sourceUrl": "https://mbamc.com.vn/tai-san-ban/ts1550-ban-nha-may-luyen-gang-thep-kcn-dinh-vu-hai-phong",
-      "scrapedAt": "2026-12-01T14:04:14+07:00"
+      "scrapedAt": "2026-12-04T10:31:22+07:00"
     },
     {
       "id": "mbamc_ac4cc9621d0b",
@@ -81,7 +81,7 @@
       "auctionDate": null,
       "status": "ACTIVE",
       "sourceUrl": "https://mbamc.com.vn/tai-san-ban/ts657-ban-bat-dong-san-tai-huyen-thoai-son-an-giang",
-      "scrapedAt": "2026-12-01T14:04:14+07:00"
+      "scrapedAt": "2026-12-04T10:31:22+07:00"
     },
     {
       "id": "mbamc_b2d5266c02b2",
@@ -96,7 +96,22 @@
       "auctionDate": null,
       "status": "ACTIVE",
       "sourceUrl": "https://mbamc.com.vn/tai-san-ban/ban-tai-san-tai-thon-bac-le-xa-tan-thanh-tp-lang-son",
-      "scrapedAt": "2026-12-01T14:04:14+07:00"
+      "scrapedAt": "2026-12-04T10:31:22+07:00"
+    },
+    {
+      "id": "mbamc_0c39ee201115",
+      "bankId": "mbamc",
+      "bankName": "MB AMC",
+      "shortBankName": "MB",
+      "title": "Trang trại tiêu hữu cơ 14,07 ha - quỹ đất nông nghiệp giá trị cao",
+      "summary": "35 tỷ (35.000.000.000 ₫) Diện tích 140744 m² Địa",
+      "assetType": "REAL_ESTATE",
+      "province": "Toàn quốc",
+      "startingPriceVnd": 35000000000,
+      "auctionDate": null,
+      "status": "ACTIVE",
+      "sourceUrl": "https://mbamc.com.vn/tai-san-ban/ban-dat-nong-nghiep-140744-m-tai-dak-glong-dak-nong",
+      "scrapedAt": "2026-12-04T10:31:22+07:00"
     },
     {
       "id": "mbamc_a78b2fef146a",
@@ -111,232 +126,7 @@
       "auctionDate": null,
       "status": "ACTIVE",
       "sourceUrl": "https://mbamc.com.vn/tai-san-ban/dat-vang",
-      "scrapedAt": "2026-12-01T14:04:14+07:00"
-    },
-    {
-      "id": "mbamc_fc3ce5f23897",
-      "bankId": "mbamc",
-      "bankName": "MB AMC",
-      "shortBankName": "MB",
-      "title": "Bán Thiết Bị Lò BOF - Nhà Máy Gang",
-      "summary": "112,03 tỷ (112.034.601.900 ₫) Diện tích 1 m² Địa",
-      "assetType": "EQUIPMENT",
-      "province": "Toàn quốc",
-      "startingPriceVnd": 112030000000,
-      "auctionDate": null,
-      "status": "ACTIVE",
-      "sourceUrl": "https://mbamc.com.vn/tai-san-ban/ban-thiet-bi-lo-bof-nha-may-gang",
-      "scrapedAt": "2026-12-01T14:04:14+07:00"
-    },
-    {
-      "id": "mbamc_d86d1ba67767",
-      "bankId": "mbamc",
-      "bankName": "MB AMC",
-      "shortBankName": "MB",
-      "title": "TS941_Bán đất tại xã Phổ Khánh, Đức Phổ, Quảng Ngãi",
-      "summary": "550 triệu (550.000.000 ₫) Diện tích 240,5 m² Địa chỉ",
-      "assetType": "REAL_ESTATE",
-      "province": "Quảng Ngãi",
-      "startingPriceVnd": 550000000,
-      "auctionDate": null,
-      "status": "ACTIVE",
-      "sourceUrl": "https://mbamc.com.vn/tai-san-ban/ts941-ban-dat-tai-xa-pho-khanh-duc-pho-quang-ngai",
-      "scrapedAt": "2026-12-01T14:04:14+07:00"
-    },
-    {
-      "id": "mbamc_f7895661a8d1",
-      "bankId": "mbamc",
-      "bankName": "MB AMC",
-      "shortBankName": "MB",
-      "title": "TS940_Bán đất và nhà kho tại xã Phổ Ninh, huyện Đức Phổ, Quảng Ngãi",
-      "summary": "950 triệu (950.000.000 ₫) Diện tích 202,8 m² Địa chỉ",
-      "assetType": "REAL_ESTATE",
-      "province": "Quảng Ngãi",
-      "startingPriceVnd": 950000000,
-      "auctionDate": null,
-      "status": "ACTIVE",
-      "sourceUrl": "https://mbamc.com.vn/tai-san-ban/ts940-ban-dat-va-nha-kho-tai-xa-pho-ninh-huyen-duc-pho-quang-ngai",
-      "scrapedAt": "2026-12-01T14:04:14+07:00"
-    },
-    {
-      "id": "mbamc_ff8bd96ea3d8",
-      "bankId": "mbamc",
-      "bankName": "MB AMC",
-      "shortBankName": "MB",
-      "title": "TS939_Bán nhà đất tại xã Nghĩa Dõng, thành phố Quảng Ngãi, Quảng Ngãi",
-      "summary": "5 tỷ (5.000.000.000 ₫) Diện tích 819,1 m² Địa chỉ",
-      "assetType": "REAL_ESTATE",
-      "province": "Quảng Ngãi",
-      "startingPriceVnd": 5000000000,
-      "auctionDate": null,
-      "status": "ACTIVE",
-      "sourceUrl": "https://mbamc.com.vn/tai-san-ban/ts939-ban-nha-dat-tai-xa-nghia-dong-thanh-pho-quang-ngai-quang-ngai",
-      "scrapedAt": "2026-12-01T14:04:14+07:00"
-    },
-    {
-      "id": "mbamc_74fd76b8f1c0",
-      "bankId": "mbamc",
-      "bankName": "MB AMC",
-      "shortBankName": "MB",
-      "title": "TS964_Bán nhà đất tại Hoài Đức, Hoài Nhơn, Bình Định",
-      "summary": "3,5 tỷ (3.500.000.000 ₫) Diện tích 378,5 m² Địa ch",
-      "assetType": "REAL_ESTATE",
-      "province": "Bình Định",
-      "startingPriceVnd": 3500000000,
-      "auctionDate": null,
-      "status": "ACTIVE",
-      "sourceUrl": "https://mbamc.com.vn/tai-san-ban/ts964-ban-nha-dat-tai-hoai-duc-hoai-nhon-binh-dinh",
-      "scrapedAt": "2026-12-01T14:04:14+07:00"
-    },
-    {
-      "id": "mbamc_bbcc90aa7004",
-      "bankId": "mbamc",
-      "bankName": "MB AMC",
-      "shortBankName": "MB",
-      "title": "TS963_Bán nhà đất tại Hà Lam, Thăng Bình, Quảng Nam",
-      "summary": "18,82 tỷ (18.824.000.000 ₫) Diện tích 2455,8 m² Đ",
-      "assetType": "REAL_ESTATE",
-      "province": "Quảng Nam",
-      "startingPriceVnd": 18820000000,
-      "auctionDate": null,
-      "status": "ACTIVE",
-      "sourceUrl": "https://mbamc.com.vn/tai-san-ban/ts963-ban-nha-dat-tai-ha-lam-thang-binh-quang-nam",
-      "scrapedAt": "2026-12-01T14:04:14+07:00"
-    },
-    {
-      "id": "mbamc_680c55f367be",
-      "bankId": "mbamc",
-      "bankName": "MB AMC",
-      "shortBankName": "MB",
-      "title": "TS962_Bán nhà đất tại Quang Trung, Quảng Ngãi",
-      "summary": "5,5 tỷ (5.500.000.000 ₫) Diện tích 93 m² Địa chỉ",
-      "assetType": "REAL_ESTATE",
-      "province": "Quảng Ngãi",
-      "startingPriceVnd": 5500000000,
-      "auctionDate": null,
-      "status": "ACTIVE",
-      "sourceUrl": "https://mbamc.com.vn/tai-san-ban/ts962-ban-nha-dat-tai-quang-trung-quang-ngai",
-      "scrapedAt": "2026-12-01T14:04:14+07:00"
-    },
-    {
-      "id": "mbamc_21f81ce6b2db",
-      "bankId": "mbamc",
-      "bankName": "MB AMC",
-      "shortBankName": "MB",
-      "title": "Ngân hàng thanh lý tài sản tại xã Minh Hòa, huyện Dầu Tiếng, Tỉnh Bình Dương",
-      "summary": "1,77 tỷ (1.773.000.000 ₫) Diện tích 664,9 m² Địa c",
-      "assetType": "REAL_ESTATE",
-      "province": "Bình Dương",
-      "startingPriceVnd": 1770000000,
-      "auctionDate": null,
-      "status": "ACTIVE",
-      "sourceUrl": "https://mbamc.com.vn/tai-san-ban/ngan-hang-thanh-ly-tai-san-tai-xa-minh-hoa-huyen-dau-tieng-tinh-binh-duong",
-      "scrapedAt": "2026-12-01T14:04:14+07:00"
-    },
-    {
-      "id": "mbamc_f445ababc447",
-      "bankId": "mbamc",
-      "bankName": "MB AMC",
-      "shortBankName": "MB",
-      "title": "Ngân hàng thanh lý tài sản tại Dầu Tiếng, Bình Dương",
-      "summary": "11,06 tỷ (11.058.000.000 ₫) Diện tích 27817 m² Đị",
-      "assetType": "REAL_ESTATE",
-      "province": "Bình Dương",
-      "startingPriceVnd": 11060000000,
-      "auctionDate": null,
-      "status": "ACTIVE",
-      "sourceUrl": "https://mbamc.com.vn/tai-san-ban/ngan-hang-thanh-ly-tai-san-tai-dau-tieng-binh-duong",
-      "scrapedAt": "2026-12-01T14:04:14+07:00"
-    },
-    {
-      "id": "mbamc_33e0f3863838",
-      "bankId": "mbamc",
-      "bankName": "MB AMC",
-      "shortBankName": "MB",
-      "title": "Bán đất trống thích hợp xây nhà xưởng tại Xã Thanh An Tp. Hồ Chí Minh",
-      "summary": "11,5 tỷ (11.500.000.000 ₫) Diện tích 6500 m² Địa",
-      "assetType": "REAL_ESTATE",
-      "province": "TP. Hồ Chí Minh",
-      "startingPriceVnd": 11500000000,
-      "auctionDate": null,
-      "status": "ACTIVE",
-      "sourceUrl": "https://mbamc.com.vn/tai-san-ban/ban-dat-trong-thich-hop-xay-nha-xuong-tai-xa-thanh-an-tp-ho-chi-minh",
-      "scrapedAt": "2026-12-01T14:04:14+07:00"
-    },
-    {
-      "id": "mbamc_5c9185c5b908",
-      "bankId": "mbamc",
-      "bankName": "MB AMC",
-      "shortBankName": "MB",
-      "title": "Quỹ đất thương mại dịch vụ 1,36 ha – trung tâm du lịch phong nha",
-      "summary": "54,53 tỷ (54.531.631.629 ₫) Diện tích 13677,9 m²",
-      "assetType": "REAL_ESTATE",
-      "province": "Quảng Bình",
-      "startingPriceVnd": 54530000000,
-      "auctionDate": null,
-      "status": "ACTIVE",
-      "sourceUrl": "https://mbamc.com.vn/tai-san-ban/quy-dat-thuong-mai-dich-vu-1-36-ha-trung-tam-du-lich-phong-nha",
-      "scrapedAt": "2026-12-01T14:04:14+07:00"
-    },
-    {
-      "id": "mbamc_c26a33b81e04",
-      "bankId": "mbamc",
-      "bankName": "MB AMC",
-      "shortBankName": "MB",
-      "title": "Giảm sâu 5 tỷ - mặt tiền đường số 11, khu phố 5, P.linh xuân, thủ đức, hồ chí minh",
-      "summary": "17 tỷ (17.000.000.000 ₫) Diện tích 320 m² Địa chỉ",
-      "assetType": "REAL_ESTATE",
-      "province": "TP. Hồ Chí Minh",
-      "startingPriceVnd": 17000000000,
-      "auctionDate": null,
-      "status": "ACTIVE",
-      "sourceUrl": "https://mbamc.com.vn/tai-san-ban/giam-sau-5-ty-mat-tien-duong-so-11-khu-pho-5-p-linh-xuan-thu-duc-ho-chi-minh",
-      "scrapedAt": "2026-12-01T14:04:14+07:00"
-    },
-    {
-      "id": "mbamc_2ebdb711ee54",
-      "bankId": "mbamc",
-      "bankName": "MB AMC",
-      "shortBankName": "MB",
-      "title": "Ngõ 44 nguyễn phúc lai, P. ô chợ dừa, quận đống đa, hà nội",
-      "summary": "26,5 tỷ (26.500.000.000 ₫) Diện tích 70,9 m² Địa",
-      "assetType": "REAL_ESTATE",
-      "province": "Hà Nội",
-      "startingPriceVnd": 26500000000,
-      "auctionDate": null,
-      "status": "ACTIVE",
-      "sourceUrl": "https://mbamc.com.vn/tai-san-ban/quyen-su-dung-dat",
-      "scrapedAt": "2026-12-01T14:04:14+07:00"
-    },
-    {
-      "id": "mbamc_1d3a27a2c46f",
-      "bankId": "mbamc",
-      "bankName": "MB AMC",
-      "shortBankName": "MB",
-      "title": "Hà nội chào bán căn hộ trung tâm quận thanh xuân",
-      "summary": "7,9 tỷ (7.900.000.000 ₫) Diện tích 93 m² Địa chỉ",
-      "assetType": "REAL_ESTATE",
-      "province": "Hà Nội",
-      "startingPriceVnd": 7900000000,
-      "auctionDate": null,
-      "status": "ACTIVE",
-      "sourceUrl": "https://mbamc.com.vn/tai-san-ban/ha-noi-chao-ban-can-ho-trung-tam-quan-thanh-xuan",
-      "scrapedAt": "2026-12-01T14:04:14+07:00"
-    },
-    {
-      "id": "mbamc_ba59a3227ea9",
-      "bankId": "mbamc",
-      "bankName": "MB AMC",
-      "shortBankName": "MB",
-      "title": "Giảm sâu 10 tỷ biệt thự trung tâm quận ba đình",
-      "summary": "35 tỷ (35.000.000.000 ₫) Diện tích 141 m² Địa chỉ",
-      "assetType": "REAL_ESTATE",
-      "province": "Hà Nội",
-      "startingPriceVnd": 35000000000,
-      "auctionDate": null,
-      "status": "ACTIVE",
-      "sourceUrl": "https://mbamc.com.vn/tai-san-ban/soc-giam-sau-10-ty-biet-thu-trung-tam-quan-ba-dinh",
-      "scrapedAt": "2026-12-01T14:04:14+07:00"
+      "scrapedAt": "2026-12-04T10:31:22+07:00"
     },
     {
       "id": "mbamc_62085c9b7c4b",
@@ -351,7 +141,7 @@
       "auctionDate": null,
       "status": "ACTIVE",
       "sourceUrl": "https://mbamc.com.vn/tai-san-ban/ban-lo-phan-bon-cong-ty-co-phan-xuat-nhap-khau-tien-phuoc-tai-binh-dinh",
-      "scrapedAt": "2026-12-01T14:04:14+07:00"
+      "scrapedAt": "2026-12-04T10:31:22+07:00"
     },
     {
       "id": "mbamc_285b34e8e19b",
@@ -366,7 +156,7 @@
       "auctionDate": null,
       "status": "ACTIVE",
       "sourceUrl": "https://mbamc.com.vn/tai-san-ban/quyen-su-dung-dat-tai-xa-long-hung-huyen-binh-chanh-tp-hcm",
-      "scrapedAt": "2026-12-01T14:04:14+07:00"
+      "scrapedAt": "2026-12-04T10:31:22+07:00"
     },
     {
       "id": "mbamc_a18bf9b3f8b4",
@@ -381,7 +171,217 @@
       "auctionDate": null,
       "status": "ACTIVE",
       "sourceUrl": "https://mbamc.com.vn/tai-san-ban/ban-nha-dat-thi-tran-nha-be",
-      "scrapedAt": "2026-12-01T14:04:14+07:00"
+      "scrapedAt": "2026-12-04T10:31:22+07:00"
+    },
+    {
+      "id": "mbamc_fc3ce5f23897",
+      "bankId": "mbamc",
+      "bankName": "MB AMC",
+      "shortBankName": "MB",
+      "title": "Bán Thiết Bị Lò BOF - Nhà Máy Gang",
+      "summary": "112,03 tỷ (112.034.601.900 ₫) Diện tích 1 m² Địa",
+      "assetType": "EQUIPMENT",
+      "province": "Toàn quốc",
+      "startingPriceVnd": 112030000000,
+      "auctionDate": null,
+      "status": "ACTIVE",
+      "sourceUrl": "https://mbamc.com.vn/tai-san-ban/ban-thiet-bi-lo-bof-nha-may-gang",
+      "scrapedAt": "2026-12-04T10:31:22+07:00"
+    },
+    {
+      "id": "mbamc_d86d1ba67767",
+      "bankId": "mbamc",
+      "bankName": "MB AMC",
+      "shortBankName": "MB",
+      "title": "TS941_Bán đất tại xã Phổ Khánh, Đức Phổ, Quảng Ngãi",
+      "summary": "550 triệu (550.000.000 ₫) Diện tích 240,5 m² Địa chỉ",
+      "assetType": "REAL_ESTATE",
+      "province": "Quảng Ngãi",
+      "startingPriceVnd": 550000000,
+      "auctionDate": null,
+      "status": "ACTIVE",
+      "sourceUrl": "https://mbamc.com.vn/tai-san-ban/ts941-ban-dat-tai-xa-pho-khanh-duc-pho-quang-ngai",
+      "scrapedAt": "2026-12-04T10:31:22+07:00"
+    },
+    {
+      "id": "mbamc_f7895661a8d1",
+      "bankId": "mbamc",
+      "bankName": "MB AMC",
+      "shortBankName": "MB",
+      "title": "TS940_Bán đất và nhà kho tại xã Phổ Ninh, huyện Đức Phổ, Quảng Ngãi",
+      "summary": "950 triệu (950.000.000 ₫) Diện tích 202,8 m² Địa chỉ",
+      "assetType": "REAL_ESTATE",
+      "province": "Quảng Ngãi",
+      "startingPriceVnd": 950000000,
+      "auctionDate": null,
+      "status": "ACTIVE",
+      "sourceUrl": "https://mbamc.com.vn/tai-san-ban/ts940-ban-dat-va-nha-kho-tai-xa-pho-ninh-huyen-duc-pho-quang-ngai",
+      "scrapedAt": "2026-12-04T10:31:22+07:00"
+    },
+    {
+      "id": "mbamc_034a9a42b59a",
+      "bankId": "mbamc",
+      "bankName": "MB AMC",
+      "shortBankName": "MB",
+      "title": "Bất động sản dòng tiền - nhà hàng bukang buffet hải phòng",
+      "summary": "35 tỷ (35.000.000.000 ₫) Diện tích 682,5 m² Địa c",
+      "assetType": "REAL_ESTATE",
+      "province": "Hải Phòng",
+      "startingPriceVnd": 35000000000,
+      "auctionDate": null,
+      "status": "ACTIVE",
+      "sourceUrl": "https://mbamc.com.vn/tai-san-ban/bat-dong-san-dong-tien-nha-hang-bukang-buffet-hai-phong",
+      "scrapedAt": "2026-12-04T10:31:22+07:00"
+    },
+    {
+      "id": "mbamc_3bff2342546d",
+      "bankId": "mbamc",
+      "bankName": "MB AMC",
+      "shortBankName": "MB",
+      "title": "Căn hộ khu đô thị vinhomes times city park hill 5-lô góc- giá rẻ",
+      "summary": "10,7 tỷ (10.700.000.000 ₫) Diện tích 96,2 m² Địa",
+      "assetType": "REAL_ESTATE",
+      "province": "Toàn quốc",
+      "startingPriceVnd": 10700000000,
+      "auctionDate": null,
+      "status": "ACTIVE",
+      "sourceUrl": "https://mbamc.com.vn/tai-san-ban/can-ho-khu-do-thi-vinhomes-times-city-park-hill",
+      "scrapedAt": "2026-12-04T10:31:22+07:00"
+    },
+    {
+      "id": "mbamc_0742f3181990",
+      "bankId": "mbamc",
+      "bankName": "MB AMC",
+      "shortBankName": "MB",
+      "title": "Quyền sử dụng đất 41,61 m² tại phường Quy Nhơn Bắc, Gia Lai",
+      "summary": "1,57 tỷ (1.566.400.343 ₫) Diện tích 41,6 m² Địa ch",
+      "assetType": "REAL_ESTATE",
+      "province": "Bình Định",
+      "startingPriceVnd": 1570000000,
+      "auctionDate": null,
+      "status": "ACTIVE",
+      "sourceUrl": "https://mbamc.com.vn/tai-san-ban/quyen-su-dung-dat-41-61-m-tai-phuong-quy-nhon-bac-gia-lai",
+      "scrapedAt": "2026-12-04T10:31:22+07:00"
+    },
+    {
+      "id": "mbamc_21f81ce6b2db",
+      "bankId": "mbamc",
+      "bankName": "MB AMC",
+      "shortBankName": "MB",
+      "title": "Ngân hàng thanh lý tài sản tại xã Minh Hòa, huyện Dầu Tiếng, Tỉnh Bình Dương",
+      "summary": "1,77 tỷ (1.773.000.000 ₫) Diện tích 664,9 m² Địa c",
+      "assetType": "REAL_ESTATE",
+      "province": "Bình Dương",
+      "startingPriceVnd": 1770000000,
+      "auctionDate": null,
+      "status": "ACTIVE",
+      "sourceUrl": "https://mbamc.com.vn/tai-san-ban/ngan-hang-thanh-ly-tai-san-tai-xa-minh-hoa-huyen-dau-tieng-tinh-binh-duong",
+      "scrapedAt": "2026-12-04T10:31:22+07:00"
+    },
+    {
+      "id": "mbamc_f445ababc447",
+      "bankId": "mbamc",
+      "bankName": "MB AMC",
+      "shortBankName": "MB",
+      "title": "Ngân hàng thanh lý tài sản tại Dầu Tiếng, Bình Dương",
+      "summary": "11,06 tỷ (11.058.000.000 ₫) Diện tích 27817 m² Đị",
+      "assetType": "REAL_ESTATE",
+      "province": "Bình Dương",
+      "startingPriceVnd": 11060000000,
+      "auctionDate": null,
+      "status": "ACTIVE",
+      "sourceUrl": "https://mbamc.com.vn/tai-san-ban/ngan-hang-thanh-ly-tai-san-tai-dau-tieng-binh-duong",
+      "scrapedAt": "2026-12-04T10:31:22+07:00"
+    },
+    {
+      "id": "mbamc_33e0f3863838",
+      "bankId": "mbamc",
+      "bankName": "MB AMC",
+      "shortBankName": "MB",
+      "title": "Bán đất trống thích hợp xây nhà xưởng tại Xã Thanh An Tp. Hồ Chí Minh",
+      "summary": "11,5 tỷ (11.500.000.000 ₫) Diện tích 6500 m² Địa",
+      "assetType": "REAL_ESTATE",
+      "province": "TP. Hồ Chí Minh",
+      "startingPriceVnd": 11500000000,
+      "auctionDate": null,
+      "status": "ACTIVE",
+      "sourceUrl": "https://mbamc.com.vn/tai-san-ban/ban-dat-trong-thich-hop-xay-nha-xuong-tai-xa-thanh-an-tp-ho-chi-minh",
+      "scrapedAt": "2026-12-04T10:31:22+07:00"
+    },
+    {
+      "id": "mbamc_5c9185c5b908",
+      "bankId": "mbamc",
+      "bankName": "MB AMC",
+      "shortBankName": "MB",
+      "title": "Quỹ đất thương mại dịch vụ 1,36 ha – trung tâm du lịch phong nha",
+      "summary": "54,53 tỷ (54.531.631.629 ₫) Diện tích 13677,9 m²",
+      "assetType": "REAL_ESTATE",
+      "province": "Quảng Bình",
+      "startingPriceVnd": 54530000000,
+      "auctionDate": null,
+      "status": "ACTIVE",
+      "sourceUrl": "https://mbamc.com.vn/tai-san-ban/quy-dat-thuong-mai-dich-vu-1-36-ha-trung-tam-du-lich-phong-nha",
+      "scrapedAt": "2026-12-04T10:31:22+07:00"
+    },
+    {
+      "id": "mbamc_c26a33b81e04",
+      "bankId": "mbamc",
+      "bankName": "MB AMC",
+      "shortBankName": "MB",
+      "title": "Giảm sâu 5 tỷ - mặt tiền đường số 11, khu phố 5, P.linh xuân, thủ đức, hồ chí minh",
+      "summary": "17 tỷ (17.000.000.000 ₫) Diện tích 320 m² Địa chỉ",
+      "assetType": "REAL_ESTATE",
+      "province": "TP. Hồ Chí Minh",
+      "startingPriceVnd": 17000000000,
+      "auctionDate": null,
+      "status": "ACTIVE",
+      "sourceUrl": "https://mbamc.com.vn/tai-san-ban/giam-sau-5-ty-mat-tien-duong-so-11-khu-pho-5-p-linh-xuan-thu-duc-ho-chi-minh",
+      "scrapedAt": "2026-12-04T10:31:22+07:00"
+    },
+    {
+      "id": "mbamc_2ebdb711ee54",
+      "bankId": "mbamc",
+      "bankName": "MB AMC",
+      "shortBankName": "MB",
+      "title": "Ngõ 44 nguyễn phúc lai, P. ô chợ dừa, quận đống đa, hà nội",
+      "summary": "26,5 tỷ (26.500.000.000 ₫) Diện tích 70,9 m² Địa",
+      "assetType": "REAL_ESTATE",
+      "province": "Hà Nội",
+      "startingPriceVnd": 26500000000,
+      "auctionDate": null,
+      "status": "ACTIVE",
+      "sourceUrl": "https://mbamc.com.vn/tai-san-ban/quyen-su-dung-dat",
+      "scrapedAt": "2026-12-04T10:31:22+07:00"
+    },
+    {
+      "id": "mbamc_1d3a27a2c46f",
+      "bankId": "mbamc",
+      "bankName": "MB AMC",
+      "shortBankName": "MB",
+      "title": "Hà nội chào bán căn hộ trung tâm quận thanh xuân",
+      "summary": "7,9 tỷ (7.900.000.000 ₫) Diện tích 93 m² Địa chỉ",
+      "assetType": "REAL_ESTATE",
+      "province": "Hà Nội",
+      "startingPriceVnd": 7900000000,
+      "auctionDate": null,
+      "status": "ACTIVE",
+      "sourceUrl": "https://mbamc.com.vn/tai-san-ban/ha-noi-chao-ban-can-ho-trung-tam-quan-thanh-xuan",
+      "scrapedAt": "2026-12-04T10:31:22+07:00"
+    },
+    {
+      "id": "mbamc_ba59a3227ea9",
+      "bankId": "mbamc",
+      "bankName": "MB AMC",
+      "shortBankName": "MB",
+      "title": "Giảm sâu 10 tỷ biệt thự trung tâm quận ba đình",
+      "summary": "35 tỷ (35.000.000.000 ₫) Diện tích 141 m² Địa chỉ",
+      "assetType": "REAL_ESTATE",
+      "province": "Hà Nội",
+      "startingPriceVnd": 35000000000,
+      "auctionDate": null,
+      "status": "ACTIVE",
+      "sourceUrl": "https://mbamc.com.vn/tai-san-ban/soc-giam-sau-10-ty-biet-thu-trung-tam-quan-ba-dinh",
+      "scrapedAt": "2026-12-04T10:31:22+07:00"
     },
     {
       "id": "vietinbankamc_376072ba669c",
@@ -396,22 +396,37 @@
       "auctionDate": null,
       "status": "ACTIVE",
       "sourceUrl": "https://vietinbankamc.vn/xu-ly-tai-san/62606/VietinBank-Chi-nhanh-Bac-Hai-Phong-thong-bao-ve-viec-ban-bat-dong-san.html",
-      "scrapedAt": "2026-12-01T14:04:13+07:00"
+      "scrapedAt": "2026-12-04T10:31:19+07:00"
     },
     {
-      "id": "vietinbankamc_c799218fb2f4",
+      "id": "vietinbankamc_2d4243c7368e",
       "bankId": "vietinbankamc",
       "bankName": "VietinBank AMC",
       "shortBankName": "VietinBank",
-      "title": "VietinBank Chi nhánh 10 thông báo về việc tổ chức bán đấu giá tài sản thế chấp thu hồi nợ vay đối với khách hàng Công ty Cổ phần Giải pháp Đầu tư và Công nghệ Bình Minh",
-      "summary": "VietinBank AMC thông báo xử lý Cập nhật ngày: 20-11-2",
+      "title": "VietinBank Chi nhánh TP.HCM thông báo về việc tiếp tục bán đấu giá tài sản",
+      "summary": "VietinBank AMC thông báo xử lý Cập nhật ngày: 23-11-2",
       "assetType": "REAL_ESTATE",
-      "province": "Toàn quốc",
+      "province": "TP. Hồ Chí Minh",
       "startingPriceVnd": null,
       "auctionDate": null,
       "status": "ACTIVE",
-      "sourceUrl": "https://vietinbankamc.vn/xu-ly-tai-san/62602/VietinBank-Chi-nhanh-10-thong-bao-ve-viec-to-chuc-ban-dau-gia-tai-san-the-chap-thu-hoi-no-vay-doi-voi-khach-hang-Cong-ty-Co-phan-Giai-phap-Dau-tu-va-C.html",
-      "scrapedAt": "2026-12-01T14:04:13+07:00"
+      "sourceUrl": "https://vietinbankamc.vn/xu-ly-tai-san/62607/VietinBank-Chi-nhanh-TPHCM-thong-bao-ve-viec-tiep-tuc-ban-dau-gia-tai-san.html",
+      "scrapedAt": "2026-12-04T10:31:19+07:00"
+    },
+    {
+      "id": "vietinbankamc_9848f0c4253d",
+      "bankId": "vietinbankamc",
+      "bankName": "VietinBank AMC",
+      "shortBankName": "VietinBank",
+      "title": "VietinBank Chi nhánh Nam Đà Nẵng thông báo bán tài sản qua THA để xử lý khoản nợ",
+      "summary": "VietinBank AMC thông báo xử lý Cập nhật ngày: 23-11-2",
+      "assetType": "DEBT",
+      "province": "Đà Nẵng",
+      "startingPriceVnd": null,
+      "auctionDate": null,
+      "status": "ACTIVE",
+      "sourceUrl": "https://vietinbankamc.vn/xu-ly-tai-san/62610/VietinBank-Chi-nhanh-Nam-Da-Nang-thong-bao-ban-tai-san-qua-THA-de-xu-ly-khoan-no-.html",
+      "scrapedAt": "2026-12-04T10:31:19+07:00"
     },
     {
       "id": "vietinbankamc_9948686da4c9",
@@ -426,7 +441,7 @@
       "auctionDate": null,
       "status": "ACTIVE",
       "sourceUrl": "https://vietinbankamc.vn/xu-ly-tai-san/62600/VietinBank-Chi-nhanh-10-thong-bao-ve-viec-to-chuc-ban-dau-gia-tai-san-the-chap-thu-hoi-no-vay-doi-voi-khach-hang-Nguyen-Thi-Y.html",
-      "scrapedAt": "2026-12-01T14:04:13+07:00"
+      "scrapedAt": "2026-12-04T10:31:19+07:00"
     },
     {
       "id": "vietinbankamc_c9c58a3dd8c5",
@@ -441,7 +456,7 @@
       "auctionDate": null,
       "status": "ACTIVE",
       "sourceUrl": "https://vietinbankamc.vn/xu-ly-tai-san/62601/VietinBank-Chi-nhanh-10-thong-bao-ve-viec-ve-viec-xu-ly-ban-khoan-no-cua-khach-hang-la-Ong-Nghiem-The-Thong-va-Ba-Nguyen-Thi-Minh-Tam.html",
-      "scrapedAt": "2026-12-01T14:04:13+07:00"
+      "scrapedAt": "2026-12-04T10:31:19+07:00"
     },
     {
       "id": "vietinbankamc_39166eda1373",
@@ -456,7 +471,7 @@
       "auctionDate": null,
       "status": "ACTIVE",
       "sourceUrl": "https://vietinbankamc.vn/xu-ly-tai-san/62603/VietinBank-Chi-nhanh-10-thong-bao-ve-viec-to-chuc-ban-dau-gia-tai-san-the-chap-thu-hoi-no-vay-doi-voi-khach-hang-Cong-ty-TNHH-Xay-dung-Quoc-te-Anh-Duo.html",
-      "scrapedAt": "2026-12-01T14:04:13+07:00"
+      "scrapedAt": "2026-12-04T10:31:19+07:00"
     },
     {
       "id": "vietinbankamc_8ff238bc3b70",
@@ -471,7 +486,7 @@
       "auctionDate": null,
       "status": "ACTIVE",
       "sourceUrl": "https://vietinbankamc.vn/xu-ly-tai-san/62604/VietinBank-Chi-nhanh-10-thong-bao-ve-viec-to-chuc-ban-dau-gia-tai-san-the-chap-thu-hoi-no-vay-doi-voi-khach-hang-Cong-ty-TNHH-Xay-dung-Quoc-te-Anh-Duo.html",
-      "scrapedAt": "2026-12-01T14:04:13+07:00"
+      "scrapedAt": "2026-12-04T10:31:19+07:00"
     },
     {
       "id": "vietinbankamc_9a617c446763",
@@ -486,52 +501,7 @@
       "auctionDate": null,
       "status": "ACTIVE",
       "sourceUrl": "https://vietinbankamc.vn/xu-ly-tai-san/62605/VietinBank-Chi-nhanh-11-thong-bao-ve-viec-ban-dau-gia-tai-san-lan-7.html",
-      "scrapedAt": "2026-12-01T14:04:13+07:00"
-    },
-    {
-      "id": "vietinbankamc_5b73b1e65fac",
-      "bankId": "vietinbankamc",
-      "bankName": "VietinBank AMC",
-      "shortBankName": "VietinBank",
-      "title": "VietinBank Chi nhánh Hòa Bình thông báo Bán đấu giá khoản nợ xấu, tài sản đảm bảo của khoản nợ xấu (lần 6)",
-      "summary": "VietinBank AMC thông báo xử lý Cập nhật ngày: 17-11-2",
-      "assetType": "DEBT",
-      "province": "Hòa Bình",
-      "startingPriceVnd": null,
-      "auctionDate": null,
-      "status": "ACTIVE",
-      "sourceUrl": "https://vietinbankamc.vn/xu-ly-tai-san/62597/VietinBank-Chi-nhanh-Hoa-Binh-thong-bao-Ban-dau-gia-khoan-no-xau-tai-san-dam-bao-cua-khoan-no-xau-lan-6.html",
-      "scrapedAt": "2026-12-01T14:04:13+07:00"
-    },
-    {
-      "id": "vietinbankamc_b3b761c2cf47",
-      "bankId": "vietinbankamc",
-      "bankName": "VietinBank AMC",
-      "shortBankName": "VietinBank",
-      "title": "VietinBank Chi nhánh Quang Trung thông báo về việc Lựa chọn tổ chức bán đấu giá để thực hiện việc bán đấu giá khoản nợ của Công ty Cổ phần Ba Huân Long An",
-      "summary": "VietinBank AMC thông báo xử lý Cập nhật ngày: 17-11-2",
-      "assetType": "DEBT",
-      "province": "Long An",
-      "startingPriceVnd": null,
-      "auctionDate": null,
-      "status": "ACTIVE",
-      "sourceUrl": "https://vietinbankamc.vn/xu-ly-tai-san/62598/VietinBank-Chi-nhanh-Quang-Trung-thong-bao-ve-viec-Lua-chon-to-chuc-ban-dau-gia-de-thuc-hien-viec-ban-dau-gia-khoan-no-cua-Cong-ty-Co-phan-Ba-Huan-Lon.html",
-      "scrapedAt": "2026-12-01T14:04:13+07:00"
-    },
-    {
-      "id": "vietinbankamc_7ac810de1591",
-      "bankId": "vietinbankamc",
-      "bankName": "VietinBank AMC",
-      "shortBankName": "VietinBank",
-      "title": "VietinBank Chi nhánh Thái Bình thông báo về việc bán đấu giá tài sản của [Khách hàng cá nhân] (lần 6)",
-      "summary": "VietinBank AMC thông báo xử lý Cập nhật ngày: 17-11-2",
-      "assetType": "REAL_ESTATE",
-      "province": "Toàn quốc",
-      "startingPriceVnd": null,
-      "auctionDate": null,
-      "status": "ACTIVE",
-      "sourceUrl": "https://vietinbankamc.vn/xu-ly-tai-san/62599/VietinBank-Chi-nhanh-Thai-Binh-thong-bao-ve-viec-ban-dau-gia-tai-san-cua-ba-Le-Thi-Thanh-lan-6.html",
-      "scrapedAt": "2026-12-01T14:04:13+07:00"
+      "scrapedAt": "2026-12-04T10:31:19+07:00"
     },
     {
       "id": "agribankamc_792f39f296cb",
@@ -546,7 +516,7 @@
       "auctionDate": "2026-12-04",
       "status": "ACTIVE",
       "sourceUrl": "https://www.agribankamc.com/DG-TSBD-la-khoan-no-cua-Cong-ty-TNHH-DG-Viet-Nam-Gia-khoi-diem-78-5-ty-dong-p4636.html",
-      "scrapedAt": "2026-12-01T14:04:11+07:00"
+      "scrapedAt": "2026-12-04T10:31:15+07:00"
     },
     {
       "id": "agribankamc_1568264bb1c9",
@@ -561,7 +531,7 @@
       "auctionDate": "2026-12-24",
       "status": "ACTIVE",
       "sourceUrl": "https://www.agribankamc.com/DG-TSBD-cua-khach-hang-Nguyen-Thi-Lan-Huong-Gia-khoi-diem-16-1-ty-dong-p4635.html",
-      "scrapedAt": "2026-12-01T14:04:11+07:00"
+      "scrapedAt": "2026-12-04T10:31:15+07:00"
     },
     {
       "id": "agribankamc_924fe8c00aa7",
@@ -576,7 +546,7 @@
       "auctionDate": "2026-12-25",
       "status": "ACTIVE",
       "sourceUrl": "https://www.agribankamc.com/DG-TSBD-khoan-no-Cong-ty-TNHH-San-xuat-Thuong-mai-Dai-Thanh-Dat-Gia-khoi-diem-80-1-ty-dong-1-p4633.html",
-      "scrapedAt": "2026-12-01T14:04:11+07:00"
+      "scrapedAt": "2026-12-04T10:31:15+07:00"
     },
     {
       "id": "agribankamc_f63df3cd7359",
@@ -591,7 +561,7 @@
       "auctionDate": "2026-12-04",
       "status": "ACTIVE",
       "sourceUrl": "https://www.agribankamc.com/DG-TSBD-khoan-no-cua-Cong-ty-TNHH-Dai-Bao-Nga-Cong-ty-CP-Dau-tu-Quan-ly-Khach-san-Dong-Duong-va-Cong-ty-TNHH-Ann-Taylor-Gia-khoi-diem-29-9-ty-dong-p4627.html",
-      "scrapedAt": "2026-12-01T14:04:11+07:00"
+      "scrapedAt": "2026-12-04T10:31:15+07:00"
     },
     {
       "id": "agribankamc_e2d9bea5e0be",
@@ -606,7 +576,7 @@
       "auctionDate": "2026-12-07",
       "status": "ACTIVE",
       "sourceUrl": "https://www.agribankamc.com/DG-TSBD-khoan-vay-cua-Cong-ty-TNHH-Thuong-mai-Tong-hop-An-Lac-Cong-ty-TNHH-Thuong-mai-va-Dich-vu-Cong-nghiep-Quang-Minh-Cong-ty-TNHH-MTV-Dich-vu-Phat-trien-Gia-Hung-Gia-khoi-diem-121-3-ty-dong-2-p4626.html",
-      "scrapedAt": "2026-12-01T14:04:11+07:00"
+      "scrapedAt": "2026-12-04T10:31:15+07:00"
     },
     {
       "id": "agribankamc_18a2a85858cb",
@@ -621,7 +591,7 @@
       "auctionDate": "2026-11-27",
       "status": "ACTIVE",
       "sourceUrl": "https://www.agribankamc.com/DG-TSBD-cho-khoan-vay-cua-Cong-ty-TNHH-Logitex-Gia-khoi-diem-1-5-ty-dong-p4625.html",
-      "scrapedAt": "2026-12-01T14:04:11+07:00"
+      "scrapedAt": "2026-12-04T10:31:15+07:00"
     },
     {
       "id": "agribankamc_b97674526339",
@@ -636,7 +606,7 @@
       "auctionDate": "2026-12-01",
       "status": "ACTIVE",
       "sourceUrl": "https://www.agribankamc.com/DG-TSBD-cho-khoan-vay-cua-Cong-ty-TNHH-Logitex-Gia-khoi-diem-56-8-ty-dong-p4624.html",
-      "scrapedAt": "2026-12-01T14:04:11+07:00"
+      "scrapedAt": "2026-12-04T10:31:15+07:00"
     },
     {
       "id": "agribankamc_67e38fb7befa",
@@ -651,7 +621,7 @@
       "auctionDate": "2026-11-30",
       "status": "ACTIVE",
       "sourceUrl": "https://www.agribankamc.com/DG-TSBD-khoan-no-cua-Cong-ty-CP-Lilama-Ha-Noi-Gia-khoi-diem-139-8-ty-dong-p4618.html",
-      "scrapedAt": "2026-12-01T14:04:11+07:00"
+      "scrapedAt": "2026-12-04T10:31:15+07:00"
     },
     {
       "id": "agribankamc_c4a51b8e93a4",
@@ -666,7 +636,7 @@
       "auctionDate": "2026-12-14",
       "status": "ACTIVE",
       "sourceUrl": "https://www.agribankamc.com/DG-TSBD-khoan-vay-Cong-ty-TNHH-Xuat-nhap-khau-Hoa-Tra-Gia-khoi-diem-38-9-ty-dong-p4617.html",
-      "scrapedAt": "2026-12-01T14:04:11+07:00"
+      "scrapedAt": "2026-12-04T10:31:15+07:00"
     },
     {
       "id": "agribankamc_d17139bb827c",
@@ -681,7 +651,7 @@
       "auctionDate": "2026-11-23",
       "status": "ACTIVE",
       "sourceUrl": "https://www.agribankamc.com/DG-TSBD-khoan-vay-cua-Cong-ty-TNHH-TM-DV-Thien-Nhat-Viet-Gia-khoi-diem-30-8-ty-dong-1-p4602.html",
-      "scrapedAt": "2026-12-01T14:04:11+07:00"
+      "scrapedAt": "2026-12-04T10:31:15+07:00"
     },
     {
       "id": "agribankamc_d6576604bb65",
@@ -696,7 +666,7 @@
       "auctionDate": "2026-12-10",
       "status": "ACTIVE",
       "sourceUrl": "https://www.agribankamc.com/DG-TSBD-tai-540-Duong-Buoi-cho-khoan-no-cua-Cong-ty-CP-Xuat-nhap-khau-Hung-Tien-Gia-khoi-diem-28-ty-dong-p4595.html",
-      "scrapedAt": "2026-12-01T14:04:11+07:00"
+      "scrapedAt": "2026-12-04T10:31:15+07:00"
     },
     {
       "id": "agribankamc_d164ef6e57d3",
@@ -711,7 +681,7 @@
       "auctionDate": "2026-12-10",
       "status": "ACTIVE",
       "sourceUrl": "https://www.agribankamc.com/DG-TSBD-tai-Dong-Anh-cho-khoan-no-cua-Cong-ty-CP-Xuat-nhap-khau-Hung-Tien-Gia-khoi-diem-14-ty-dong-p4594.html",
-      "scrapedAt": "2026-12-01T14:04:11+07:00"
+      "scrapedAt": "2026-12-04T10:31:15+07:00"
     },
     {
       "id": "agribankamc_28c262ef601e",
@@ -726,7 +696,7 @@
       "auctionDate": "2026-11-25",
       "status": "ACTIVE",
       "sourceUrl": "https://www.agribankamc.com/DG-TSBD-khoan-vay-cua-Cong-ty-TNHH-Thuong-mai-Tong-hop-An-Lac-Cong-ty-TNHH-Thuong-mai-va-Dich-vu-Cong-nghiep-Quang-Minh-Cong-ty-TNHH-MTV-Dich-vu-Phat-trien-Gia-Hung-Gia-khoi-diem-121-3-ty-dong-1-p4593.html",
-      "scrapedAt": "2026-12-01T14:04:11+07:00"
+      "scrapedAt": "2026-12-04T10:31:15+07:00"
     },
     {
       "id": "agribankamc_27bc6e6881b5",
@@ -741,7 +711,7 @@
       "auctionDate": "2026-11-19",
       "status": "ACTIVE",
       "sourceUrl": "https://www.agribankamc.com/DG-TSBD-cho-khoan-vay-cua-Cong-ty-TNHH-Logitex-Gia-khoi-diem-1-6-ty-dong-p4592.html",
-      "scrapedAt": "2026-12-01T14:04:11+07:00"
+      "scrapedAt": "2026-12-04T10:31:15+07:00"
     },
     {
       "id": "agribankamc_0d240390df09",
@@ -756,232 +726,247 @@
       "auctionDate": "2026-11-11",
       "status": "ACTIVE",
       "sourceUrl": "https://www.agribankamc.com/DG-TSBD-khoan-vay-cua-Cong-ty-TNHH-Logitex-Gia-khoi-diem-1-7-ty-dong-p4580.html",
-      "scrapedAt": "2026-12-01T14:04:11+07:00"
+      "scrapedAt": "2026-12-04T10:31:15+07:00"
     },
     {
-      "id": "agribankamc_eeddc2b0b5ec",
+      "id": "agribankamc_63512af34f8a",
       "bankId": "agribankamc",
       "bankName": "Agribank AMC",
       "shortBankName": "Agribank",
-      "title": "ĐG khoản nợ của Công ty TNHH Đầu tư Phát triển...",
-      "summary": "Hà Nội Giá khởi điểm 25,234,464,196 đ Đấu giá ngày 15/12/2026",
-      "assetType": "DEBT",
-      "province": "Hà Nội",
-      "startingPriceVnd": 25234464196,
-      "auctionDate": "2026-12-15",
-      "status": "ACTIVE",
-      "sourceUrl": "https://www.agribankamc.com/DG-khoan-no-cua-Cong-ty-TNHH-Dau-tu-Phat-trien-Xay-dung-Ha-tang-Hong-Phat-Gia-khoi-diem-25-2-ty-dong-p4645.html",
-      "scrapedAt": "2026-12-01T14:04:11+07:00"
-    },
-    {
-      "id": "agribankamc_ad962afe74b5",
-      "bankId": "agribankamc",
-      "bankName": "Agribank AMC",
-      "shortBankName": "Agribank",
-      "title": "ĐG khoản nợ của Công ty TNHH Five Star Kim Giang. Giá...",
-      "summary": "Hà Nội Giá khởi điểm 73,989,000,000 đ Đấu giá ngày 16/12/2026",
-      "assetType": "DEBT",
-      "province": "Hà Nội",
-      "startingPriceVnd": 73989000000,
-      "auctionDate": "2026-12-16",
-      "status": "ACTIVE",
-      "sourceUrl": "https://www.agribankamc.com/DG-khoan-no-cua-Cong-ty-TNHH-Five-Star-Kim-Giang-Gia-khoi-diem-73-9-ty-dong-p4644.html",
-      "scrapedAt": "2026-12-01T14:04:11+07:00"
-    },
-    {
-      "id": "agribankamc_781f43273bfe",
-      "bankId": "agribankamc",
-      "bankName": "Agribank AMC",
-      "shortBankName": "Agribank",
-      "title": "ĐG khoản nợ của Công ty TNHH Hóa Chất Việt Đông...",
-      "summary": "Tp. Hồ Chí Minh Giá khởi điểm 75,683,877,000 đ Đấu giá ngày 04/12/2026",
+      "title": "ĐG khoản nợ của Công ty TNHH Bao Bì Vĩnh Khang. Giá...",
+      "summary": "Tp. Hồ Chí Minh Giá khởi điểm 66,241,627,873 đ Đấu giá ngày 09/12/2026",
       "assetType": "DEBT",
       "province": "TP. Hồ Chí Minh",
-      "startingPriceVnd": 75683877000,
-      "auctionDate": "2026-12-04",
+      "startingPriceVnd": 66241627873,
+      "auctionDate": "2026-12-09",
       "status": "ACTIVE",
-      "sourceUrl": "https://www.agribankamc.com/DG-khoan-no-cua-Cong-ty-TNHH-Hoa-Chat-Viet-Dong-Duong-Gia-khoi-diem-75-6-ty-dong-1-p4643.html",
-      "scrapedAt": "2026-12-01T14:04:11+07:00"
+      "sourceUrl": "https://www.agribankamc.com/DG-khoan-no-cua-Cong-ty-TNHH-Bao-Bi-Vinh-Khang-Gia-khoi-diem-66-2-ty-dong-p4663.html",
+      "scrapedAt": "2026-12-04T10:31:15+07:00"
     },
     {
-      "id": "agribankamc_83b7b8e6db43",
-      "bankId": "agribankamc",
-      "bankName": "Agribank AMC",
-      "shortBankName": "Agribank",
-      "title": "ĐG khoản nợ của Công ty TNHH MTV Đầu Tư Và Phát...",
-      "summary": "Tp. Hồ Chí Minh Giá khởi điểm 47,003,542,844 đ Đấu giá ngày 04/12/2026",
-      "assetType": "DEBT",
-      "province": "TP. Hồ Chí Minh",
-      "startingPriceVnd": 47003542844,
-      "auctionDate": "2026-12-04",
-      "status": "ACTIVE",
-      "sourceUrl": "https://www.agribankamc.com/DG-khoan-no-cua-Cong-ty-TNHH-MTV-Dau-Tu-Va-Phat-Trien-Tuan-Hoang-Gia-khoi-diem-47-ty-dong-1-p4642.html",
-      "scrapedAt": "2026-12-01T14:04:11+07:00"
-    },
-    {
-      "id": "agribankamc_bd784d8e0bd3",
-      "bankId": "agribankamc",
-      "bankName": "Agribank AMC",
-      "shortBankName": "Agribank",
-      "title": "ĐG khoản nợ của Công ty TNHH Đầu tư Thương mại...",
-      "summary": "Hà Nội Giá khởi điểm 18,031,813,000 đ Đấu giá ngày 04/12/2026",
-      "assetType": "DEBT",
-      "province": "Hà Nội",
-      "startingPriceVnd": 18031813000,
-      "auctionDate": "2026-12-04",
-      "status": "ACTIVE",
-      "sourceUrl": "https://www.agribankamc.com/DG-khoan-no-cua-Cong-ty-TNHH-Dau-tu-Thuong-mai-Trang-Hoang-Gia-khoi-diem-18-ty-dong-p4641.html",
-      "scrapedAt": "2026-12-01T14:04:11+07:00"
-    },
-    {
-      "id": "agribankamc_4d9cef8c9fa3",
-      "bankId": "agribankamc",
-      "bankName": "Agribank AMC",
-      "shortBankName": "Agribank",
-      "title": "ĐG khoản nợ của Công ty CP Xây dựng và Thương mại...",
-      "summary": "Hà Nội Giá khởi điểm 30,179,000,000 đ Đấu giá ngày 04/12/2026",
-      "assetType": "DEBT",
-      "province": "Hà Nội",
-      "startingPriceVnd": 30179000000,
-      "auctionDate": "2026-12-04",
-      "status": "ACTIVE",
-      "sourceUrl": "https://www.agribankamc.com/DG-khoan-no-cua-Cong-ty-CP-Xay-dung-va-Thuong-mai-Van-Nam-Gia-khoi-diem-30-1-ty-dong-p4640.html",
-      "scrapedAt": "2026-12-01T14:04:11+07:00"
-    },
-    {
-      "id": "agribankamc_541f9869c7d8",
-      "bankId": "agribankamc",
-      "bankName": "Agribank AMC",
-      "shortBankName": "Agribank",
-      "title": "ĐG khoản nợ của Công ty CP Xây dựng Ngôi Sao Việt...",
-      "summary": "Hà Nội Giá khởi điểm 60,803,000,000 đ Đấu giá ngày 04/12/2026",
-      "assetType": "DEBT",
-      "province": "Hà Nội",
-      "startingPriceVnd": 60803000000,
-      "auctionDate": "2026-12-04",
-      "status": "ACTIVE",
-      "sourceUrl": "https://www.agribankamc.com/DG-khoan-no-cua-Cong-ty-CP-Xay-dung-Ngoi-Sao-Viet-69-Gia-khoi-diem-60-8-ty-dong-p4639.html",
-      "scrapedAt": "2026-12-01T14:04:11+07:00"
-    },
-    {
-      "id": "agribankamc_97d182b17a5b",
-      "bankId": "agribankamc",
-      "bankName": "Agribank AMC",
-      "shortBankName": "Agribank",
-      "title": "ĐG khoản nợ của Công ty Cổ phần Xây dựng Tuấn...",
-      "summary": "Hà Nội Giá khởi điểm 26,532,000,000 đ Đấu giá ngày 04/12/2026",
-      "assetType": "DEBT",
-      "province": "Hà Nội",
-      "startingPriceVnd": 26532000000,
-      "auctionDate": "2026-12-04",
-      "status": "ACTIVE",
-      "sourceUrl": "https://www.agribankamc.com/DG-khoan-no-cua-Cong-ty-Co-phan-Xay-dung-Tuan-Trang-Gia-khoi-diem-26-5-ty-dong-p4638.html",
-      "scrapedAt": "2026-12-01T14:04:11+07:00"
-    },
-    {
-      "id": "agribankamc_5455d01d6423",
-      "bankId": "agribankamc",
-      "bankName": "Agribank AMC",
-      "shortBankName": "Agribank",
-      "title": "ĐG khoản nợ của Công ty Cổ phần Phát triển Hoa...",
-      "summary": "Hà Nội Giá khởi điểm 56,187,000,000 đ Đấu giá ngày 04/12/2026",
-      "assetType": "DEBT",
-      "province": "Hà Nội",
-      "startingPriceVnd": 56187000000,
-      "auctionDate": "2026-12-04",
-      "status": "ACTIVE",
-      "sourceUrl": "https://www.agribankamc.com/DG-khoan-no-cua-Cong-ty-Co-phan-Phat-trien-Hoa-Lu-Gia-khoi-diem-56-1-ty-dong-p4637.html",
-      "scrapedAt": "2026-12-01T14:04:11+07:00"
-    },
-    {
-      "id": "agribankamc_8f8dc9bf235e",
-      "bankId": "agribankamc",
-      "bankName": "Agribank AMC",
-      "shortBankName": "Agribank",
-      "title": "ĐG khoản nợ của Công ty TNHH Đầu tư Thương mại...",
-      "summary": "Hà Nội Giá khởi điểm 42,401,000,000 đ Đấu giá ngày 11/12/2026",
-      "assetType": "DEBT",
-      "province": "Hà Nội",
-      "startingPriceVnd": 42401000000,
-      "auctionDate": "2026-12-11",
-      "status": "ACTIVE",
-      "sourceUrl": "https://www.agribankamc.com/DG-khoan-no-cua-Cong-ty-TNHH-Dau-tu-Thuong-mai-Du-Lich-Anh-Duong-Gia-khoi-diem-42-4-ty-dong-p4634.html",
-      "scrapedAt": "2026-12-01T14:04:11+07:00"
-    },
-    {
-      "id": "agribankamc_b0a53c7777fc",
+      "id": "agribankamc_fa0718af76be",
       "bankId": "agribankamc",
       "bankName": "Agribank AMC",
       "shortBankName": "Agribank",
       "title": "ĐG khoản nợ của [Khách hàng cá nhân]. Giá...",
-      "summary": "Hà Nội Giá khởi điểm 4,150,000,000 đ Đấu giá ngày 04/12/2026",
+      "summary": "Hà Nội Giá khởi điểm 3,780,000,000 đ Đấu giá ngày 11/12/2026",
       "assetType": "DEBT",
       "province": "Hà Nội",
-      "startingPriceVnd": 4150000000,
-      "auctionDate": "2026-12-04",
-      "status": "ACTIVE",
-      "sourceUrl": "https://www.agribankamc.com/DG-khoan-no-cua-khach-hang-Nguyen-Khanh-Linh-Gia-khoi-diem-4-1-ty-dong-p4632.html",
-      "scrapedAt": "2026-12-01T14:04:11+07:00"
-    },
-    {
-      "id": "agribankamc_c627a78aa340",
-      "bankId": "agribankamc",
-      "bankName": "Agribank AMC",
-      "shortBankName": "Agribank",
-      "title": "ĐG khoản nợ của [Khách hàng cá nhân]. Giá khởi...",
-      "summary": "Hà Nội Giá khởi điểm 1,500,000,000 đ Đấu giá ngày 04/12/2026",
-      "assetType": "DEBT",
-      "province": "Hà Nội",
-      "startingPriceVnd": 1500000000,
-      "auctionDate": "2026-12-04",
-      "status": "ACTIVE",
-      "sourceUrl": "https://www.agribankamc.com/DG-khoan-no-cua-khach-hang-Ngo-Quang-Dat-Gia-khoi-diem-1-5-ty-dong-p4631.html",
-      "scrapedAt": "2026-12-01T14:04:11+07:00"
-    },
-    {
-      "id": "agribankamc_fc530831fee7",
-      "bankId": "agribankamc",
-      "bankName": "Agribank AMC",
-      "shortBankName": "Agribank",
-      "title": "ĐG khoản nợ của [Khách hàng cá nhân]. Giá khởi...",
-      "summary": "Hà Nội Giá khởi điểm 2,037,616,438 đ Đấu giá ngày 11/12/2026",
-      "assetType": "DEBT",
-      "province": "Hà Nội",
-      "startingPriceVnd": 2037616438,
+      "startingPriceVnd": 3780000000,
       "auctionDate": "2026-12-11",
       "status": "ACTIVE",
-      "sourceUrl": "https://www.agribankamc.com/DG-khoan-no-cua-khach-hang-Trinh-Ba-Linh-Gia-khoi-diem-2-ty-dong-p4630.html",
-      "scrapedAt": "2026-12-01T14:04:11+07:00"
+      "sourceUrl": "https://www.agribankamc.com/DG-khoan-no-cua-khach-hang-Nguyen-Khanh-Linh-Gia-khoi-diem-3-7-ty-dong-p4662.html",
+      "scrapedAt": "2026-12-04T10:31:15+07:00"
     },
     {
-      "id": "agribankamc_e94f6a0bdce6",
+      "id": "agribankamc_7c33edd5f0bf",
       "bankId": "agribankamc",
       "bankName": "Agribank AMC",
       "shortBankName": "Agribank",
-      "title": "ĐG một phần khoản nợ của Công ty CP Đầu tư và...",
-      "summary": "Hà Nội Giá khởi điểm 8,010,000,000 đ Đấu giá ngày 10/12/2026",
+      "title": "ĐG khoản nợ của Công ty TNHH Cavico Việt Nam. Giá...",
+      "summary": "Hà Nội Giá khởi điểm 22,808,401,600 đ Đấu giá ngày 10/12/2026",
       "assetType": "DEBT",
       "province": "Hà Nội",
-      "startingPriceVnd": 8010000000,
+      "startingPriceVnd": 22808401600,
       "auctionDate": "2026-12-10",
       "status": "ACTIVE",
-      "sourceUrl": "https://www.agribankamc.com/DG-mot-phan-khoan-no-cua-Cong-ty-CP-Dau-tu-va-Phat-trien-Eco-Smartland-Ha-Noi-Gia-khoi-diem-8-ty-dong-p4629.html",
-      "scrapedAt": "2026-12-01T14:04:11+07:00"
+      "sourceUrl": "https://www.agribankamc.com/DG-khoan-no-cua-Cong-ty-TNHH-Cavico-Viet-Nam-Gia-khoi-diem-22-8-ty-dong-p4661.html",
+      "scrapedAt": "2026-12-04T10:31:15+07:00"
     },
     {
-      "id": "agribankamc_afa71dd6cc45",
+      "id": "agribankamc_32dab4cba6e4",
       "bankId": "agribankamc",
       "bankName": "Agribank AMC",
       "shortBankName": "Agribank",
-      "title": "ĐG một phần khoản nợ của Công ty CP Đầu tư và...",
-      "summary": "Hà Nội Giá khởi điểm 3,240,000,000 đ Đấu giá ngày 10/12/2026",
+      "title": "ĐG tài sản là khoản nợ của Công ty TNHH D&G Việt...",
+      "summary": "Hà Nội Giá khởi điểm 74,617,487,717 đ Đấu giá ngày 10/12/2026",
       "assetType": "DEBT",
       "province": "Hà Nội",
-      "startingPriceVnd": 3240000000,
+      "startingPriceVnd": 74617487717,
       "auctionDate": "2026-12-10",
       "status": "ACTIVE",
-      "sourceUrl": "https://www.agribankamc.com/DG-mot-phan-khoan-no-cua-Cong-ty-CP-Dau-tu-va-Phat-trien-Eco-Smartland-Ha-Noi-Gia-khoi-diem-3-2-ty-dong-p4628.html",
-      "scrapedAt": "2026-12-01T14:04:11+07:00"
+      "sourceUrl": "https://www.agribankamc.com/DG-tai-san-la-khoan-no-cua-Cong-ty-TNHH-DG-Viet-Nam-Gia-khoi-diem-74-6-ty-dong-p4660.html",
+      "scrapedAt": "2026-12-04T10:31:15+07:00"
+    },
+    {
+      "id": "agribankamc_6b8fd3a8aeb1",
+      "bankId": "agribankamc",
+      "bankName": "Agribank AMC",
+      "shortBankName": "Agribank",
+      "title": "ĐG khoản nợ của Công ty TNHH Sản xuất và Thương...",
+      "summary": "Hà Nội Giá khởi điểm 69,614,964,307 đ Đấu giá ngày 15/12/2026",
+      "assetType": "DEBT",
+      "province": "Hà Nội",
+      "startingPriceVnd": 69614964307,
+      "auctionDate": "2026-12-15",
+      "status": "ACTIVE",
+      "sourceUrl": "https://www.agribankamc.com/DG-khoan-no-cua-Cong-ty-TNHH-San-xuat-va-Thuong-mai-XNK-Thang-Long-Gia-khoi-diem-69-6-ty-dong-p4659.html",
+      "scrapedAt": "2026-12-04T10:31:15+07:00"
+    },
+    {
+      "id": "agribankamc_62da029dcb46",
+      "bankId": "agribankamc",
+      "bankName": "Agribank AMC",
+      "shortBankName": "Agribank",
+      "title": "ĐG khoản nợ của Công ty TNHH MTV Công nghệ in Lintec...",
+      "summary": "Hà Nội Giá khởi điểm 73,367,834,889 đ Đấu giá ngày 15/12/2026",
+      "assetType": "DEBT",
+      "province": "Hà Nội",
+      "startingPriceVnd": 73367834889,
+      "auctionDate": "2026-12-15",
+      "status": "ACTIVE",
+      "sourceUrl": "https://www.agribankamc.com/DG-khoan-no-cua-Cong-ty-TNHH-MTV-Cong-nghe-in-Lintec-Viet-Nam-Gia-khoi-diem-73-3-ty-dong-p4658.html",
+      "scrapedAt": "2026-12-04T10:31:15+07:00"
+    },
+    {
+      "id": "agribankamc_62dc32256d25",
+      "bankId": "agribankamc",
+      "bankName": "Agribank AMC",
+      "shortBankName": "Agribank",
+      "title": "ĐG khoản nợ của Công ty CP Công nghệ quốc tế Nhật...",
+      "summary": "Hà Nội Giá khởi điểm 69,217,437,640 đ Đấu giá ngày 15/12/2026",
+      "assetType": "DEBT",
+      "province": "Hà Nội",
+      "startingPriceVnd": 69217437640,
+      "auctionDate": "2026-12-15",
+      "status": "ACTIVE",
+      "sourceUrl": "https://www.agribankamc.com/DG-khoan-no-cua-Cong-ty-CP-Cong-nghe-quoc-te-Nhat-Anh-Gia-khoi-diem-69-2-ty-dong-p4657.html",
+      "scrapedAt": "2026-12-04T10:31:15+07:00"
+    },
+    {
+      "id": "agribankamc_162549f17375",
+      "bankId": "agribankamc",
+      "bankName": "Agribank AMC",
+      "shortBankName": "Agribank",
+      "title": "ĐG giá khoản nợ của Công ty TNHH TM và DV Kim Trí....",
+      "summary": "Hà Nội Giá khởi điểm 25,725,964,983 đ Đấu giá ngày 15/12/2026",
+      "assetType": "DEBT",
+      "province": "Hà Nội",
+      "startingPriceVnd": 25725964983,
+      "auctionDate": "2026-12-15",
+      "status": "ACTIVE",
+      "sourceUrl": "https://www.agribankamc.com/DG-gia-khoan-no-cua-Cong-ty-TNHH-TM-va-DV-Kim-Tri-Gia-khoi-diem-25-7-ty-dong-p4656.html",
+      "scrapedAt": "2026-12-04T10:31:15+07:00"
+    },
+    {
+      "id": "agribankamc_98e0b8b4829d",
+      "bankId": "agribankamc",
+      "bankName": "Agribank AMC",
+      "shortBankName": "Agribank",
+      "title": "ĐG khoản nợ Công ty TNHH Đại Tuấn Khôi. Giá khởi...",
+      "summary": "Hà Nội Giá khởi điểm 33,675,780,063 đ Đấu giá ngày 14/12/2026",
+      "assetType": "DEBT",
+      "province": "Hà Nội",
+      "startingPriceVnd": 33675780063,
+      "auctionDate": "2026-12-14",
+      "status": "ACTIVE",
+      "sourceUrl": "https://www.agribankamc.com/DG-khoan-no-Cong-ty-TNHH-Dai-Tuan-Khoi-Gia-khoi-diem-33-6-ty-dong-p4655.html",
+      "scrapedAt": "2026-12-04T10:31:15+07:00"
+    },
+    {
+      "id": "agribankamc_767d4868c34a",
+      "bankId": "agribankamc",
+      "bankName": "Agribank AMC",
+      "shortBankName": "Agribank",
+      "title": "ĐG khoản nợ của Công ty TNHH Đầu tư và Thương...",
+      "summary": "Hà Nội Giá khởi điểm 63,613,497,330 đ Đấu giá ngày 15/12/2026",
+      "assetType": "DEBT",
+      "province": "Hà Nội",
+      "startingPriceVnd": 63613497330,
+      "auctionDate": "2026-12-15",
+      "status": "ACTIVE",
+      "sourceUrl": "https://www.agribankamc.com/DG-khoan-no-cua-Cong-ty-TNHH-Dau-tu-va-Thuong-mai-An-Nam-Gia-khoi-diem-63-6-ty-dong-p4654.html",
+      "scrapedAt": "2026-12-04T10:31:15+07:00"
+    },
+    {
+      "id": "agribankamc_fb03f29d66d6",
+      "bankId": "agribankamc",
+      "bankName": "Agribank AMC",
+      "shortBankName": "Agribank",
+      "title": "ĐG khoản nợ của Công ty TNHH Minh Hùng và Công ty...",
+      "summary": "Tp. Hồ Chí Minh Giá khởi điểm 77,000,000,000 đ Đấu giá ngày 07/12/2026",
+      "assetType": "DEBT",
+      "province": "TP. Hồ Chí Minh",
+      "startingPriceVnd": 77000000000,
+      "auctionDate": "2026-12-07",
+      "status": "ACTIVE",
+      "sourceUrl": "https://www.agribankamc.com/DG-khoan-no-cua-Cong-ty-TNHH-Minh-Hung-va-Cong-ty-TNHH-Gia-Phan-Gia-khoi-diem-77-ty-dong-1-p4653.html",
+      "scrapedAt": "2026-12-04T10:31:15+07:00"
+    },
+    {
+      "id": "agribankamc_2bb8dd698090",
+      "bankId": "agribankamc",
+      "bankName": "Agribank AMC",
+      "shortBankName": "Agribank",
+      "title": "ĐG khoản vay của Công ty TNHH TM Dầu Khí Nam Sông Hậu...",
+      "summary": "Tp. Hồ Chí Minh Giá khởi điểm 200,400,000,000 đ Đấu giá ngày 10/12/2026",
+      "assetType": "DEBT",
+      "province": "TP. Hồ Chí Minh",
+      "startingPriceVnd": 200400000000,
+      "auctionDate": "2026-12-10",
+      "status": "ACTIVE",
+      "sourceUrl": "https://www.agribankamc.com/DG-khoan-vay-cua-Cong-ty-TNHH-TM-Dau-Khi-Nam-Song-Hau-Soc-Trang-Gia-khoi-diem-200-4-ty-dong-p4652.html",
+      "scrapedAt": "2026-12-04T10:31:15+07:00"
+    },
+    {
+      "id": "agribankamc_6723b8323e1b",
+      "bankId": "agribankamc",
+      "bankName": "Agribank AMC",
+      "shortBankName": "Agribank",
+      "title": "ĐG khoản nợ của Công ty TNHH Ahumi Toàn Cầu. Giá...",
+      "summary": "Hà Nội Giá khởi điểm 30,294,001,054 đ Đấu giá ngày 15/12/2026",
+      "assetType": "DEBT",
+      "province": "Hà Nội",
+      "startingPriceVnd": 30294001054,
+      "auctionDate": "2026-12-15",
+      "status": "ACTIVE",
+      "sourceUrl": "https://www.agribankamc.com/DG-khoan-no-cua-Cong-ty-TNHH-Ahumi-Toan-Cau-Gia-khoi-diem-30-2-ty-dong-p4651.html",
+      "scrapedAt": "2026-12-04T10:31:15+07:00"
+    },
+    {
+      "id": "agribankamc_7f53b05bf970",
+      "bankId": "agribankamc",
+      "bankName": "Agribank AMC",
+      "shortBankName": "Agribank",
+      "title": "ĐG khoản nợ của Công ty Cổ Phần Chế Biến Thủy...",
+      "summary": "Tp. Hồ Chí Minh Giá khởi điểm 38,250,000,000 đ Đấu giá ngày 14/12/2026",
+      "assetType": "DEBT",
+      "province": "TP. Hồ Chí Minh",
+      "startingPriceVnd": 38250000000,
+      "auctionDate": "2026-12-14",
+      "status": "ACTIVE",
+      "sourceUrl": "https://www.agribankamc.com/DG-khoan-no-cua-Cong-ty-Co-Phan-Che-Bien-Thuy-San-Ut-Xi-Gia-khoi-diem-38-2-ty-dong-p4650.html",
+      "scrapedAt": "2026-12-04T10:31:15+07:00"
+    },
+    {
+      "id": "agribankamc_578fdd83f697",
+      "bankId": "agribankamc",
+      "bankName": "Agribank AMC",
+      "shortBankName": "Agribank",
+      "title": "ĐG khoản nợ Công ty TNHH MTV Thủy Sản Hạ Long. Giá...",
+      "summary": "Tp. Hồ Chí Minh Giá khởi điểm 16,926,000,000 đ Đấu giá ngày 10/12/2026",
+      "assetType": "DEBT",
+      "province": "TP. Hồ Chí Minh",
+      "startingPriceVnd": 16926000000,
+      "auctionDate": "2026-12-10",
+      "status": "ACTIVE",
+      "sourceUrl": "https://www.agribankamc.com/DG-khoan-no-Cong-ty-TNHH-MTV-Thuy-San-Ha-Long-Gia-khoi-diem-16-9-ty-dong-p4649.html",
+      "scrapedAt": "2026-12-04T10:31:15+07:00"
+    },
+    {
+      "id": "bamc_0ab594d02fbc",
+      "bankId": "bamc",
+      "bankName": "BIDV AMC",
+      "shortBankName": "BIDV",
+      "title": "[26-11-2026] THÔNG BÁO THU GIỮ TÀI SẢN CỦA CÔNG TY TNHH TRUNG THÀNH THÁI NGUYÊN",
+      "summary": "BAMC thông báo thu giữ tài sản của Công ty TNHH Trung Thành Thái Nguyên,",
+      "assetType": "REAL_ESTATE",
+      "province": "Thái Nguyên",
+      "startingPriceVnd": null,
+      "auctionDate": "2026-12-02",
+      "status": "ACTIVE",
+      "sourceUrl": "https://bamc.com.vn/26-11-2026-thong-bao-thu-giu-tai-san-cua-cong-ty-tnhh-trung-thanh-thai-nguyen/",
+      "scrapedAt": "2026-12-04T10:31:11+07:00"
     },
     {
       "id": "bamc_28665bc6ef4c",
@@ -996,7 +981,7 @@
       "auctionDate": "2026-11-18",
       "status": "ACTIVE",
       "sourceUrl": "https://bamc.com.vn/18-11-2026-thong-bao-ban-dau-gia-06-lo-dat-o-phuong-hai-van-tp-da-nang/",
-      "scrapedAt": "2026-12-01T14:04:09+07:00"
+      "scrapedAt": "2026-12-04T10:31:11+07:00"
     },
     {
       "id": "bamc_caa47b8fc5bb",
@@ -1011,7 +996,7 @@
       "auctionDate": "2026-11-10",
       "status": "ACTIVE",
       "sourceUrl": "https://bamc.com.vn/10-11-2026-thong-bao-thu-giu-tsbd-cua-cong-ty-co-phan-viet-vuong-tai-bidv-cn-phu-tho/",
-      "scrapedAt": "2026-12-01T14:04:09+07:00"
+      "scrapedAt": "2026-12-04T10:31:11+07:00"
     },
     {
       "id": "bamc_a902c506cb95",
@@ -1026,7 +1011,7 @@
       "auctionDate": "2026-10-29",
       "status": "ACTIVE",
       "sourceUrl": "https://bamc.com.vn/29-10-2026-thong-bao-ban-dau-gia-khoan-no-cua-cong-ty-tnhh-trung-thanh-thai-nguyen/",
-      "scrapedAt": "2026-12-01T14:04:09+07:00"
+      "scrapedAt": "2026-12-04T10:31:11+07:00"
     },
     {
       "id": "bamc_95f20a69d130",
@@ -1041,7 +1026,7 @@
       "auctionDate": "2026-10-28",
       "status": "ACTIVE",
       "sourceUrl": "https://bamc.com.vn/28-10-2026-thong-bao-ban-dau-gia-khoan-no-cua-khach-hang-bui-tien-dung-va-vu-thi-hanh/",
-      "scrapedAt": "2026-12-01T14:04:09+07:00"
+      "scrapedAt": "2026-12-04T10:31:11+07:00"
     },
     {
       "id": "bamc_39a8212ea23a",
@@ -1056,7 +1041,7 @@
       "auctionDate": "2026-10-22",
       "status": "ACTIVE",
       "sourceUrl": "https://bamc.com.vn/22-10-2026-quyet-dinh-thu-giu-tai-san-bao-dam-khoan-vay-cua-cong-ty-cp-duoc-lieu-viet-nam/",
-      "scrapedAt": "2026-12-01T14:04:09+07:00"
+      "scrapedAt": "2026-12-04T10:31:11+07:00"
     },
     {
       "id": "bamc_0d1637b3c7b5",
@@ -1071,7 +1056,7 @@
       "auctionDate": "2026-10-07",
       "status": "ACTIVE",
       "sourceUrl": "https://bamc.com.vn/07-10-2026-thong-bao-thu-giu-tai-san-bao-dam-cong-ty-cp-ck-o-to-3-2/",
-      "scrapedAt": "2026-12-01T14:04:09+07:00"
+      "scrapedAt": "2026-12-04T10:31:11+07:00"
     },
     {
       "id": "bamc_810f37501632",
@@ -1086,7 +1071,7 @@
       "auctionDate": "2026-10-05",
       "status": "ACTIVE",
       "sourceUrl": "https://bamc.com.vn/05-10-2026-thong-bao-tim-kiem-don-vi-thua-phat-lai/",
-      "scrapedAt": "2026-12-01T14:04:09+07:00"
+      "scrapedAt": "2026-12-04T10:31:11+07:00"
     },
     {
       "id": "bamc_01b97959a6b0",
@@ -1101,7 +1086,7 @@
       "auctionDate": "2026-10-02",
       "status": "ACTIVE",
       "sourceUrl": "https://bamc.com.vn/02-10-2026-thong-bao-tim-kiem-don-vi-thua-phat-lai/",
-      "scrapedAt": "2026-12-01T14:04:09+07:00"
+      "scrapedAt": "2026-12-04T10:31:11+07:00"
     },
     {
       "id": "bamc_576edce0adea",
@@ -1116,7 +1101,7 @@
       "auctionDate": "2026-10-02",
       "status": "ACTIVE",
       "sourceUrl": "https://bamc.com.vn/02-10-2026-thong-bao-thu-giu-tai-san-ctcp-co-khi-lap-may-song-da/",
-      "scrapedAt": "2026-12-01T14:04:09+07:00"
+      "scrapedAt": "2026-12-04T10:31:11+07:00"
     },
     {
       "id": "bamc_249e4b29d933",
@@ -1131,7 +1116,7 @@
       "auctionDate": "2026-09-30",
       "status": "ACTIVE",
       "sourceUrl": "https://bamc.com.vn/30-09-2026-thong-bao-ban-dau-gia-tai-san/",
-      "scrapedAt": "2026-12-01T14:04:09+07:00"
+      "scrapedAt": "2026-12-04T10:31:11+07:00"
     },
     {
       "id": "bamc_f81b58dfdd41",
@@ -1146,7 +1131,7 @@
       "auctionDate": "2026-09-25",
       "status": "ACTIVE",
       "sourceUrl": "https://bamc.com.vn/25-09-2026-thong-bao-thu-giu-tai-san-bao-dam-cong-ty-cp-duoc-lieu-viet-nam-tai-phu-tho/",
-      "scrapedAt": "2026-12-01T14:04:09+07:00"
+      "scrapedAt": "2026-12-04T10:31:11+07:00"
     },
     {
       "id": "bamc_9fa12342517c",
@@ -1161,7 +1146,7 @@
       "auctionDate": "2026-09-25",
       "status": "ACTIVE",
       "sourceUrl": "https://bamc.com.vn/25-09-2026-thong-bao-dau-gia-tai-san-cua-cong-ty-co-phan-thuong-mai-xay-dung-thanh-ky/",
-      "scrapedAt": "2026-12-01T14:04:09+07:00"
+      "scrapedAt": "2026-12-04T10:31:11+07:00"
     },
     {
       "id": "bamc_db0b0051c7b2",
@@ -1176,7 +1161,7 @@
       "auctionDate": "2026-09-21",
       "status": "ACTIVE",
       "sourceUrl": "https://bamc.com.vn/21-09-2026-thong-bao-thu-giuu-tai-san-cong-ty-co-phan-co-khi-o-to-3-2/",
-      "scrapedAt": "2026-12-01T14:04:09+07:00"
+      "scrapedAt": "2026-12-04T10:31:11+07:00"
     },
     {
       "id": "bamc_c9d3eb7b6bf0",
@@ -1191,7 +1176,7 @@
       "auctionDate": "2026-09-18",
       "status": "ACTIVE",
       "sourceUrl": "https://bamc.com.vn/18-09-2026-thong-bao-thu-giu-tai-san-bao-dam-khoan-no-cong-ty-duoc-lieu-viet-nam-tai-dong-nai/",
-      "scrapedAt": "2026-12-01T14:04:09+07:00"
+      "scrapedAt": "2026-12-04T10:31:11+07:00"
     },
     {
       "id": "bamc_453875bd2a8a",
@@ -1206,7 +1191,7 @@
       "auctionDate": "2026-09-18",
       "status": "ACTIVE",
       "sourceUrl": "https://bamc.com.vn/18-09-2026-thong-bao-thu-giu-tai-san-cong-ty-duoc-lieu-viet-nam/",
-      "scrapedAt": "2026-12-01T14:04:09+07:00"
+      "scrapedAt": "2026-12-04T10:31:11+07:00"
     }
   ]
 }
