@@ -3,7 +3,12 @@ import {
   AMC_REGISTRY,
   isAllowedAmcUrl,
   normalizeAssetRecord,
+  normalizeDateIso,
 } from './_lib/assetPiiScrubber.js';
+import {
+  extractAllowlistedPdfUrls,
+  inspectAmcPdfAttachment,
+} from './_lib/pdfAssetExtractor.js';
 import { politeFetch } from './_lib/politeFetch.js';
 import { getVietnamIsoTimestamp } from './_lib/rateUpdater.js';
 
@@ -22,6 +27,13 @@ function upgradeVietinbankUrl(rawUrl, baseUrl = VIETINBANK_AMC_PORTAL_URL) {
   } catch {
     return '';
   }
+}
+
+export function extractVietinbankMaxPage(html = '') {
+  const pageNums = [...String(html || '').matchAll(/[?&](?:page|p|trang)=(\d+)/gi)]
+    .map((m) => Number(m[1]))
+    .filter((n) => Number.isFinite(n) && n > 0 && n <= 2000);
+  return pageNums.length > 0 ? Math.max(...pageNums) : 1;
 }
 
 export function parseVietinbankAmcHtml(
@@ -46,16 +58,19 @@ export function parseVietinbankAmcHtml(
     if (!VTB_DETAIL_PATH_RE.test(pathname)) continue;
 
     const startIdx = (match.index || 0) + match[0].length;
-    const trailingContext = html
-      .slice(startIdx, startIdx + 360)
-      .replace(/<[^>]+>/g, ' ')
-      .replace(/\s+/g, ' ')
-      .trim();
+    const trailingRaw = html.slice(startIdx, startIdx + 480);
+    const trailingContext = trailingRaw.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+
+    const postedMatch = trailingContext.match(/Ngày\s*đăng\s*tin\s*:?\s*(\d{1,2}[/.-]\d{1,2}[/.-]20\d{2})/i);
+    const publishedDate = postedMatch ? normalizeDateIso(postedMatch[1]) : null;
+    const pdfUrls = extractAllowlistedPdfUrls(trailingRaw, 'vietinbankamc', baseUrl);
 
     const record = normalizeAssetRecord({
       bankId: 'vietinbankamc',
       title: titleText,
       summary: trailingContext || titleText,
+      publishedDate,
+      pdfAttachments: pdfUrls.slice(0, 3).map((u) => ({ url: u, status: 'LINK_ONLY' })),
       sourceUrl: safeUrl,
       scrapedAt,
     });
@@ -69,15 +84,26 @@ export function parseVietinbankAmcHtml(
   return items;
 }
 
+function parseVietinbankDetailHtml(detailHtml = '', baseUrl) {
+  const cleanText = String(detailHtml || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  const postedMatch = cleanText.match(/Ngày\s*đăng\s*tin\s*:?\s*(\d{1,2}[/.-]\d{1,2}[/.-]20\d{2})/i);
+  const publishedDate = postedMatch ? normalizeDateIso(postedMatch[1]) : null;
+  const pdfUrls = extractAllowlistedPdfUrls(detailHtml, 'vietinbankamc', baseUrl);
+  return { publishedDate, pdfUrls, cleanText };
+}
+
 export async function runVietinbankAmcScraper({
   fetchImpl = globalThis.fetch,
   minDelayMs = 2000,
   respectRobots = true,
   maxItems = 25,
+  existingItemsMap = null,
+  maxDetailEnrich = 5,
 } = {}) {
   const scrapedAt = getVietnamIsoTimestamp();
   let items = [];
   let liveFetchSucceeded = false;
+  let portalMaxPage = 1;
   let note = 'Fetched via VietinBank AMC search listings.';
 
   try {
@@ -87,6 +113,7 @@ export async function runVietinbankAmcScraper({
       respectRobots,
       fetchImpl,
     });
+    portalMaxPage = extractVietinbankMaxPage(searchRes.html);
     items = parseVietinbankAmcHtml(searchRes.html, {
       baseUrl: searchRes.finalUrl || VIETINBANK_AMC_PORTAL_URL,
       scrapedAt,
@@ -108,6 +135,7 @@ export async function runVietinbankAmcScraper({
         respectRobots,
         fetchImpl,
       });
+      portalMaxPage = Math.max(portalMaxPage, extractVietinbankMaxPage(homeRes.html));
       items = parseVietinbankAmcHtml(homeRes.html, {
         baseUrl: homeRes.finalUrl || VIETINBANK_AMC_PORTAL_URL,
         scrapedAt,
@@ -123,10 +151,59 @@ export async function runVietinbankAmcScraper({
     }
   }
 
+  // Enrich missing publishedDate & detail PDF attachments politely (reusing cached records first)
+  let detailFetched = 0;
+  for (const item of items) {
+    const prior = existingItemsMap?.get?.(item.sourceUrl);
+    if (prior?.publishedDate && !item.publishedDate) {
+      item.publishedDate = prior.publishedDate;
+    }
+    if ((!item.pdfAttachments || item.pdfAttachments.length === 0) && prior?.pdfAttachments?.length > 0) {
+      item.pdfAttachments = prior.pdfAttachments;
+    }
+
+    if (!item.publishedDate && detailFetched < maxDetailEnrich) {
+      detailFetched++;
+      try {
+        const detailRes = await politeFetch(item.sourceUrl, {
+          retries: 1,
+          minDelayMs,
+          respectRobots,
+          fetchImpl,
+        });
+        const parsed = parseVietinbankDetailHtml(detailRes.html, detailRes.finalUrl || item.sourceUrl);
+        const enrichedPdfs = [];
+        for (const u of parsed.pdfUrls.slice(0, 2)) {
+          const inspected = await inspectAmcPdfAttachment(u, 'vietinbankamc', {
+            fetchImpl,
+            minDelayMs,
+            respectRobots,
+          });
+          if (inspected) enrichedPdfs.push(inspected);
+        }
+        const updated = normalizeAssetRecord({
+          ...item,
+          publishedDate: parsed.publishedDate || item.publishedDate,
+          summary: parsed.cleanText ? parsed.cleanText.slice(0, 320) : item.summary,
+          pdfAttachments: enrichedPdfs.length > 0 ? enrichedPdfs : item.pdfAttachments,
+        });
+        if (updated) Object.assign(item, updated);
+      } catch {
+        // Ignore single detail timeout cleanly
+      }
+    }
+  }
+
+  const portalTotalCount =
+    items.length > 0 ? Math.max(items.length, items.length * Math.max(1, portalMaxPage)) : null;
+
   return {
     bankId: 'vietinbankamc',
     bankName: AMC_REGISTRY.vietinbankamc.bankName,
     portalUrl: VIETINBANK_AMC_PORTAL_URL,
+    portalTotalCount,
+    portalTotalSource: portalTotalCount ? (portalMaxPage > 1 ? 'pagination_estimate' : 'page_count') : null,
+    portalPages: portalMaxPage,
     scrapedAt,
     liveFetchSucceeded,
     items,
@@ -137,7 +214,7 @@ export async function runVietinbankAmcScraper({
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
   runVietinbankAmcScraper()
     .then((res) => {
-      console.log(`✔ VIETINBANK AMC: ${res.items.length} asset items (${res.note})`);
+      console.log(`✔ VIETINBANK AMC: ${res.items.length} asset items (portalTotal~${res.portalTotalCount}, ${res.note})`);
     })
     .catch((err) => {
       console.error('✘ VIETINBANK AMC scraper failed:', err);

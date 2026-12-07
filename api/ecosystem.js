@@ -18,6 +18,7 @@ import {
   getWealthSyncState,
   syncWealthState,
 } from './_lib/wealthSync.js';
+import { subscribeNewsletter, unsubscribeNewsletter } from './_lib/newsletter.js';
 
 const ecosystemLimiter = createRateLimiter({ windowMs: 60_000, maxRequests: 60, maxEntries: 2000 });
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -696,6 +697,32 @@ export default async function handler(req, res) {
         template: updated,
         planPayload: target.planPayload,
       });
+    }
+
+    // Public Law 91/2025/QH15 explicit opt-in email digest subscribe / unsubscribe
+    if (action === 'subscribe_newsletter') {
+      const subRes = await subscribeNewsletter(
+        {
+          email: body?.email,
+          topics: body?.topics,
+          lang: body?.lang,
+          source: body?.source,
+          consentAccepted: body?.consentAccepted === true,
+        },
+        { supabaseConnected }
+      );
+      return res.status(subRes.status || (subRes.ok ? 200 : 400)).json(subRes);
+    }
+
+    if (action === 'unsubscribe_newsletter') {
+      const unsubRes = await unsubscribeNewsletter(
+        {
+          email: body?.email,
+          token: body?.token,
+        },
+        { supabaseConnected }
+      );
+      return res.status(unsubRes.status || (unsubRes.ok ? 200 : 400)).json(unsubRes);
     }
 
     // All remaining write actions strictly require authenticated Bearer JWT

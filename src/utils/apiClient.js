@@ -732,3 +732,11 @@ export function manageStewardMandateApi(payload, accessToken) {
 export function syncStewardMandateSnapshot({ mandateId, snapshotPayload }, accessToken) {
   return postEcosystemAction({ action: 'sync_steward_snapshot', mandateId, snapshotPayload }, accessToken);
 }
+
+export function subscribeNewsletterApi({ email, topics, lang = 'vi', source = 'blog', consentAccepted = false }) {
+  return postEcosystemAction({ action: 'subscribe_newsletter', email, topics, lang, source, consentAccepted });
+}
+
+export function unsubscribeNewsletterApi({ email, token = '' }) {
+  return postEcosystemAction({ action: 'unsubscribe_newsletter', email, token });
+}

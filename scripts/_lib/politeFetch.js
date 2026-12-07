@@ -238,7 +238,16 @@ export async function politeFetch(
       }
 
       const html = await res.text();
-      return { html, finalUrl: res.url || url, status: res.status };
+      return {
+        html,
+        finalUrl: res.url || url,
+        status: res.status,
+        headers: {
+          xWpTotal: res.headers?.get?.('x-wp-total') || null,
+          xWpTotalPages: res.headers?.get?.('x-wp-totalpages') || null,
+          contentType: res.headers?.get?.('content-type') || null,
+        },
+      };
     } catch (err) {
       clearTimeout(timer);
       if (err instanceof RobotsDisallowedError || err?.status === 403 || err?.status === 404) {
@@ -252,4 +261,94 @@ export async function politeFetch(
   }
 
   throw lastError || new Error(`Failed to fetch ${url}`);
+}
+
+/**
+ * Politely fetch binary/PDF attachments with robots.txt verification, transparent User-Agent,
+ * per-host rate throttling, and strict maxBytes guard.
+ */
+export async function politeFetchBuffer(
+  url,
+  {
+    retries = 1,
+    timeoutMs = 15_000,
+    minDelayMs = DEFAULT_MIN_DELAY_MS,
+    respectRobots = true,
+    maxBytes = 6 * 1024 * 1024,
+    headers = {},
+    fetchImpl = globalThis.fetch,
+  } = {}
+) {
+  const parsedUrl = new URL(url);
+  let crawlDelayMs = 0;
+
+  if (respectRobots) {
+    const robotsStatus = await checkRobotsAllowed(url, { fetchImpl });
+    if (!robotsStatus.allowed) {
+      throw new RobotsDisallowedError(url);
+    }
+    crawlDelayMs = robotsStatus.crawlDelayMs || 0;
+  }
+
+  const effectiveDelayMs = Math.max(Number(minDelayMs) || 0, crawlDelayMs);
+  let lastError = null;
+
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    await waitForHostSlot(parsedUrl.hostname, effectiveDelayMs);
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      const res = await fetchImpl(url, {
+        method: 'GET',
+        redirect: 'follow',
+        signal: controller.signal,
+        headers: {
+          'User-Agent': VNSAVINGPRO_BOT_UA,
+          Accept: 'application/pdf,application/octet-stream,*/*;q=0.8',
+          ...headers,
+        },
+      });
+      clearTimeout(timer);
+
+      if (!res.ok) {
+        const err = new Error(`HTTP ${res.status} ${res.statusText}`);
+        err.status = res.status;
+        throw err;
+      }
+
+      const contentLen = Number(res.headers?.get?.('content-length') || 0);
+      if (contentLen > maxBytes) {
+        const err = new Error(`Attachment exceeds maxBytes (${contentLen} > ${maxBytes})`);
+        err.code = 'MAX_BYTES_EXCEEDED';
+        throw err;
+      }
+
+      const arr = await res.arrayBuffer();
+      const buffer = Buffer.from(arr);
+      if (buffer.byteLength > maxBytes) {
+        const err = new Error(`Attachment exceeds maxBytes (${buffer.byteLength} > ${maxBytes})`);
+        err.code = 'MAX_BYTES_EXCEEDED';
+        throw err;
+      }
+
+      return {
+        buffer,
+        finalUrl: res.url || url,
+        status: res.status,
+        contentType: res.headers?.get?.('content-type') || 'application/pdf',
+        sizeBytes: buffer.byteLength,
+      };
+    } catch (err) {
+      clearTimeout(timer);
+      if (err instanceof RobotsDisallowedError || err?.status === 403 || err?.status === 404 || err?.code === 'MAX_BYTES_EXCEEDED') {
+        throw err;
+      }
+      lastError = err;
+      if (attempt < retries) {
+        await new Promise((resolve) => setTimeout(resolve, 800 * (attempt + 1)));
+      }
+    }
+  }
+
+  throw lastError || new Error(`Failed to fetch attachment ${url}`);
 }

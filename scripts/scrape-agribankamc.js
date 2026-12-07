@@ -3,7 +3,9 @@ import {
   AMC_REGISTRY,
   isAllowedAmcUrl,
   normalizeAssetRecord,
+  normalizeDateIso,
 } from './_lib/assetPiiScrubber.js';
+import { extractAllowlistedPdfUrls } from './_lib/pdfAssetExtractor.js';
 import { politeFetch } from './_lib/politeFetch.js';
 import { getVietnamIsoTimestamp } from './_lib/rateUpdater.js';
 
@@ -25,6 +27,13 @@ function upgradeAgribankAmcUrl(rawUrl, baseUrl = AGRIBANK_AMC_PORTAL_URL) {
   } catch {
     return '';
   }
+}
+
+export function extractAgribankMaxPage(html = '') {
+  const pageNums = [...String(html || '').matchAll(/[?&](?:page|p)=(\d+)/gi)]
+    .map((m) => Number(m[1]))
+    .filter((n) => Number.isFinite(n) && n > 0 && n <= 2000);
+  return pageNums.length > 0 ? Math.max(...pageNums) : 1;
 }
 
 export function parseAgribankAmcHtml(
@@ -49,11 +58,12 @@ export function parseAgribankAmcHtml(
     if (SKIP_PATH_RE.test(pathname)) continue;
 
     const startIdx = (match.index || 0) + match[0].length;
-    const trailingText = html
-      .slice(startIdx, startIdx + 320)
-      .replace(/<[^>]+>/g, ' ')
-      .replace(/\s+/g, ' ')
-      .trim();
+    const trailingRaw = html.slice(startIdx, startIdx + 480);
+    const trailingText = trailingRaw.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+
+    const postedMatch = trailingText.match(/(?:ngày\s*đăng|cập\s*nhật|đăng\s*ngày)\s*:?\s*(\d{1,2}[/.-]\d{1,2}[/.-]20\d{2})/i);
+    const publishedDate = postedMatch ? normalizeDateIso(postedMatch[1]) : null;
+    const pdfUrls = extractAllowlistedPdfUrls(trailingRaw, 'agribankamc', baseUrl);
 
     const record = normalizeAssetRecord({
       bankId: 'agribankamc',
@@ -61,6 +71,8 @@ export function parseAgribankAmcHtml(
       summary: trailingText || titleText,
       typeHint,
       assetType: typeHint === 'DEBT' ? 'DEBT' : undefined,
+      publishedDate,
+      pdfAttachments: pdfUrls.slice(0, 3).map((u) => ({ url: u, status: 'LINK_ONLY' })),
       sourceUrl: safeUrl,
       scrapedAt,
     });
@@ -84,6 +96,8 @@ export async function runAgribankAmcScraper({
   const combinedMap = new Map();
   let assetsCount = 0;
   let debtsCount = 0;
+  let assetsMaxPage = 1;
+  let debtsMaxPage = 1;
   let liveFetchSucceeded = false;
   const notes = [];
 
@@ -94,6 +108,7 @@ export async function runAgribankAmcScraper({
       respectRobots,
       fetchImpl,
     });
+    assetsMaxPage = extractAgribankMaxPage(resAssets.html);
     const assetItems = parseAgribankAmcHtml(resAssets.html, {
       typeHint: '',
       baseUrl: resAssets.finalUrl || AGRIBANK_AMC_ASSETS_URL,
@@ -103,7 +118,7 @@ export async function runAgribankAmcScraper({
     liveFetchSucceeded = true;
     assetsCount = assetItems.length;
     for (const item of assetItems) combinedMap.set(item.sourceUrl, item);
-    notes.push(`assets=${assetsCount}`);
+    notes.push(`assets=${assetsCount} (p1/${assetsMaxPage})`);
   } catch (err) {
     notes.push(`assets_err(${err?.message || 'failed'})`);
   }
@@ -115,6 +130,7 @@ export async function runAgribankAmcScraper({
       respectRobots,
       fetchImpl,
     });
+    debtsMaxPage = extractAgribankMaxPage(resDebts.html);
     const debtItems = parseAgribankAmcHtml(resDebts.html, {
       typeHint: 'DEBT',
       baseUrl: resDebts.finalUrl || AGRIBANK_AMC_DEBTS_URL,
@@ -124,7 +140,7 @@ export async function runAgribankAmcScraper({
     liveFetchSucceeded = true;
     debtsCount = debtItems.length;
     for (const item of debtItems) combinedMap.set(item.sourceUrl, item);
-    notes.push(`debts=${debtsCount}`);
+    notes.push(`debts=${debtsCount} (p1/${debtsMaxPage})`);
   } catch (err) {
     notes.push(`debts_err(${err?.message || 'failed'})`);
   }
@@ -150,10 +166,17 @@ export async function runAgribankAmcScraper({
     }
   }
 
+  const estimatedTotal =
+    assetsCount * Math.max(1, assetsMaxPage) + debtsCount * Math.max(1, debtsMaxPage);
+  const portalTotalCount = estimatedTotal > 0 ? estimatedTotal : null;
+
   return {
     bankId: 'agribankamc',
     bankName: AMC_REGISTRY.agribankamc.bankName,
     portalUrl: AGRIBANK_AMC_PORTAL_URL,
+    portalTotalCount,
+    portalTotalSource: portalTotalCount ? 'pagination_estimate' : null,
+    portalPages: { assets: assetsMaxPage, debts: debtsMaxPage },
     scrapedAt,
     liveFetchSucceeded,
     items: Array.from(combinedMap.values()).slice(0, maxItems),
@@ -168,7 +191,7 @@ export async function runAgribankAmcScraper({
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
   runAgribankAmcScraper()
     .then((res) => {
-      console.log(`✔ AGRIBANK AMC: ${res.items.length} items (${res.note})`);
+      console.log(`✔ AGRIBANK AMC: ${res.items.length} items (portalTotal~${res.portalTotalCount}, ${res.note})`);
     })
     .catch((err) => {
       console.error('✘ AGRIBANK AMC scraper failed:', err);

@@ -443,7 +443,7 @@ export function Modal({ open, onClose, title, children, className }) {
         className={cx(
           'relative max-h-[90dvh] w-full animate-pop overflow-y-auto border border-white/10 bg-elevated p-5 shadow-2xl',
           isMobileSheet
-            ? 'max-w-[460px] rounded-t-2xl pb-[calc(1.25rem+env(safe-area-inset-bottom))]'
+            ? 'max-w-[540px] rounded-t-2xl pb-[calc(1.25rem+env(safe-area-inset-bottom))]'
             : isDuoBook
               ? 'max-w-[min(460px,calc(50vw-28px))] rounded-2xl'
               : 'max-w-md rounded-2xl',
@@ -539,7 +539,7 @@ export function PageSkeleton() {
   const { mode, duoPosture, width } = useDisplayMode();
   const maxWClass =
     mode === 'mobile'
-      ? 'max-w-[460px]'
+      ? 'max-w-[600px]'
       : mode === 'tablet'
         ? 'max-w-[940px]'
         : mode === 'duo'

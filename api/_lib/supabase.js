@@ -1,21 +1,61 @@
 // ============================================================================
-// Server-only Supabase PostgREST client (Zero external dependencies)
+// Server-only Supabase client (backed by @supabase/server + PostgREST fetch)
 // Runs strictly inside Vercel / Node serverless functions (`api/`).
+// Supports both modern `sb_secret_`/`sb_publishable_` + JWKS keys and legacy keys.
 // Gracefully falls back when SUPABASE_URL / keys are not configured yet.
 // ============================================================================
 
+import { withSupabase, createSupabaseContext } from '@supabase/server';
+import {
+  verifyCredentials,
+  createAdminClient as createServerAdminClient,
+  createContextClient as createServerContextClient,
+} from '@supabase/server/core';
+
+export { withSupabase, createSupabaseContext, createServerAdminClient, createServerContextClient };
+
 const DEFAULT_TIMEOUT_MS = 3500;
+
+function sanitizeEnvKey(raw) {
+  const val = String(raw || '').trim();
+  if (!val || val.includes('your-') || val.includes('•')) {
+    return '';
+  }
+  return val;
+}
+
+function isOpaqueSupabaseKey(key) {
+  return /^sb_(?:secret|publishable)_/i.test(String(key || '').trim());
+}
+
+function buildSupabaseAuthHeaders(apiKey) {
+  const cleanKey = String(apiKey || '').trim();
+  if (!cleanKey) return {};
+  return isOpaqueSupabaseKey(cleanKey)
+    ? { apikey: cleanKey }
+    : { apikey: cleanKey, Authorization: `Bearer ${cleanKey}` };
+}
 
 export function getSupabaseConfig() {
   const url = String(process.env.SUPABASE_URL || '').trim().replace(/\/+$/, '');
-  const serviceKey = String(process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
-  const anonKey = String(process.env.SUPABASE_ANON_KEY || '').trim();
-  const apiKey = serviceKey || anonKey;
+  const secretKey =
+    sanitizeEnvKey(process.env.SUPABASE_SECRET_KEY) ||
+    sanitizeEnvKey(process.env.SUPABASE_SERVICE_ROLE_KEY);
+  const publishableKey =
+    sanitizeEnvKey(process.env.SUPABASE_PUBLISHABLE_KEY) ||
+    sanitizeEnvKey(process.env.SUPABASE_ANON_KEY);
+  const apiKey = secretKey || publishableKey;
+  const rawJwksUrl = String(process.env.SUPABASE_JWKS_URL || '').trim();
+  const jwksUrl = rawJwksUrl || (url ? `${url}/auth/v1/.well-known/jwks.json` : '');
 
   return {
     url,
     apiKey,
-    hasServiceRole: Boolean(serviceKey),
+    secretKey,
+    publishableKey,
+    jwksUrl,
+    hasServiceRole: Boolean(secretKey),
+    isOpaqueSecretKey: /^sb_secret_/i.test(apiKey),
   };
 }
 
@@ -41,8 +81,7 @@ async function sbFetch(pathWithQuery, { method = 'GET', body, headers = {}, time
     const res = await fetch(endpoint, {
       method,
       headers: {
-        apikey: apiKey,
-        Authorization: `Bearer ${apiKey}`,
+        ...buildSupabaseAuthHeaders(apiKey),
         'Content-Type': 'application/json',
         ...headers,
       },
@@ -135,16 +174,47 @@ export async function getUserFromBearerToken(req) {
     return { ok: false, user: null };
   }
   const token = authHeader.slice(7).trim();
-  if (!token || token.length < 20 || !isSupabaseConfigured()) {
+  if (!token || token.length < 20 || token.startsWith('sb_') || !isSupabaseConfigured()) {
     return { ok: false, user: null };
   }
 
-  const { url, apiKey } = getSupabaseConfig();
+  const { url, apiKey, publishableKey, jwksUrl } = getSupabaseConfig();
+
+  // Fast asymmetric JWKS verification via @supabase/server/core when JWKS URL is configured
+  if (jwksUrl && /^https:\/\//i.test(jwksUrl)) {
+    try {
+      const { data: verified, error } = await verifyCredentials(
+        { token, apikey: null },
+        {
+          auth: 'user',
+          env: {
+            url,
+            jwks: new URL(jwksUrl),
+          },
+        }
+      );
+      if (!error && verified?.userClaims?.id) {
+        return {
+          ok: true,
+          user: {
+            id: verified.userClaims.id,
+            email: verified.userClaims.email || '',
+            role: verified.userClaims.role || 'authenticated',
+            app_metadata: verified.userClaims.appMetadata || {},
+            user_metadata: verified.userClaims.userMetadata || {},
+          },
+        };
+      }
+    } catch {
+      // Fall back to GoTrue /auth/v1/user lookup for HS256 tokens or offline JWKS
+    }
+  }
+
   try {
     const res = await fetch(`${url}/auth/v1/user`, {
       method: 'GET',
       headers: {
-        apikey: apiKey,
+        apikey: publishableKey || apiKey,
         Authorization: `Bearer ${token}`,
       },
       signal: typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(DEFAULT_TIMEOUT_MS) : undefined,
@@ -162,7 +232,7 @@ export async function getUserFromBearerToken(req) {
   }
 }
 
-/** Delete an auth user completely using the server-only service_role Auth Admin API (Right to Erasure). */
+/** Delete an auth user completely using the server-only secret/service_role Auth Admin API (Right to Erasure). */
 export async function sbAdminDeleteUser(userId) {
   const cleanId = String(userId || '').trim();
   if (!cleanId) {
@@ -170,17 +240,14 @@ export async function sbAdminDeleteUser(userId) {
   }
   const { url, apiKey, hasServiceRole } = getSupabaseConfig();
   if (!isSupabaseConfigured() || !hasServiceRole) {
-    return { ok: false, status: 500, error: 'Supabase service_role key not configured' };
+    return { ok: false, status: 500, error: 'Supabase secret/service_role key not configured' };
   }
 
   try {
     const endpoint = `${url}/auth/v1/admin/users/${encodeURIComponent(cleanId)}`;
     const res = await fetch(endpoint, {
       method: 'DELETE',
-      headers: {
-        apikey: apiKey,
-        Authorization: `Bearer ${apiKey}`,
-      },
+      headers: buildSupabaseAuthHeaders(apiKey),
       signal: typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(5000) : undefined,
     });
 

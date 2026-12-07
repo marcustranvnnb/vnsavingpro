@@ -19,7 +19,7 @@ flowchart TD
 
 ## 2. Proprietary Algorithm Protection & Vercel Function Budget (`10 / 12`)
 
-- **Zero Client Exposure**: `calculator.js`, `feasibilityEvaluator.js`, `householdAnalytics.js`, `fxRatesCache.js`, `fxCalculator.js`, `salaryVietnam.js`, and `supabase.js` (`SUPABASE_SERVICE_ROLE_KEY`) live exclusively inside `api/_lib/` and are **never imported by `src/`**. Production Vite bundles (`dist/assets/*.js`) are built with `sourcemap: false` and split into lazy chunks (`FxManager`, `SalaryInsurance`, `Ecosystem`, `supabase`, `charts`, etc.).
+- **Zero Client Exposure**: `calculator.js`, `feasibilityEvaluator.js`, `householdAnalytics.js`, `fxRatesCache.js`, `fxCalculator.js`, `salaryVietnam.js`, `newsletter.js`, and `supabase.js` (`@supabase/server` + `SUPABASE_SECRET_KEY` / `SUPABASE_SERVICE_ROLE_KEY` + `SUPABASE_JWKS_URL`) live exclusively inside `api/_lib/` and are **never imported by `src/`**. Production Vite bundles (`dist/assets/*.js`) are built with `sourcemap: false` and split into lazy chunks (`FxManager`, `SalaryInsurance`, `Ecosystem`, `BankAssets`, `supabase`, `charts`, etc.).
 - **Supabase Free Tier Persistence (`supabase/schema.sql` + `20261123_v200_wealth_platform.sql`)**:
   - Tables: `bank_rate_snapshots`, `user_feedback`, `saved_plans`, `profiles` (extended with `account_role`, `is_verified_expert`, `expert_verification_status`, `expert_credentials`, `is_community_voted_planner`, `community_planner_score`, `community_total_votes`, `community_total_clones`, `steward_enabled`), `calculation_history` (`plan..inflation, fx, salary`), `household_collaborations`, `household_spaces`, `community_plan_templates`, `community_template_votes`, `steward_mandates`, `usage_quotas`, and `quota_alerts_log`.
 - **10 Serverless Endpoints (`<= 12` Vercel Hobby Cap)**:
@@ -65,6 +65,11 @@ flowchart TD
   - `WorkspaceSplit` + `StickyResultBar` (`AdaptiveLayout.jsx`) provide uniform `runAction` CTA footers, dirty-state alerts, and mobile sticky run buttons across all 4 display modes (`Mobile`, `Tablet`, `Duo`, `Desktop`).
   - `SavePlanPromptCard` displays a guest CTA prompt (*"Bạn muốn lưu và xem lại các kế hoạch & kết quả tính toán không?"*) firing `OPEN_AUTH_EVENT`, or confirms Profile run history when authenticated.
   - `@media print` in `src/index.css` expands scrollable tables and hides navigation/action controls for clean PDF printing.
+- **v2.7.4.9 UI & Responsive Refresh**:
+  - `src/index.css` adds `.glass-panel`, `.hero-aura`, `.fluid-h1` (`clamp(1.85rem, 4.2vw + 0.8rem, 3.35rem)`), `.scroll-strip` / `.scroll-strip-item` (swipeable chip rows), `.safe-pb-mobile`, global `:focus-visible` rings, and `<= 380px` / `[data-cover-screen="true"]` type scaling.
+  - Mobile container widened `max-w-[460px]` → `max-w-[600px]` (`PageContainer`, `PageSkeleton`); `StickyResultBar` & mobile tab bar → `max-w-[560px]`; mobile `Modal` sheet → `max-w-[540px]`.
+  - `Layout.jsx`: Desktop/Duo `TopNav` pins `['plan', 'assets', 'fx', 'salary', 'ecosystem']` (amber `AMC` pill; auto-compact under `1180px`; `VersionBadge` only at `xl`; `MoreMenu` sits outside the scrollable nav so its dropdown is never clipped). `MobileTabBar` pins `home · plan · assets · salary`; the More sheet lists every non-pinned tool once and adds Blog · `/legal` · Contributors quick links (`min-h-[44px]`). Unikorn badges use responsive `h-14 sm:h-16 w-auto` instead of inline `256×64` styles.
+  - `Home.jsx`: fluid hero + 4-tile KPI (`grid-cols-2 sm:grid-cols-4`), `BankAssetsSpotlight` (reads `src/data/scraped/bank-assets.json` at build time — zero API calls — showing per-portal `portalTotalCount`, 3 active listings sorted PDF → `publishedDate` → price with `computeListingAge`), 6-tool bento (`plan, assets, fx, salary, cic, ecosystem`), reasoning-first blog cards with `#tags`, `<NewsletterSubscribeCard source="home" />`, and a `/legal` (Law 91/2025) trust button. `assets` is now `primary: true` in `src/tools.js`.
 
 ## 5. Build, Security Hardening & Deployment (`vite.config.js`, `vercel.json`)
 

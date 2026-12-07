@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import {
+  Award,
+  BookOpen,
   Check,
   CheckCircle2,
   ChevronDown,
@@ -436,6 +438,30 @@ function renderFeaturedNavLink({ t, route, topRateLabel, compact = false }) {
   const isPlan = t.id === 'plan';
   const isRates = t.id === 'rates';
   const isSalary = t.id === 'salary';
+  const isAssets = t.id === 'assets';
+
+  if (isAssets) {
+    return (
+      <a
+        key={t.id}
+        href={href(t.id)}
+        className={cx(
+          'inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl transition-colors',
+          compact ? 'px-2 py-1 text-xs font-medium' : 'px-3 py-1.5 text-[13px] lg:text-sm',
+          active
+            ? 'bg-amber-500/15 font-medium text-amber-50 ring-1 ring-inset ring-amber-400/35'
+            : 'text-zinc-200 hover:bg-amber-500/[0.08] hover:text-white'
+        )}
+      >
+        <span>{t.short}</span>
+        {!compact && (
+          <span className="rounded-md bg-amber-500/15 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-amber-300 ring-1 ring-inset ring-amber-400/25">
+            AMC
+          </span>
+        )}
+      </a>
+    );
+  }
 
   if (isPlan) {
     return (
@@ -534,8 +560,9 @@ export function TopNav({ route, onOpenData, onOpenAuth, onOpenOnboarding }) {
   const { mode, duoPosture, width, isCoverScreen } = useDisplayMode();
   const { banks, getRate } = useRates();
   const allTools = getLocalizedTools(lang);
-  const featured = allTools.filter((t) => ['plan', 'fx', 'salary', 'ecosystem'].includes(t.id));
-  const overflowTools = allTools.filter((t) => !['plan', 'fx', 'salary', 'ecosystem'].includes(t.id));
+  const featuredIds = ['plan', 'assets', 'fx', 'salary', 'ecosystem'];
+  const featured = featuredIds.map((id) => allTools.find((t) => t.id === id)).filter(Boolean);
+  const overflowTools = allTools.filter((t) => !featuredIds.includes(t.id));
 
   const top12m = banks.reduce((best, b) => {
     const r = getRate(b, '12M');
@@ -653,13 +680,15 @@ export function TopNav({ route, onOpenData, onOpenAuth, onOpenOnboarding }) {
   // Desktop mode: streamlined Brand · 4 v2.0 Pillars + Explore · Language + Account
   return (
     <header className="sticky top-0 z-40 border-b border-white/[0.06] bg-canvas/75 backdrop-blur-xl">
-      <PageContainer className="flex h-14 items-center justify-between gap-4">
-        <div className="flex min-w-0 items-center gap-2.5">
+      <PageContainer className="flex h-14 items-center justify-between gap-3 xl:gap-4">
+        <div className="flex min-w-0 shrink-0 items-center gap-2.5">
           <Logo />
-          <VersionBadge compact />
+          <VersionBadge compact className="hidden xl:inline-flex" />
         </div>
-        <nav className="flex items-center gap-1">
-          {featured.map((t) => renderFeaturedNavLink({ t, route, topRateLabel }))}
+        <div className="flex min-w-0 items-center gap-0.5 xl:gap-1">
+          <nav className="no-scrollbar flex min-w-0 items-center gap-0.5 overflow-x-auto xl:gap-1">
+            {featured.map((t) => renderFeaturedNavLink({ t, route, topRateLabel, compact: width < 1180 }))}
+          </nav>
           <MoreMenu
             route={route}
             extraTools={overflowTools}
@@ -667,7 +696,7 @@ export function TopNav({ route, onOpenData, onOpenAuth, onOpenOnboarding }) {
             onOpenData={onOpenData}
             onOpenOnboarding={onOpenOnboarding}
           />
-        </nav>
+        </div>
         <div className="flex shrink-0 items-center gap-2">
           <LuckyCatHeaderButton />
           <LanguageSwitcher compact />
@@ -689,14 +718,22 @@ export function MobileTabBar({ route, onOpenData, onOpenAuth, onOpenOnboarding }
   if (!showMobileBar) return null;
 
   const localizedTools = getLocalizedTools(lang);
-  const primary = localizedTools.filter((t) => t.primary);
-  const items = [{ id: 'home', short: tx('Trang chủ', 'Home', 'ホーム'), icon: Home }, ...primary.slice(0, 3)];
+  const pinnedToolIds = ['plan', 'assets', 'salary'];
+  const pinnedTools = pinnedToolIds.map((id) => localizedTools.find((t) => t.id === id)).filter(Boolean);
+  const items = [{ id: 'home', short: tx('Trang chủ', 'Home', 'ホーム'), icon: Home }, ...pinnedTools];
+  const pinnedIds = new Set(items.map((i) => i.id));
+  const sheetTools = localizedTools.filter((t) => !pinnedIds.has(t.id));
   const moreActive = !items.some((i) => i.id === route);
+  const quickLinks = [
+    { key: 'blog', href: href('blog'), label: tx('Blog lập luận', 'Reasoning Blog', '金融ブログ'), icon: BookOpen },
+    { key: 'legal', href: '/legal', label: tx('Pháp lý 91/2025', 'Legal 91/2025', '法務 91/2025'), icon: Scale },
+    { key: 'contributors', href: href('contributors'), label: tx('Vinh danh', 'Hall of Fame', '表彰'), icon: Award },
+  ];
 
   return (
     <>
       <nav className="print-hidden fixed inset-x-0 bottom-0 z-40 border-t border-white/[0.07] bg-canvas/85 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl">
-        <div className="mx-auto grid max-w-[460px] grid-cols-5">
+        <div className="mx-auto grid max-w-[560px] grid-cols-5">
           {items.map((t) => {
             const active = route === t.id;
             const highlight = t.id === 'plan' || t.id === 'rates';
@@ -732,8 +769,20 @@ export function MobileTabBar({ route, onOpenData, onOpenAuth, onOpenOnboarding }
       </nav>
       <Modal open={sheet} onClose={() => setSheet(false)} title={tx('Công cụ & Tài khoản', 'Tools & Account', 'ツール・アカウント')}>
         <div className="space-y-4">
+          <div className="grid grid-cols-3 gap-2">
+            {quickLinks.map((q) => (
+              <a
+                key={q.key}
+                href={q.href}
+                className="flex min-h-[44px] flex-col items-center justify-center gap-1 rounded-xl bg-white/[0.03] px-2 py-2 text-center text-[11px] font-medium text-zinc-300 ring-1 ring-inset ring-white/[0.07] transition hover:bg-white/[0.06] hover:text-white"
+              >
+                <q.icon className="size-4 text-indigo-300" />
+                <span className="leading-tight">{q.label}</span>
+              </a>
+            ))}
+          </div>
           <div className="grid gap-1.5">
-            {localizedTools.slice(3).map((t) => (
+            {sheetTools.map((t) => (
               <a
                 key={t.id}
                 href={href(t.id)}
@@ -886,17 +935,16 @@ export function Footer({ onOpenCookies }) {
             <img
               src="https://unikorn.vn/api/widgets/badge/vnsavingpro?theme=light"
               alt="VnSavingPro trên Unikorn.vn"
-              style={{ width: '256px', height: '64px' }}
               width={256}
               height={64}
               loading="lazy"
-              className="max-w-full rounded-xl shadow-sm"
+              className="h-14 w-auto max-w-full rounded-xl shadow-sm sm:h-16"
             />
           </a>
         </div>
-        <div className="grid grid-cols-2 gap-x-8 gap-y-2.5 text-sm sm:gap-x-10">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-2.5 text-sm sm:grid-cols-3 sm:gap-x-10 lg:grid-cols-2">
           {localizedTools.map((t) => (
-            <a key={t.id} href={href(t.id)} className="text-zinc-500 transition-colors hover:text-white">
+            <a key={t.id} href={href(t.id)} className="py-0.5 text-zinc-500 transition-colors hover:text-white">
               {t.label}
             </a>
           ))}

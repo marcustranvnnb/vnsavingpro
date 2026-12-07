@@ -7,15 +7,19 @@ import {
   Check,
   CheckCircle2,
   Clock,
+  Lightbulb,
+  RotateCcw,
   Search,
   Share2,
   ShieldCheck,
   Sparkles,
+  Tag,
   User,
 } from 'lucide-react';
-import { BLOG_CATEGORIES, BLOG_POSTS, getBlogPostBySlug } from '../data/blogData.js';
+import { BLOG_ARTICLE_TYPES, BLOG_CATEGORIES, BLOG_POSTS, getAllBlogTags, getBlogPostBySlug } from '../data/blogData.js';
 import { AdaptiveGrid } from '../components/AdaptiveLayout.jsx';
 import { FeedbackWidget } from '../components/FeedbackWidget.jsx';
+import { NewsletterSubscribeCard } from '../components/NewsletterSubscribeCard.jsx';
 import { Badge, Button, Callout, Card, CardHeader, Chip, MoneyField, PageHeader, SliderField, Stat, cx } from '../components/ui.jsx';
 import { useI18n } from '../i18n/index.jsx';
 import { href, navigate, useRoute, useToast } from '../state.jsx';
@@ -228,11 +232,14 @@ export default function Blog({ params: propParams }) {
   const notify = useToast();
 
   const [category, setCategory] = useState(() => params?.category || 'all');
+  const [articleType, setArticleType] = useState(() => params?.type || 'all');
+  const [selectedTag, setSelectedTag] = useState(() => params?.tag || '');
   const [query, setQuery] = useState('');
   const [onlySaved, setOnlySaved] = useState(false);
   const [bookmarks, setBookmarks] = useState(loadBookmarks);
   const [copiedSlug, setCopiedSlug] = useState('');
 
+  const allTags = useMemo(() => getAllBlogTags(), []);
   const activePost = useMemo(() => (params?.post ? getBlogPostBySlug(params.post) : null), [params?.post]);
 
   const toggleBookmark = (slug) => {
@@ -261,18 +268,46 @@ export default function Blog({ params: propParams }) {
     }
   };
 
+  const resetFilters = () => {
+    setCategory('all');
+    setArticleType('all');
+    setSelectedTag('');
+    setQuery('');
+    setOnlySaved(false);
+  };
+
+  const hasActiveFilter = onlySaved || category !== 'all' || articleType !== 'all' || selectedTag !== '' || query.trim() !== '';
+
   const filteredPosts = useMemo(() => {
     const q = query.trim().toLowerCase();
     return BLOG_POSTS.filter((p) => {
       if (onlySaved && !bookmarks.includes(p.slug)) return false;
       if (category !== 'all' && p.category !== category) return false;
+      if (articleType !== 'all' && p.articleType !== articleType) return false;
+      if (selectedTag && !(p.tags || []).includes(selectedTag)) return false;
       if (!q) return true;
-      const title = (p.title[lang] || p.title.vi).toLowerCase();
-      const excerpt = (p.excerpt[lang] || p.excerpt.vi).toLowerCase();
-      const badge = (p.badge[lang] || p.badge.vi).toLowerCase();
-      return title.includes(q) || excerpt.includes(q) || badge.includes(q);
+      const title = (p.title[lang] || p.title.vi || '').toLowerCase();
+      const excerpt = (p.excerpt[lang] || p.excerpt.vi || '').toLowerCase();
+      const badge = (p.badge[lang] || p.badge.vi || '').toLowerCase();
+      const tagsText = (p.tags || []).join(' ').toLowerCase();
+      const flow = p.reasoningFlow?.[lang] || p.reasoningFlow?.vi;
+      const flowText = flow ? `${flow.problem || ''} ${flow.argument || ''} ${flow.solution || ''}`.toLowerCase() : '';
+      const takeawaysText = (p.keyTakeaways?.[lang] || p.keyTakeaways?.vi || []).join(' ').toLowerCase();
+      const sectionsText = (p.sections?.[lang] || p.sections?.vi || [])
+        .map((s) => `${s.heading || ''} ${(s.paragraphs || []).join(' ')} ${(s.bullets || []).join(' ')}`)
+        .join(' ')
+        .toLowerCase();
+      return (
+        title.includes(q) ||
+        excerpt.includes(q) ||
+        badge.includes(q) ||
+        tagsText.includes(q) ||
+        flowText.includes(q) ||
+        takeawaysText.includes(q) ||
+        sectionsText.includes(q)
+      );
     });
-  }, [category, query, onlySaved, bookmarks, lang]);
+  }, [category, articleType, selectedTag, query, onlySaved, bookmarks, lang]);
 
   const categoryLabel = (catId) => {
     const entry = BLOG_CATEGORIES.find((c) => c.id === catId);
@@ -334,7 +369,51 @@ export default function Blog({ params: propParams }) {
               <span className="font-medium text-zinc-200">{activePost.author}</span>
               <span>· {activePost.authorRole}</span>
             </div>
+
+            {activePost.tags?.length > 0 && (
+              <div className="flex flex-wrap items-center gap-1.5 pt-2">
+                {activePost.tags.map((t) => (
+                  <button
+                    key={t}
+                    type="button"
+                    onClick={() => {
+                      setSelectedTag(t);
+                      navigate(href('blog', { tag: t }));
+                    }}
+                    className="inline-flex items-center gap-1 rounded-full bg-white/[0.04] px-2.5 py-0.5 text-[11px] font-medium text-indigo-200 ring-1 ring-inset ring-white/10 hover:bg-indigo-500/20"
+                  >
+                    <Tag className="size-2.5" /> {t}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
+
+          {activePost.reasoningFlow?.[lang] || activePost.reasoningFlow?.vi ? (() => {
+            const flow = activePost.reasoningFlow[lang] || activePost.reasoningFlow.vi;
+            return (
+              <div className="rounded-2xl border border-amber-400/25 bg-amber-500/[0.05] p-4 sm:p-5">
+                <div className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-amber-200">
+                  <Lightbulb className="size-4 text-amber-300" />
+                  {tx('Khung Lập Luận & Hướng Giải Quyết', 'Reasoning & Solution Framework', '論理構成・解決フレームワーク')}
+                </div>
+                <div className="grid gap-3 md:grid-cols-3">
+                  <div className="rounded-xl border border-white/[0.07] bg-canvas/70 p-3.5 text-xs leading-relaxed">
+                    <div className="mb-1 font-semibold text-rose-300">{tx('1. Vấn đề thực tế', '1. Core Problem', '1. 課題の本質')}</div>
+                    <p className="text-zinc-300">{flow.problem}</p>
+                  </div>
+                  <div className="rounded-xl border border-white/[0.07] bg-canvas/70 p-3.5 text-xs leading-relaxed">
+                    <div className="mb-1 font-semibold text-indigo-300">{tx('2. Lập luận & Cơ chế', '2. Financial Logic', '2. 論理と仕組み')}</div>
+                    <p className="text-zinc-300">{flow.argument}</p>
+                  </div>
+                  <div className="rounded-xl border border-white/[0.07] bg-canvas/70 p-3.5 text-xs leading-relaxed">
+                    <div className="mb-1 font-semibold text-emerald-300">{tx('3. Hướng giải quyết', '3. Actionable Solution', '3. 実践的解決策')}</div>
+                    <p className="text-zinc-300">{flow.solution}</p>
+                  </div>
+                </div>
+              </div>
+            );
+          })() : null}
 
           {takeaways.length > 0 && (
             <div className="rounded-2xl border border-indigo-400/25 bg-indigo-500/[0.07] p-4 sm:p-5">
@@ -463,6 +542,8 @@ export default function Blog({ params: propParams }) {
           </div>
         )}
 
+        <NewsletterSubscribeCard source="blog" />
+
         <FeedbackWidget
           tool="blog"
           toolLabel={tx('Blog Kiến Thức Tài Chính', 'Financial Blog', '資産形成ブログ')}
@@ -498,7 +579,7 @@ export default function Blog({ params: propParams }) {
         }
       />
 
-      {/* Category & Search Toolbar */}
+      {/* Category, Format, Tag & Full-Text Search Toolbar */}
       <Card className="p-4 sm:p-5 space-y-4">
         <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
           <div className="flex flex-wrap gap-1.5">
@@ -523,16 +604,52 @@ export default function Blog({ params: propParams }) {
             </Chip>
           </div>
 
-          <div className="relative w-full md:w-72">
-            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-500" />
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder={tx('Tìm theo từ khóa (VD: QĐ 2345, TNCN, FX...)', 'Search topics (e.g. 2345, PIT, FX...)', 'キーワード検索（例: 2345, 税, FX...）')}
-              className="h-9 w-full rounded-xl border border-white/10 bg-black/30 pl-9 pr-3 text-xs text-white placeholder:text-zinc-500 outline-none focus:border-indigo-400/60"
-            />
+          <div className="flex items-center gap-2">
+            <div className="relative w-full md:w-72">
+              <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-500" />
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder={tx('Tìm tiêu đề, lập luận, từ khóa, #tag...', 'Search title, reasoning, #tags...', 'タイトル・論理・#タグを検索...')}
+                className="h-9 w-full rounded-xl border border-white/10 bg-black/30 pl-9 pr-3 text-xs text-white placeholder:text-zinc-500 outline-none focus:border-indigo-400/60"
+              />
+            </div>
+            {hasActiveFilter && (
+              <Button type="button" size="sm" variant="ghost" onClick={resetFilters} title={tx('Đặt lại bộ lọc', 'Reset filters', 'リセット')}>
+                <RotateCcw className="size-3.5" />
+              </Button>
+            )}
           </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-1.5 border-t border-white/[0.06] pt-3">
+          <span className="mr-1 inline-flex items-center gap-1 text-[11px] font-medium text-zinc-400">
+            <Lightbulb className="size-3 text-amber-300" /> {tx('Dạng bài:', 'Format:', '形式:')}
+          </span>
+          {BLOG_ARTICLE_TYPES.map((t) => (
+            <Chip key={t.id} active={articleType === t.id} onClick={() => setArticleType(t.id)}>
+              {t.label[lang] || t.label.vi}
+            </Chip>
+          ))}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="mr-1 inline-flex items-center gap-1 text-[11px] font-medium text-zinc-400">
+            <Tag className="size-3 text-indigo-300" /> {tx('Chủ đề / Tag:', 'Tags:', 'タグ:')}
+          </span>
+          <Chip active={selectedTag === ''} onClick={() => setSelectedTag('')}>
+            {tx('Tất cả', 'All', 'すべて')} ({BLOG_POSTS.length})
+          </Chip>
+          {allTags.map(({ tag, count }) => (
+            <Chip
+              key={tag}
+              active={selectedTag === tag}
+              onClick={() => setSelectedTag((prev) => (prev === tag ? '' : tag))}
+            >
+              {tag} <span className="ml-0.5 text-[10px] opacity-70">{count}</span>
+            </Chip>
+          ))}
         </div>
       </Card>
 
@@ -642,6 +759,29 @@ export default function Blog({ params: propParams }) {
                   <p className="mt-2 line-clamp-3 text-xs leading-relaxed text-zinc-400">
                     {post.excerpt[lang] || post.excerpt.vi}
                   </p>
+                  {post.tags?.length > 0 && (
+                    <div className="mt-3 flex flex-wrap gap-1">
+                      {post.tags.slice(0, 3).map((t) => (
+                        <button
+                          key={t}
+                          type="button"
+                          onClick={() => setSelectedTag((prev) => (prev === t ? '' : t))}
+                          className={`rounded-md px-1.5 py-0.5 text-[10px] font-medium transition ${
+                            selectedTag === t
+                              ? 'bg-indigo-500/25 text-indigo-200 ring-1 ring-indigo-400/40'
+                              : 'bg-white/[0.04] text-zinc-400 hover:text-zinc-200'
+                          }`}
+                        >
+                          {t}
+                        </button>
+                      ))}
+                      {post.reasoningFlow && (
+                        <span className="inline-flex items-center gap-0.5 rounded-md bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-medium text-amber-200">
+                          <Lightbulb className="size-2.5" /> {tx('Lập luận', 'Framework', '論理')}
+                        </span>
+                      )}
+                    </div>
+                  )}
                 </div>
 
                 <div className="mt-5 flex items-center justify-between border-t border-white/[0.06] pt-3 text-xs">
@@ -658,6 +798,8 @@ export default function Blog({ params: propParams }) {
           })}
         </AdaptiveGrid>
       )}
+
+      <NewsletterSubscribeCard source="blog" />
 
       <FeedbackWidget
         tool="blog"

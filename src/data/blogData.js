@@ -23,12 +23,29 @@ export const BLOG_CATEGORIES = [
     id: 'family_wealth',
     label: { vi: 'Tài chính Cặp đôi & Gia đình', en: 'Couple & Family Wealth', ja: 'カップル・家族資産' },
   },
+  {
+    id: 'mental_models',
+    label: { vi: 'Tư duy & Lập luận Tài chính', en: 'Financial Reasoning & Frameworks', ja: '金融思考・フレームワーク' },
+  },
+  {
+    id: 'auction_assets',
+    label: { vi: 'Tài sản Thanh lý & Đấu giá', en: 'Bank Auctions & Collateral', ja: '銀行競売・担保資産' },
+  },
+];
+
+export const BLOG_ARTICLE_TYPES = [
+  { id: 'all', label: { vi: 'Tất cả dạng bài', en: 'All Formats', ja: 'すべての形式' } },
+  { id: 'framework', label: { vi: 'Lập luận & Giải pháp', en: 'Reasoning & Solution', ja: '論理・解決策' } },
+  { id: 'guide', label: { vi: 'Hướng dẫn thực chiến', en: 'Action Guide', ja: '実践ガイド' } },
+  { id: 'case_study', label: { vi: 'Kịch bản mẫu', en: 'Case Study', ja: 'ケーススタディ' } },
 ];
 
 export const BLOG_POSTS = [
   {
     slug: 'bao-mat-ngan-hang-so-2026',
     category: 'savings',
+    articleType: 'guide',
+    tags: ['#BảoMậtNH', '#QĐ2345', '#TiềnGửiSố', '#DIV'],
     featured: true,
     isBotCreated: true,
     isDummyReference: true,
@@ -37,6 +54,23 @@ export const BLOG_POSTS = [
     author: '🤖 VnSavingPro AI Bot (Nội dung & kịch bản mẫu tham khảo)',
     authorRole: 'Bot-Generated Reference Guide',
     badge: { vi: 'An toàn & Pháp lý', en: 'Legal & Security', ja: '法務・セキュリティ' },
+    reasoningFlow: {
+      vi: {
+        problem: 'Lãi suất ngân hàng số cao hơn NHTM truyền thống làm người gửi lo ngại rủi ro pháp lý hoặc mất tiền qua app.',
+        argument: 'Tiền gửi số thực chất nằm trên Core Banking của ngân hàng mẹ (VPBank, BVBank, OCB, MSB), bị khóa vòng chính chủ và chặn bởi sinh trắc học C06 > 10tr/lần.',
+        solution: 'Kiểm tra tên ngân hàng mẹ trên hợp đồng điện tử, xuất PDF có chữ ký CA và chia nhỏ dưới ngưỡng bảo hiểm DIV theo từng NHTM.',
+      },
+      en: {
+        problem: 'Higher digital bank yields often trigger skepticism around app custody safety compared to branch passbooks.',
+        argument: 'Licensed digital banks book deposits directly on parent commercial bank Core Banking ledgers with closed-loop settlement and C06 NFC biometrics.',
+        solution: 'Verify parent bank legal custody in e-certificates, archive CA-signed PDFs, and diversify balances across parent licenses.',
+      },
+      ja: {
+        problem: 'ネット銀行の高金利を見て「アプリ金融の安全性」に不安を感じる方が多くいます。',
+        argument: '各行は商業銀行の直接管理下でCore Bankingに記帳され、本人限定返還ループとNFC顔認証（1,000万VND超）で保護されています。',
+        solution: '電子預金証書のCA署名PDFを保管し、母体銀行ごとに分散預入して預金保険枠を最大化しましょう。',
+      },
+    },
     title: {
       vi: 'Giải mã độ an toàn của 4 Ngân hàng số (Cake, Timo, LioBank, TNEX): Pháp lý ngân hàng mẹ, Bảo hiểm tiền gửi & QĐ 2345',
       en: 'Inside Vietnam Digital Bank Security (Cake, Timo, LioBank, TNEX): Parent Licenses, Deposit Insurance & SBV Decision 2345',
@@ -152,6 +186,8 @@ export const BLOG_POSTS = [
   {
     slug: 'san-uu-dai-mo-tai-khoan-lai-suat-cao',
     category: 'savings',
+    articleType: 'guide',
+    tags: ['#ƯuĐãiMởTK', '#TiềnGửiSố', '#LãiSuấtCao'],
     featured: false,
     isBotCreated: true,
     isDummyReference: true,
@@ -283,7 +319,26 @@ export const BLOG_POSTS = [
   {
     slug: 'chien-luoc-tiet-kiem-bac-thang-fund-first',
     category: 'savings',
+    articleType: 'framework',
+    tags: ['#BậcThang', '#QuỹDựPhòng', '#ThanhKhoản'],
     featured: false,
+    reasoningFlow: {
+      vi: {
+        problem: 'Gửi toàn bộ 1 sổ kỳ hạn dài dễ mất hết lãi về 0.1% không kỳ hạn nếu cần tiền gấp đột xuất.',
+        argument: 'Chia vốn theo trục thời gian (1M – 3M – 6M – 12M) tạo luồng đáo hạn luân phiên hàng tháng mà vẫn giữ mặt bằng lãi kỳ hạn dài.',
+        solution: 'Lấp Quỹ Dự Phòng (3–6 tháng chi tiêu ở kỳ hạn 1M) trước bằng mô hình Fund-First, phần còn lại rải bậc thang hoặc dùng cầm cố sổ khi thiếu ngắn ngày.',
+      },
+      en: {
+        problem: 'Locking 100% into a single long passbook risks losing all accrued yield to ~0.1% demand rate upon emergency withdrawal.',
+        argument: 'Staggering passbooks across 1M–3M–6M–12M creates predictable monthly liquidity windows while capturing high annual rates.',
+        solution: 'Fund a 1M Emergency Buffer first, then ladder surplus deposits and compare passbook pledging before ever breaking principal.',
+      },
+      ja: {
+        problem: '1本の長期定期に全額預けると急な出費時に中途解約で普通預金並み金利に下がるリスクがあります。',
+        argument: '満期を1M・3M・6M・12Mへ分散すると高金利を維持しながら毎月現金化の窓口を作れます。',
+        solution: '先に緊急資金を確保し、残余資金をラダー運用または預金担保借入と組み合わせて運用しましょう。',
+      },
+    },
     isBotCreated: true,
     isDummyReference: true,
     readMinutes: 5,
@@ -387,6 +442,8 @@ export const BLOG_POSTS = [
   {
     slug: 'thue-tncn-5-bac-giam-tru-gia-canh-2026',
     category: 'tax_bhxh',
+    articleType: 'case_study',
+    tags: ['#Thuế2026', '#GiảmTrừ15tr5', '#LươngGrossNet'],
     featured: true,
     isBotCreated: true,
     isDummyReference: true,
@@ -514,6 +571,8 @@ export const BLOG_POSTS = [
   {
     slug: 'luat-bhxh-2024-thai-san-that-nghiep-2026',
     category: 'tax_bhxh',
+    articleType: 'guide',
+    tags: ['#BHXH41/2024', '#ThaiSản', '#ThấtNghiệp'],
     featured: false,
     isBotCreated: true,
     isDummyReference: true,
@@ -617,7 +676,26 @@ export const BLOG_POSTS = [
   {
     slug: 'giu-ngoai-te-usd-jpy-hay-gui-tiet-kiem-vnd',
     category: 'fx_macro',
+    articleType: 'framework',
+    tags: ['#NgoạiTệFX', '#LãiSuấtThực', '#HurdleRate'],
     featured: true,
+    reasoningFlow: {
+      vi: {
+        problem: 'Giữ USD (lãi suất tiền gửi 0% tại VN) hay JPY liệu có thắng nổi gửi tiết kiệm VND ~8%/năm?',
+        argument: 'Ngoại tệ chỉ hòa vốn nếu tỷ giá tăng ít nhất bằng đúng mức lãi VND bỏ lỡ (~8%/năm), vượt biên độ biến động trung bình dài hạn.',
+        solution: 'Tính điểm hòa vốn tỷ giá (Hurdle Rate) trên /fx trước khi găm giữ, chỉ giữ ngoại tệ đúng nhu cầu chi tiêu ngoại hối hoặc phòng hộ một phần.',
+      },
+      en: {
+        problem: 'Does holding USD (0% onshore bank interest) or JPY outperform an ~8% VND savings deposit?',
+        argument: 'Zero-yield foreign cash loses purchasing opportunity unless FX appreciates faster than the ~8% annual VND compounding gap.',
+        solution: 'Benchmark your exact annual FX break-even hurdle on /fx and keep only targeted hedging allocations in foreign cash.',
+      },
+      ja: {
+        problem: 'ベトナム国内で利息0%のUSDや円を外貨保有するのと、年約8%のVND定期ではどちらが有利か？',
+        argument: '為替レートが年間8%以上上昇しなければVND定期の複利運用を下回ります。',
+        solution: '/fxツールで年間損益分岐点（ハードルレート）を算出し、必要実需分以外は高利回りVND運用を比較検討しましょう。',
+      },
+    },
     isBotCreated: true,
     isDummyReference: true,
     readMinutes: 5,
@@ -721,6 +799,8 @@ export const BLOG_POSTS = [
   {
     slug: 'tai-chinh-cap-doi-gia-dinh-uy-quyen-quan-tri',
     category: 'family_wealth',
+    articleType: 'case_study',
+    tags: ['#GiaĐình', '#CặpĐôi', '#ChiaTỷLệ'],
     featured: false,
     isBotCreated: true,
     isDummyReference: true,
@@ -812,7 +892,26 @@ export const BLOG_POSTS = [
   {
     slug: 'quy-tac-4-phan-tram-lam-phat-tu-do-tai-chinh',
     category: 'fx_macro',
+    articleType: 'framework',
+    tags: ['#LạmPhát', '#LãiSuấtThực', '#FIRE'],
     featured: false,
+    reasoningFlow: {
+      vi: {
+        problem: 'Nhìn lãi danh nghĩa 7.5%/năm dễ ngộ nhận sức mua thực tế sau 10–15 năm vẫn còn nguyên.',
+        argument: 'Theo phương trình Fisher, lạm phát 3.5%/năm rút ngắn lãi thực xuống chỉ còn ~3.86%/năm — đòi hỏi vốn mục tiêu danh nghĩa tăng theo thời gian.',
+        solution: 'Bật chế độ tính trượt giá & Step-Up tiết kiệm 5–8%/năm theo tăng lương trên /plan và /inflation để khóa chặt sức mua mục tiêu.',
+      },
+      en: {
+        problem: 'Planning purely on a 7.5% nominal bank rate severely overestimates real purchasing power a decade later.',
+        argument: 'Under the Fisher equation, 3.5% inflation compresses 7.5% nominal yield to ~3.86% real growth, pushing future target capital higher.',
+        solution: 'Enable inflation adjustment and 5%–8% annual deposit step-ups inside /plan and /inflation to lock real FIRE readiness.',
+      },
+      ja: {
+        problem: '名目7.5%の金利だけで長期資産計画を組むと、10〜15年後の購買力を過大評価しがちです。',
+        argument: 'フィッシャー方程式上、3.5%のインフレ下では実質成長率は約3.86%へ圧縮され、必要名目元本は年々増加します。',
+        solution: '/plan と /inflation でインフレ補正および年5〜8%の積立ステップアップを設定し実質購買力を守りましょう。',
+      },
+    },
     isBotCreated: true,
     isDummyReference: true,
     readMinutes: 5,
@@ -883,8 +982,237 @@ export const BLOG_POSTS = [
       },
     },
   },
+  {
+    slug: 'lap-luan-san-tai-san-thanh-ly-amc-2026',
+    category: 'auction_assets',
+    articleType: 'framework',
+    tags: ['#ĐấuGiáAMC', '#Luật37/2024', '#ĐònBẩyCIC', '#QuảnTrịRủiRo'],
+    featured: true,
+    isBotCreated: true,
+    isDummyReference: true,
+    readMinutes: 7,
+    publishedAt: '01/12/2026',
+    author: '🤖 VnSavingPro AI Bot (Nội dung & kịch bản mẫu tham khảo)',
+    authorRole: 'Bot-Generated Strategy Framework',
+    badge: { vi: 'Đấu giá & AMC 2026', en: 'AMC Auctions 2026', ja: 'AMC競売戦略2026' },
+    title: {
+      vi: 'Lập luận săn tài sản thanh lý ngân hàng AMC dưới Luật 37/2024/QH15: Đừng chỉ nhìn giá khởi điểm rẻ hơn thị trường',
+      en: 'Reasoning Through Bank AMC Liquidated Auctions Under Law 37/2024/QH15: Beyond Cheap Starting Prices',
+      ja: '改正競売法37/2024/QH15時代の銀行AMC処分資産の見極め方：開始価格の安さだけで判断しない',
+    },
+    excerpt: {
+      vi: 'Một lô đất thanh lý giảm 15% giá khởi điểm có thực sự hời? Khung lập luận 3 lớp (Pháp lý hiện trạng → Dòng tiền cọc 5–20% → Hạn mức CIC 15 ngày) giúp tránh bẫy bỏ cọc.',
+      en: 'Is a 15%-discounted bank auction lot truly a bargain? Use this 3-layer framework (as-is encumbrances, 5%–20% deposit freeze, and 15–30 day CIC loan close) to avoid forfeiture.',
+      ja: '市場より15%安い担保処分物件は本当にお得か？「現状有姿リスク→5〜20%保証金→30日以内の全額決済・CIC審査」の3層フレームワークで検証します。',
+    },
+    reasoningFlow: {
+      vi: {
+        problem: 'Nhiều nhà đầu tư thấy giá khởi điểm đấu giá từ AMC thấp hơn thị trường 10–25% nên vội nộp tiền đặt trước, dẫn tới kẹt vốn, vướng tranh chấp bàn giao hoặc bỏ cọc mất trắng 20% + bị cấm đấu giá.',
+        argument: 'Chiết khấu trên giá khởi điểm thực chất là "phần bù rủi ro" cho việc mua nguyên trạng (thuế nợ cũ, cư dân chưa bàn giao, thời hạn tất toán 15–30 ngày rất gấp). Nếu cộng tổng chi phí ẩn và lãi vay quá hạn vượt chiết khấu, thương vụ trở nên lỗ ròng.',
+        solution: 'Tách riêng 20% tiền cọc vào mục tiêu tích lũy an toàn (/plan), thẩm định trước điểm CIC & phương án vay 2 giai đoạn (/cic), hoàn tất đủ 6 bước Checklist Luật 37/2024/QH15 trên /assets trước khi chuyển tiền phong tỏa tại AMC chính thức.',
+      },
+      en: {
+        problem: 'Buyers often rush into 10%–25% discounted AMC auctions without validating possession or financing speed, risking deposit forfeiture and multi-year bans.',
+        argument: 'The discount reflects as-is friction (transfer tax allocation, occupant eviction, and tight 15–30 day full settlement). Hidden costs can erase the nominal discount.',
+        solution: 'Ring-fence the 20% earnest deposit in /plan, pre-stress mortgage DTI & 2-stage floating rates in /cic, and finish all 6 Law 37/2024/QH15 checks on /assets.',
+      },
+      ja: {
+        problem: '10〜25%割安な開始価格に惹かれて現地確認や融資事前承認なしで保証金を預託し、決済不能で没収・入札禁止処分を受ける事例が後を絶ちません。',
+        argument: '開始価格の割引分は「現状有姿・税金負担・短期決済」リスクの対価であり、隠れコストを含めると実効利回りが逆転する場合があります。',
+        solution: '/planで保証金20%を安全資金として積立て、/cicで融資枠を事前検証し、/assetsの法37/2024チェックリスト全6項目を完了してから公式窓口へ進みましょう。',
+      },
+    },
+    keyTakeaways: {
+      vi: [
+        'Luật Đấu giá tài sản sửa đổi 37/2024/QH15 siết chặt chế tài bỏ cọc (Điều 39) và yêu cầu minh bạch thông báo công khai trên dgts.moj.gov.vn (Điều 57).',
+        'Không bao giờ dùng vốn khẩn cấp để đặt cọc 5%–20%; luôn xác minh ai chịu thuế TNCN/trước bạ/nợ phí trong Quy chế đấu giá.',
+        'Sử dụng trực tiếp nút "Lập quỹ cọc 20%" và "Mô phỏng vay" trên /assets để kiểm tra an toàn dòng tiền trước ngày mở đấu giá.',
+      ],
+      en: [
+        'Law 37/2024/QH15 tightens deposit forfeiture sanctions (Art. 39) and mandates public transparency on dgts.moj.gov.vn (Art. 57).',
+        'Never bid with emergency cash; confirm tax/registration arrears liability inside the Auction Rules before paying the 5%–20% escrow.',
+        'Use the 1-click /plan and /cic bridges directly on /assets to stress-test cash flow ahead of the auction deadline.',
+      ],
+      ja: [
+        '改正競売法37/2024/QH15では落札辞退・保証金放棄への制裁（第39条）と国家ポータル公示義務（第57条）が強化されました。',
+        '緊急資金で5〜20%の保証金を支払わず、競売規程で税・滞納費用の負担者を事前に確定させてください。',
+        '/assets上の/plan・/cic連携ボタンで入札前に資金繰りと借入枠をテストしましょう。',
+      ],
+    },
+    sections: {
+      vi: [
+        {
+          heading: '1. Giải phẫu 3 chi phí ẩn sau một tin thanh lý "giá hời"',
+          paragraphs: [
+            'Khi xem danh mục trên BIDV AMC, Agribank AMC, VietinBank AMC hoặc MB AMC, giá khởi điểm chỉ là giá sàn ban đầu để gọi giá (step-up). Chi phí thực tế để sở hữu tài sản sạch pháp lý gồm: giá trúng đấu giá + nghĩa vụ thuế/phí công chứng chuyển nhượng + chi phí giải phóng mặt bằng/sửa chữa hiện trạng + chi phí cơ hội của dòng vốn trong thời gian làm thủ tục sang tên.',
+            'Đặc biệt với danh mục Đã thanh lý hoặc Đã gỡ tại trang gốc, hệ thống /assets tự động gắn thẻ cảnh báo để bạn tiết kiệm thời gian, tránh mất công tra cứu hồ sơ đã hết hiệu lực.',
+          ],
+          callout: {
+            tone: 'warning',
+            text: 'Nguyên tắc an toàn: Chỉ tham gia khi (Giá thị trường dè dặt - Tổng chi phí sang tên & sửa chữa) vẫn cao hơn Giá trúng tối đa dự kiến tối thiểu 12–15% biên an toàn.',
+          },
+        },
+        {
+          heading: '2. Công thức dòng tiền 3 bước trước khi nộp tiền đặt trước',
+          paragraphs: [
+            'Bước 1: Đảm bảo Quỹ dự phòng gia đình 3–6 tháng chi tiêu nằm nguyên ở sổ tiết kiệm thanh khoản 1M. Bước 2: Dùng công cụ /plan trên cầu nối của /assets để gom đủ phần cọc 20% mà không phạm vào tiền sinh hoạt. Bước 3: Kiểm tra kịch bản lãi thả nổi GĐ2 trên /cic (DTI tổng nợ dưới 40–45% thu nhập ròng) để chắc chắn ngân hàng sẽ giải ngân kịp thời hạn 15–30 ngày sau khi trúng.',
+          ],
+        },
+      ],
+      en: [
+        {
+          heading: '1. Deconstructing Hidden Costs Behind Discounted Collateral',
+          paragraphs: [
+            'Starting price on bank AMC listings is only a bidding floor. True acquisition cost equals winning bid plus tax/notary duties, occupancy/repair friction, and capital tie-up during title transfer.',
+            'Our /assets tracker automatically tags listings that were liquidated or removed at the bank source so you skip stale lots instantly.',
+          ],
+          callout: {
+            tone: 'warning',
+            text: 'Safety margin rule: Only bid when (Conservative Market Value - Total Closing & Repair Cost) maintains at least a 12%–15% buffer above your walk-away bid.',
+          },
+        },
+      ],
+      ja: [
+        {
+          heading: '1. 「割安」競売物件の裏にある3つの隠れコスト',
+          paragraphs: [
+            '銀行AMCの開始価格はあくまで入札下限です。実質取得原価は落札額に税金・登記費用・修繕費・名義変更期間の資金拘束コストを加えた総額で評価する必要があります。',
+            '/assetsでは元サイトから削除・売却済となった案件に自動で警告タグを付与するため、無効な調査時間を省けます。',
+          ],
+        },
+      ],
+    },
+    cta: {
+      route: 'assets',
+      label: {
+        vi: 'Mở Sàn Tài Sản Thanh Lý 4 AMC (/assets) →',
+        en: 'Explore 4-AMC Asset Directory (/assets) →',
+        ja: '4行AMC競売資産一覧を見る (/assets) →',
+      },
+    },
+  },
+  {
+    slug: 'khung-ra-quyet-dinh-gui-tiet-kiem-hay-tra-no-truoc-han',
+    category: 'mental_models',
+    articleType: 'framework',
+    tags: ['#TưDuyNgược', '#ĐònBẩyCIC', '#LãiSuấtThực', '#QuỹDựPhòng'],
+    featured: false,
+    isBotCreated: true,
+    isDummyReference: true,
+    readMinutes: 6,
+    publishedAt: '01/12/2026',
+    author: '🤖 VnSavingPro AI Bot (Nội dung & kịch bản mẫu tham khảo)',
+    authorRole: 'Bot-Generated Mental Model',
+    badge: { vi: 'Tư duy & Giải pháp', en: 'Decision Framework', ja: '意思決定モデル' },
+    title: {
+      vi: 'Bài toán kinh điển: Có thêm 200 triệu nên trả bớt nợ vay mua nhà, gửi tiết kiệm hay cầm cố sổ khi kẹt tiền?',
+      en: 'Classic Trade-Off Reasoning: Prepay Your Mortgage, Build Savings, or Pledge Your Passbook?',
+      ja: '定番の資金配分判断：2億VNDの余剰資金は「住宅ローン繰上返済」「定期預金」「預金担保借入」のどれが得か？',
+    },
+    excerpt: {
+      vi: 'Áp dụng tư duy chi phí cơ hội sau phí phạt để so sánh chính xác giữa việc giảm gốc vay thả nổi 10.5%/năm với việc giữ sổ tiết kiệm 8.6%/năm làm lá chắn thanh khoản.',
+      en: 'Apply net opportunity-cost reasoning (floating rate minus prepayment penalty vs. passbook compound yield + liquidity option value) to solve the debt-vs-savings dilemma.',
+      ja: '変動金利10.5%・繰上返済手数料と、定期預金8.6%の流動性クッションを数値比較し、迷わない判断基準を示します。',
+    },
+    reasoningFlow: {
+      vi: {
+        problem: 'Khi dư một khoản tiền thưởng 100–300 triệu, nhiều gia đình phân vân giữa trả bớt nợ vay nhà (để nhẹ lãi) hoặc giữ tiền mặt gửi sổ tiết kiệm (để phòng thân), dẫn tới trả nợ hết sạch rồi khi cần tiền lại phải vay tiêu dùng lãi 16–20%.',
+        argument: 'Trong giai đoạn ưu đãi (lãi vay 6.5–7.0% < lãi tiết kiệm 8.0–8.6%) hoặc đang chịu phí phạt trả nợ trước hạn 1.5–2%, trả nợ sớm thường KHÔNG có lợi bằng giữ sổ hưởng chênh lệch dương. Ngược lại, khi bước sang lãi thả nổi 10.5%+ và hết phạt, mỗi đồng trả gốc tương đương suất sinh lời chắc chắn 10.5%/năm không rủi ro.',
+        solution: 'Chạy 2 bước: (1) Khóa cứng Quỹ Dự Phòng tối thiểu 3 tháng chi tiêu ở kỳ hạn 1M trước; (2) So sánh "Lãi vay thả nổi - Phạt trả trước" với "Lãi tiết kiệm cao nhất" trên /cic. Nếu cần tiền gấp < 60 ngày, luôn kiểm tra Cầm cố sổ trước khi phá sổ.',
+      },
+      en: {
+        problem: 'Families with a 100M–300M bonus often prepay all debt aggressively, leaving zero cash buffer and getting forced into high-cost loans later.',
+        argument: 'During promo mortgage periods (6.5%–7% vs. 8.5% savings) or high prepayment penalties (1.5%–2%), holding savings wins mathematically; once floating at 10.5%+ penalty-free, prepaying yields a risk-free 10.5%.',
+        solution: 'Lock a 3-month Emergency Fund first, then run the exact Prepay vs. Savings & Pledge Arbitrage model in /cic.',
+      },
+      ja: {
+        problem: 'ボーナスで1〜3億VNDを全て住宅ローン繰上返済に回し、緊急時に高金利カードローンに頼ってしまうケースが多発しています。',
+        argument: '優遇金利期間中（6.5〜7% < 定期8.5%）は預金維持が有利、ペナルティ終了後の変動10.5%+期は繰上返済が無リスク年10.5%運用と同等になります。',
+        solution: 'まず3ヶ月分の緊急資金を確保し、/cicの「繰上返済＆預金担保シミュレーター」で損益分岐を確認しましょう。',
+      },
+    },
+    keyTakeaways: {
+      vi: [
+        'Không bao giờ trả nợ bằng tiền Quỹ Dự Phòng; nợ đã trả không rút ngược ra miễn phí khi có biến cố.',
+        'Trong kỳ ưu đãi 24 tháng đầu + phạt trả trước 1.5%, giữ tiền ở ngân hàng số ~8.6%/năm thường tạo chênh lệch dương và giữ thanh khoản.',
+        'Sau tháng 36 (hết phạt trả trước hạn) khi lãi thả nổi lên 10.5%+, trả thêm gốc mỗi năm giúp rút ngắn 4–6 năm trả nợ.',
+      ],
+      en: [
+        'Never drain your Emergency Fund to prepay principal; prepaid mortgage equity is illiquid in an emergency.',
+        'During promo months with early-repayment fees, keeping cash in high-yield digital savings often preserves both yield spread and liquidity.',
+        'Once penalties expire and floating rates reset above 10%+, annual extra prepayments cut years off total interest.',
+      ],
+      ja: [
+        '緊急資金を取り崩して繰上返済してはいけません。一度返済した元本は急病・失業時にすぐ戻せません。',
+        '優遇期間＋違約金ありの期間は高金利定期での運用・手元流動性確保が有利になりやすいです。',
+        '違約金期間終了後の変動金利期には、年次繰上返済で総利息を数億VND単位で圧縮できます。',
+      ],
+    },
+    sections: {
+      vi: [
+        {
+          heading: '1. Ma trận quyết định 3 ô: Trả nợ · Giữ sổ · Cầm cố',
+          paragraphs: [
+            'Để khỏi cảm tính, bạn chỉ cần đặt 3 con số lên cùng một mặt phẳng: (A) Lãi suất vay thực tế đang trả; (B) Phí phạt trả nợ trước hạn nếu tất toán trong năm nay; (C) Lãi suất tiết kiệm cao nhất đang hưởng (/rates).',
+          ],
+          metricTable: {
+            headers: ['Tình huống tài chính', 'Hành động tối ưu', 'Lý do định lượng'],
+            rows: [
+              ['Đang trong kỳ ưu đãi 6.8% & Phạt 1.5%', 'Gửi tiết kiệm số ~8.6% (chờ hết phạt)', '8.6% > 6.8%, tránh mất 1.5% phí phạt'],
+              ['Đang lãi thả nổi 10.5% & Hết phạt', 'Trả bớt gốc định kỳ (sau khi đủ Quỹ DP)', 'Tiết kiệm chắc chắn 10.5%/năm không thuế'],
+              ['Đang gửi sổ 8.6% sắp đáo hạn, kẹt 40tr 45 ngày', 'Vay cầm cố sổ tiết kiệm thay vì phá sổ', 'Giữ trọn lãi gốc kỳ hạn cũ, chỉ trả biên độ ~1.8%'],
+            ],
+          },
+        },
+      ],
+      en: [
+        {
+          heading: '1. The 3-Scenario Decision Matrix',
+          paragraphs: [
+            'Compare actual borrowing rate, prepayment penalty percentage, and top digital bank savings yield side by side inside VnSavingPro /cic.',
+          ],
+          metricTable: {
+            headers: ['Scenario', 'Optimal Move', 'Quantitative Rationale'],
+            rows: [
+              ['Promo 6.8% + 1.5% Penalty', 'Keep in ~8.6% Digital Savings', 'Positive yield spread & avoids 1.5% fee'],
+              ['Floating 10.5% + 0% Penalty', 'Prepay Principal Annually', 'Guaranteed 10.5% risk-free interest reduction'],
+              ['Urgent 45-day Cash Need', 'Pledge Passbook vs. Break', 'Protects accrued 8.6% yield at only ~1.8% spread'],
+            ],
+          },
+        },
+      ],
+      ja: [
+        {
+          heading: '1. 3シナリオ定量比較マトリクス',
+          paragraphs: [
+            '借入金利・繰上返済手数料・ネット銀行預金金利を同一基準で比較します。',
+          ],
+        },
+      ],
+    },
+    cta: {
+      route: 'cic',
+      label: {
+        vi: 'Mở Mô Phỏng Vay & Cầm Cố Sổ (/cic) →',
+        en: 'Open Loan & Passbook Pledge Sim (/cic) →',
+        ja: 'CICローン＆預金担保試算を開く (/cic) →',
+      },
+    },
+  },
 ];
 
 export function getBlogPostBySlug(slug) {
   return BLOG_POSTS.find((p) => p.slug === slug) || null;
+}
+
+export function getAllBlogTags() {
+  const counts = new Map();
+  for (const post of BLOG_POSTS) {
+    for (const tag of post.tags || []) {
+      counts.set(tag, (counts.get(tag) || 0) + 1);
+    }
+  }
+  return Array.from(counts.entries())
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'vi'))
+    .map(([tag, count]) => ({ tag, count }));
 }

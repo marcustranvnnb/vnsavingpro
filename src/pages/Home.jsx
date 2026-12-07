@@ -5,22 +5,28 @@ import {
   ArrowUpRight,
   Award,
   BookOpen,
+  Building2,
+  Clock,
   Cloud,
   Coffee,
   Crown,
   ExternalLink,
   FileSpreadsheet,
+  FileText,
   Gift,
   Heart,
   Home as HomeIcon,
   Lock,
   LogIn,
   MessageSquarePlus,
+  Newspaper,
   Receipt,
   RefreshCw,
+  Scale,
   ShieldCheck,
   Sparkles,
   Star,
+  Tag,
   ThumbsUp,
   User,
   UserCheck,
@@ -29,13 +35,16 @@ import {
 } from 'lucide-react';
 import { APP_VERSION, getLocalizedTools } from '../tools.js';
 import { BLOG_POSTS } from '../data/blogData.js';
+import bankAssetsData from '../data/scraped/bank-assets.json';
 import { UNIKORN_BADGE_IMG_URL, UNIKORN_EMBED_URL, UNIKORN_PRODUCT_URL } from '../data/contributorsData.js';
 import { useI18n } from '../i18n/index.jsx';
 import { href, navigate, useRates, useToast } from '../state.jsx';
 import { useAuth } from '../contexts/AuthContext.jsx';
 import { useServerCalc } from '../utils/apiClient.js';
-import { compact, chip, pct } from '../utils/format.js';
+import { computeListingAge } from '../utils/assetBridge.js';
+import { compact, chip, fmt, pct } from '../utils/format.js';
 import { HouseholdModeSwitch } from '../components/HouseholdModeSwitch.jsx';
+import { NewsletterSubscribeCard } from '../components/NewsletterSubscribeCard.jsx';
 import { AdaptiveGrid, DualPaneSection, PageContainer } from '../components/AdaptiveLayout.jsx';
 import { LuckyCatFortuneModal, LuckyCatTipCard } from '../components/LuckyCatMascot.jsx';
 import { useDisplayMode } from '../layout/DisplayModeContext.jsx';
@@ -147,6 +156,152 @@ const INITIAL_ESTIMATE = {
   monthsNeeded: 0,
 };
 
+const AMC_SOURCES = Object.values(bankAssetsData?.sources || {});
+const AMC_PORTAL_TOTAL =
+  Number(bankAssetsData?.portalCoverage?.estimatedPortalTotal) ||
+  AMC_SOURCES.reduce((sum, s) => sum + (Number(s?.portalTotalCount) || 0), 0);
+
+const FEATURED_TOOLKIT_IDS = ['plan', 'assets', 'fx', 'salary', 'cic', 'ecosystem'];
+
+const hasPdf = (item) => Array.isArray(item?.pdfAttachments) && item.pdfAttachments.length > 0;
+
+const SPOTLIGHT_ASSETS = (Array.isArray(bankAssetsData?.items) ? bankAssetsData.items : [])
+  .filter((item) => item?.status === 'ACTIVE' && Number(item?.startingPriceVnd) > 0)
+  .sort((a, b) => {
+    const pdfDiff = Number(hasPdf(b)) - Number(hasPdf(a));
+    if (pdfDiff !== 0) return pdfDiff;
+    const pubA = a.publishedDate || '';
+    const pubB = b.publishedDate || '';
+    if (Boolean(pubA) !== Boolean(pubB)) return pubB ? 1 : -1;
+    if (pubA !== pubB) return pubB.localeCompare(pubA);
+    return (Number(b.startingPriceVnd) || 0) - (Number(a.startingPriceVnd) || 0);
+  })
+  .slice(0, 3);
+
+const parseDmy = (s) => {
+  const m = String(s || '').match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+  return m ? Number(`${m[3]}${m[2]}${m[1]}`) : 0;
+};
+
+const HOME_BLOG_POSTS = [...BLOG_POSTS]
+  .sort((a, b) => {
+    const rA = a.reasoningFlow || a.articleType === 'framework' ? 1 : 0;
+    const rB = b.reasoningFlow || b.articleType === 'framework' ? 1 : 0;
+    if (rA !== rB) return rB - rA;
+    const fA = a.featured ? 1 : 0;
+    const fB = b.featured ? 1 : 0;
+    if (fA !== fB) return fB - fA;
+    return parseDmy(b.publishedAt) - parseDmy(a.publishedAt);
+  })
+  .slice(0, 3);
+
+function BankAssetsSpotlight() {
+  const { lang, tx } = useI18n();
+
+  return (
+    <Card className="glass-panel relative overflow-hidden p-5 sm:p-7">
+      <div className="pointer-events-none absolute -left-24 -top-24 size-72 rounded-full bg-amber-500/10 blur-3xl" />
+      <div className="relative">
+        <div className="flex flex-col gap-4 border-b border-white/[0.06] pb-5 sm:flex-row sm:items-end sm:justify-between">
+          <div className="max-w-2xl">
+            <div className="mb-2 flex flex-wrap items-center gap-2">
+              <Badge tone="warning">
+                <Building2 className="size-3" /> {tx('4 AMC chính thức', '4 Official AMCs', '公式AMC 4行')}
+              </Badge>
+              <Badge tone="brand">
+                <FileText className="size-3" /> {tx('Đọc PDF tự động', 'Auto PDF Reader', 'PDF自動解析')}
+              </Badge>
+              <Badge tone="success">
+                <Scale className="size-3" /> {tx('Luật 37/2024/QH15', 'Law 37/2024/QH15', '法37/2024/QH15')}
+              </Badge>
+            </div>
+            <h2 className="text-xl font-semibold tracking-tight text-white sm:text-2xl">
+              {tx(
+                'Sàn Tài Sản Thanh Lý Ngân Hàng — cập nhật mỗi ngày',
+                'Bank Liquidated Assets Board — refreshed daily',
+                '銀行担保・清算資産ボード — 毎日更新'
+              )}
+            </h2>
+            <p className="mt-1.5 text-xs leading-relaxed text-zinc-400 sm:text-sm">
+              {tx(
+                `Theo dõi ~${fmt(AMC_PORTAL_TOTAL, lang)} tin đang niêm yết trên cổng BIDV, Agribank, VietinBank & MB AMC; tự gắn thẻ tin đã thanh lý/gỡ, hiển thị số ngày đã đăng và bóc tách file PDF.`,
+                `Track ~${fmt(AMC_PORTAL_TOTAL, lang)} listings across BIDV, Agribank, VietinBank & MB AMC portals, with liquidated/removed tags, posting age, and PDF extraction.`,
+                `BIDV・Agribank・VietinBank・MB AMCの約${fmt(AMC_PORTAL_TOTAL, lang)}件を追跡。清算・削除タグ、掲載経過日数、PDF解析に対応。`
+              )}
+            </p>
+          </div>
+          <Button as="a" href={href('assets')} variant="primary" size="md" className="w-full sm:w-auto">
+            <Building2 className="size-4" />
+            {tx('Mở Sàn Tài Sản', 'Open Assets Board', '資産ボードを開く')}
+            <ArrowRight className="size-4" />
+          </Button>
+        </div>
+
+        <div className="mt-5 grid grid-cols-2 gap-2.5 lg:grid-cols-4">
+          {AMC_SOURCES.map((src) => (
+            <a
+              key={src.bankId || src.bankName}
+              href={href('assets')}
+              className="card-interactive min-w-0 rounded-xl border border-white/[0.07] bg-white/[0.02] p-3 hover:border-amber-400/30"
+            >
+              <div className="truncate text-xs font-medium text-zinc-400">{src.bankName}</div>
+              <div className="mt-1 text-lg font-semibold tracking-tight text-white tabular-nums sm:text-xl">
+                {src.portalTotalSource === 'pagination_estimate' ? '~' : ''}
+                {fmt(src.portalTotalCount || src.count || 0, lang)}
+              </div>
+              <div className="mt-0.5 text-[11px] text-zinc-500 tabular-nums">
+                {tx(`${fmt(src.activeCount || 0, lang)} tin đã đồng bộ`, `${fmt(src.activeCount || 0, lang)} synced`, `${fmt(src.activeCount || 0, lang)}件同期済`)}
+              </div>
+            </a>
+          ))}
+        </div>
+
+        {SPOTLIGHT_ASSETS.length > 0 && (
+          <AdaptiveGrid cols={{ mobile: 1, tablet: 2, duo: 2, desktop: 3 }} hingeAligned className="mt-4">
+            {SPOTLIGHT_ASSETS.map((item) => {
+              const age = computeListingAge(item.publishedDate, item.firstSeenAt);
+              return (
+                <a
+                  key={item.id}
+                  href={href('assets')}
+                  className="card-interactive flex min-w-0 flex-col justify-between rounded-2xl border border-white/[0.07] bg-surface p-4 hover:border-amber-400/35 hover:bg-elevated"
+                >
+                  <div>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <Badge tone="neutral">{item.shortBankName || item.bankName}</Badge>
+                      {hasPdf(item) && (
+                        <Badge tone="brand">
+                          <FileText className="size-3" /> PDF
+                        </Badge>
+                      )}
+                    </div>
+                    <h3 className="mt-3 line-clamp-2 text-sm font-semibold text-white">{item.title}</h3>
+                  </div>
+                  <div className="mt-4 flex flex-wrap items-end justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="text-base font-semibold text-amber-200 tabular-nums">
+                        {compact(item.startingPriceVnd, lang)}
+                      </div>
+                      {item.province && <div className="truncate text-[11px] text-zinc-500">{item.province}</div>}
+                    </div>
+                    {age && (
+                      <span className="inline-flex items-center gap-1 text-[11px] text-zinc-400 tabular-nums">
+                        <Clock className="size-3" />
+                        {age.isEstimatedFromSync ? `${tx('Thấy từ', 'Seen', '確認')} ` : ''}
+                        {age.ageLabel[lang] || age.ageLabel.vi}
+                      </span>
+                    )}
+                  </div>
+                </a>
+              );
+            })}
+          </AdaptiveGrid>
+        )}
+      </div>
+    </Card>
+  );
+}
+
 function QuickEstimate() {
   const { best, ratesSyncMeta } = useRates();
   const { lang, tx } = useI18n();
@@ -190,7 +345,7 @@ function QuickEstimate() {
   );
 
   return (
-    <Card className="relative overflow-hidden p-4 sm:p-6">
+    <Card className="glass-panel relative overflow-hidden p-4 sm:p-6">
       <div className="pointer-events-none absolute -right-20 -top-20 size-56 rounded-full bg-indigo-500/20 blur-3xl" />
       <div className="relative">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -210,10 +365,11 @@ function QuickEstimate() {
         <div className="mt-4 text-[13px] text-zinc-400">
           {tx('Tôi muốn nhận mỗi tháng', 'Desired monthly passive income', '毎月の目標不労所得')}
         </div>
-        <div className="mt-2 flex flex-wrap gap-1.5">
+        <div className="scroll-strip no-scrollbar mt-2 flex gap-1.5 pb-0.5 sm:flex-wrap">
           {TARGETS.map((v) => (
             <Chip
               key={v}
+              className="scroll-strip-item"
               active={target === v}
               onClick={() => {
                 setHasInteracted(true);
@@ -228,10 +384,11 @@ function QuickEstimate() {
         <div className="mt-4 text-[13px] text-zinc-400">
           {tx('Mỗi tháng tôi tiết kiệm được', 'Monthly savings deposit', '毎月の積立可能額')}
         </div>
-        <div className="mt-2 flex flex-wrap gap-1.5">
+        <div className="scroll-strip no-scrollbar mt-2 flex gap-1.5 pb-0.5 sm:flex-wrap">
           {SAVINGS.map((v) => (
             <Chip
               key={v}
+              className="scroll-strip-item"
               active={saving === v}
               onClick={() => {
                 setHasInteracted(true);
@@ -331,8 +488,7 @@ export default function Home({ onOpenAuth, onOpenData, onOpenOnboarding }) {
   const [fortuneOpen, setFortuneOpen] = useState(false);
   const top = best('12M');
   const localizedTools = getLocalizedTools(lang);
-  const primary = localizedTools.filter((t) => t.primary);
-  const secondary = localizedTools.filter((t) => !t.primary);
+  const featuredToolkit = FEATURED_TOOLKIT_IDS.map((id) => localizedTools.find((t) => t.id === id)).filter(Boolean);
   const isMobileMode = mode === 'mobile';
   const compactFold = mode === 'duo' && duoPosture === 'tabletop';
 
@@ -340,8 +496,8 @@ export default function Home({ onOpenAuth, onOpenData, onOpenOnboarding }) {
     <>
       {/* Hero */}
       <section className="relative overflow-hidden border-b border-white/[0.05]">
+        <div className="hero-aura pointer-events-none absolute inset-0" />
         <div className="bg-grid pointer-events-none absolute inset-0" />
-        <div className="pointer-events-none absolute left-1/2 top-[-280px] h-[560px] w-[900px] -translate-x-1/2 rounded-full bg-indigo-600/20 blur-[120px]" />
         <PageContainer
           className={cx(
             'relative',
@@ -354,7 +510,7 @@ export default function Home({ onOpenAuth, onOpenData, onOpenOnboarding }) {
             left={
               <div className="animate-rise min-w-0">
                 <a
-                  href={href('rates')}
+                  href={href('assets')}
                   className="inline-flex max-w-full flex-wrap items-center gap-x-2 gap-y-1 rounded-2xl bg-white/[0.04] py-1.5 pl-1.5 pr-3 text-xs text-zinc-300 ring-1 ring-inset ring-white/10 transition hover:bg-white/[0.07] sm:rounded-full sm:py-1 sm:pl-1"
                 >
                   <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 font-medium text-emerald-300">
@@ -362,19 +518,14 @@ export default function Home({ onOpenAuth, onOpenData, onOpenOnboarding }) {
                   </span>
                   <span>
                     {tx(
-                      `Lãi suất cập nhật ${updatedAt} · Auto-sync đầu mỗi tháng`,
-                      `Rates updated ${updatedAt} · Auto-synced 1st of month`,
-                      `金利更新 ${updatedAt} · 毎月1日 自動同期`
+                      `~${fmt(AMC_PORTAL_TOTAL, lang)} tin AMC cập nhật hằng ngày · Lãi suất ${updatedAt}`,
+                      `~${fmt(AMC_PORTAL_TOTAL, lang)} AMC listings synced daily · Rates ${updatedAt}`,
+                      `AMC約${fmt(AMC_PORTAL_TOTAL, lang)}件を毎日同期 · 金利 ${updatedAt}`
                     )}
                   </span>
                   <ArrowRight className="size-3 shrink-0" />
                 </a>
-                <h1
-                  className={cx(
-                    'mt-5 font-semibold leading-[1.12] tracking-tight text-white',
-                    isMobileMode ? 'text-3xl' : 'text-3xl sm:mt-6 sm:text-5xl lg:text-[52px]'
-                  )}
-                >
+                <h1 className="fluid-h1 mt-5 font-semibold text-white sm:mt-6">
                   {tx('Quản lý tài sản toàn diện cho ', 'Wealth Management for ', '個人・カップル・家族のための')}
                   <span className="text-gradient">
                     {tx('Cá nhân, Cặp đôi & Gia đình', 'Individuals, Couples & Families', '総合資産マネジメント')}
@@ -387,50 +538,56 @@ export default function Home({ onOpenAuth, onOpenData, onOpenOnboarding }) {
                   )}
                 >
                   {tx(
-                    'Hợp nhất Tiết kiệm ngân hàng số, Khu Vườn Ảo 14 cây Việt Nam, Mèo Chiêu Tài Miu Vàng, Tài Sản 360°, Ngoại tệ FX (Vietcombank), Lương–BHXH 2026 & Điểm CIC – Mua Nhà cùng 4 vai trò cộng đồng.',
-                    'Unifies Digital Bank Savings, 14-Tree Virtual Orchard, Miu Vang Lucky Cat, 360° Net Worth, Live FX (Vietcombank), 2026 Payroll/BHXH & CIC Home Loan — powered by 4 ecosystem roles.',
-                    'ネット銀行貯蓄・14樹種バーチャル果樹園・招き猫ミウちゃん・統合360°純資産・外貨FX・2026年給与＆社保・CIC住宅診断を1つに統合。'
+                    'Tiết kiệm ngân hàng số, Sàn Tài sản Thanh lý 4 AMC cập nhật hằng ngày (kèm đọc PDF), Blog lập luận & Bản tin email, Khu Vườn Ảo, Ngoại tệ FX Vietcombank, Lương–BHXH 2026 và CIC – Vay mua nhà trong một nền tảng.',
+                    'Digital bank savings, a daily-synced 4-AMC Liquidated Assets board (with PDF reader), Reasoning Blog & Email Digest, Virtual Orchard, Vietcombank FX, 2026 Payroll/BHXH and CIC Home Loan — all in one platform.',
+                    'ネット銀行貯蓄・毎日更新の4行AMC清算資産ボード（PDF解析付き）・金融思考ブログ＆メール配信・バーチャル果樹園・外貨FX・2026年給与＆社保・CIC住宅ローンを1つに統合。'
                   )}
                 </p>
-                <div className={cx('mt-7 flex flex-wrap gap-3', isMobileMode ? 'flex-col' : 'flex-col sm:mt-8 sm:flex-row')}>
+                <div className="mt-7 flex flex-col flex-wrap gap-3 sm:mt-8 sm:flex-row">
                   <Button
                     type="button"
                     onClick={onOpenOnboarding}
                     variant="primary"
                     size="lg"
-                    className={isMobileMode ? 'w-full' : 'w-full sm:w-auto'}
+                    className="w-full sm:w-auto"
                   >
                     <Sparkles className="size-4" />
                     {tx('Thiết lập nhanh trong 30 giây', '30-Second Quick Setup', '30秒クイック初期設定')}
                     <ArrowRight className="size-4" />
                   </Button>
+                  <Button as="a" href={href('assets')} size="lg" className="w-full sm:w-auto">
+                    <Building2 className="size-4 text-amber-300" />
+                    {tx('Khám phá Tài sản AMC', 'Explore AMC Assets', 'AMC資産を見る')}
+                  </Button>
                   {!user ? (
                     <Button
                       type="button"
+                      variant="ghost"
                       size="lg"
                       onClick={async () => {
                         await signInAsDemo();
                         notify(tx('🎭 Đã bật Tài khoản Demo! Mời bạn vào Vườn Ảo & Hồ sơ khám phá.', '🎭 Demo Account active! Exploring Virtual Orchard & Profile.', '🎭 Demoアカウントを有効化しました！'));
                         navigate(href('garden'));
                       }}
-                      className={isMobileMode ? 'w-full' : 'w-full sm:w-auto'}
+                      className="w-full sm:w-auto"
                     >
                       🎭 {tx('Dùng thử Tài khoản Demo 1 chạm', 'Try 1-Click Demo Account', 'ワンクリックDemo体験')}
                     </Button>
                   ) : (
-                    <Button as="a" href={href('garden')} size="lg" className={isMobileMode ? 'w-full' : 'w-full sm:w-auto'}>
+                    <Button as="a" href={href('garden')} variant="ghost" size="lg" className="w-full sm:w-auto">
                       🏡 {tx('Vào Khu Vườn Ảo (14 Cây)', 'Enter Virtual Orchard', 'バーチャル果樹園へ')}
                     </Button>
                   )}
                 </div>
-                <dl className="mt-8 grid max-w-lg grid-cols-3 gap-3 border-t border-white/[0.06] pt-6 sm:mt-10 sm:gap-6">
+                <dl className="mt-8 grid max-w-2xl grid-cols-2 gap-3 border-t border-white/[0.06] pt-6 sm:mt-10 sm:grid-cols-4 sm:gap-5">
                   {[
-                    { k: tx('14 Cây & 360°', '14 Trees & 360°', '14樹種・360°'), v: tx('Vườn Ảo · Sổ thật · CIC', 'Orchard · Passbooks · CIC', '果樹園・預金・CIC') },
-                    { k: tx('3 Bộ & 4 Vai trò', '3 Suites · 4 Roles', '3大ツール・4役割'), v: tx('Tiết kiệm · FX · Lương 2026', 'Savings · FX · Payroll 2026', '貯蓄・外貨FX・給与2026') },
-                    { k: pct(top.rate, 2, lang), v: tx('Lãi 12T cao nhất (mùng 1)', 'Top 12M Rate (1st sync)', '12ヶ月最高金利') },
+                    { k: pct(top.rate, 2, lang), v: tx(`Lãi 12T cao nhất · ${top.bank.name}`, `Top 12M rate · ${top.bank.name}`, `12ヶ月最高金利 · ${top.bank.name}`) },
+                    { k: `~${fmt(AMC_PORTAL_TOTAL, lang)}`, v: tx('Tin 4 AMC · đồng bộ hằng ngày', '4-AMC listings · synced daily', 'AMC 4行 · 毎日同期') },
+                    { k: fmt(BLOG_POSTS.length, lang), v: tx('Bài lập luận & #tags', 'Reasoning posts & #tags', '金融思考記事・#タグ') },
+                    { k: tx('14 Cây · 360°', '14 Trees · 360°', '14樹種・360°'), v: tx('Vườn Ảo · Sổ thật · CIC', 'Orchard · Passbooks · CIC', '果樹園・預金・CIC') },
                   ].map((s) => (
                     <div key={s.v} className="min-w-0">
-                      <dt className={cx('font-semibold tracking-tight text-white tabular-nums', isMobileMode ? 'text-base' : 'text-lg sm:text-2xl')}>
+                      <dt className="truncate text-lg font-semibold tracking-tight text-white tabular-nums sm:text-2xl">
                         {s.k}
                       </dt>
                       <dd className="mt-1 text-[11px] leading-snug text-zinc-500 sm:text-xs">{s.v}</dd>
@@ -462,6 +619,11 @@ export default function Home({ onOpenAuth, onOpenData, onOpenOnboarding }) {
           onAction={() => setFortuneOpen(true)}
         />
         <LuckyCatFortuneModal open={fortuneOpen} onClose={() => setFortuneOpen(false)} />
+      </PageContainer>
+
+      {/* v2.7.4.9 Bank Assets AMC Spotlight */}
+      <PageContainer as="section" className="pt-10 sm:pt-14">
+        <BankAssetsSpotlight />
       </PageContainer>
 
       {/* Household Modes */}
@@ -531,13 +693,17 @@ export default function Home({ onOpenAuth, onOpenData, onOpenOnboarding }) {
           </div>
         </div>
 
-        <AdaptiveGrid cols={{ mobile: 1, tablet: 2, duo: 2, desktop: 4 }} hingeAligned className="mt-7">
-          {primary.slice(0, 4).map((t) => {
+        <AdaptiveGrid cols={{ mobile: 1, tablet: 2, duo: 2, desktop: 3 }} hingeAligned className="mt-7">
+          {featuredToolkit.map((t) => {
             const isPlan = t.id === 'plan';
             const isSalary = t.id === 'salary';
             const isFx = t.id === 'fx';
-            const isEcosystem = t.id === 'ecosystem';
+            const isEcosystem = t.id === 'ecosystem' || t.id === 'assets';
+            const isAssets = t.id === 'assets';
+            const isCic = t.id === 'cic';
             const ctaByTool = {
+              assets: tx('Xem tài sản thanh lý hôm nay', 'Browse today’s AMC assets', '本日のAMC資産を見る'),
+              cic: tx('Mô phỏng CIC & vay mua nhà', 'Simulate CIC & home loan', 'CIC・住宅ローン試算'),
               plan: tx('Thiết kế lộ trình mục tiêu', 'Design Savings Roadmap', '目標ロードマップを作成'),
               fx: tx('Quy đổi & Quản trị danh mục FX', 'Analyze FX Portfolio', '外貨FXポートフォリオ管理'),
               salary: tx('Tính Lương 5 bậc & BHXH 2026', 'Compute 2026 Salary & BHXH', '2026年給与・社会保険計算'),
@@ -574,7 +740,9 @@ export default function Home({ onOpenAuth, onOpenData, onOpenOnboarding }) {
                   {isPlan && <Badge tone="brand">{tx('Tiết kiệm số', 'Savings Core', '貯蓄プラン')}</Badge>}
                   {isFx && <Badge tone="neutral">Live VCB</Badge>}
                   {isSalary && <Badge tone="success">{tx('Luật 2026', '2026 Law', '2026新法')}</Badge>}
-                  {isEcosystem && <Badge tone="warning">{tx('4 Vai trò · Clone', '4 Roles · Clone', '4役割・複製')}</Badge>}
+                  {isEcosystem && !isAssets && <Badge tone="warning">{tx('4 Vai trò · Clone', '4 Roles · Clone', '4役割・複製')}</Badge>}
+                  {isAssets && <Badge tone="warning">{tx('Mới · PDF', 'New · PDF', '新機能・PDF')}</Badge>}
+                  {isCic && <Badge tone="brand">CIC 403–706</Badge>}
                 </div>
                 <span className="mt-5 text-[15px] font-semibold text-white">{t.label}</span>
                 <span className="mt-1.5 flex-1 text-[13px] leading-relaxed text-zinc-500">{t.desc}</span>
@@ -597,7 +765,7 @@ export default function Home({ onOpenAuth, onOpenData, onOpenOnboarding }) {
           hingeAligned
           className="mt-3"
         >
-          {[...primary.slice(4), ...secondary].map((t) => (
+          {localizedTools.filter((t) => !FEATURED_TOOLKIT_IDS.includes(t.id)).map((t) => (
             <a
               key={t.id}
               href={href(t.id)}
@@ -660,18 +828,23 @@ export default function Home({ onOpenAuth, onOpenData, onOpenOnboarding }) {
           </div>
 
           <AdaptiveGrid cols={{ mobile: 1, tablet: 3, duo: 3, desktop: 3 }} hingeAligned className="mt-5">
-            {BLOG_POSTS.filter((p) => p.featured)
-              .slice(0, 3)
-              .map((post) => (
+            {HOME_BLOG_POSTS.map((post) => (
                 <a
                   key={post.slug}
                   href={href('blog', { post: post.slug })}
                   className="card-interactive flex flex-col justify-between rounded-2xl border border-white/[0.07] bg-white/[0.02] p-4 hover:border-indigo-400/40 hover:bg-white/[0.04]"
                 >
                   <div>
-                    <div className="flex items-center justify-between gap-2">
-                      <Badge tone="brand">{post.badge[lang] || post.badge.vi}</Badge>
-                      <span className="text-[11px] text-zinc-500">{post.readMinutes} {tx('phút', 'min', '分')}</span>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <Badge tone="brand">{post.badge[lang] || post.badge.vi}</Badge>
+                        {post.reasoningFlow && (
+                          <Badge tone="success">
+                            <Newspaper className="size-3" /> {tx('Lập luận 3 bước', '3-Step Reasoning', '3段階の論理')}
+                          </Badge>
+                        )}
+                      </div>
+                      <span className="text-[11px] text-zinc-500 tabular-nums">{post.readMinutes} {tx('phút', 'min', '分')}</span>
                     </div>
                     <h3 className="mt-3 line-clamp-2 text-sm font-semibold text-white">
                       {post.title[lang] || post.title.vi}
@@ -679,6 +852,19 @@ export default function Home({ onOpenAuth, onOpenData, onOpenOnboarding }) {
                     <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-zinc-400">
                       {post.excerpt[lang] || post.excerpt.vi}
                     </p>
+                    {Array.isArray(post.tags) && post.tags.length > 0 && (
+                      <div className="mt-2.5 flex flex-wrap gap-1">
+                        {post.tags.slice(0, 3).map((tag) => (
+                          <span
+                            key={tag}
+                            className="inline-flex items-center gap-0.5 rounded-md bg-white/[0.04] px-1.5 py-0.5 text-[10px] text-zinc-400 ring-1 ring-inset ring-white/[0.06]"
+                          >
+                            <Tag className="size-2.5" />
+                            {tag}
+                          </span>
+                        ))}
+                      </div>
+                    )}
                   </div>
                   <span className="mt-4 inline-flex items-center gap-1 text-xs font-medium text-indigo-300">
                     {tx('Đọc bài phân tích', 'Read article', '記事を読む')} <ArrowRight className="size-3" />
@@ -687,6 +873,11 @@ export default function Home({ onOpenAuth, onOpenData, onOpenOnboarding }) {
               ))}
           </AdaptiveGrid>
         </Card>
+      </PageContainer>
+
+      {/* v2.7.4.9 Email Digest Subscribe (Law 91/2025/QH15 opt-in) */}
+      <PageContainer as="section" className="pb-12 sm:pb-16">
+        <NewsletterSubscribeCard source="home" />
       </PageContainer>
 
       {/* Unikorn Community & Hall of Fame Showcase */}
@@ -754,11 +945,10 @@ export default function Home({ onOpenAuth, onOpenData, onOpenOnboarding }) {
                     <img
                       src={UNIKORN_BADGE_IMG_URL}
                       alt="VnSavingPro trên Unikorn.vn"
-                      style={{ width: '256px', height: '64px' }}
                       width={256}
                       height={64}
                       loading="lazy"
-                      className="max-w-full rounded-xl shadow-md"
+                      className="h-14 w-auto max-w-full rounded-xl shadow-md sm:h-16"
                     />
                   </a>
                   <span className="text-[11px] font-medium text-zinc-400">
@@ -766,7 +956,7 @@ export default function Home({ onOpenAuth, onOpenData, onOpenOnboarding }) {
                   </span>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2.5 text-xs">
+                <div className="grid grid-cols-1 gap-2.5 text-xs min-[400px]:grid-cols-2">
                   <a
                     href={UNIKORN_PRODUCT_URL}
                     target="_blank"
@@ -915,6 +1105,10 @@ export default function Home({ onOpenAuth, onOpenData, onOpenOnboarding }) {
                       <Cloud className="size-3.5" /> {tx('Sao lưu / Mã Cloud', 'Backup / Cloud Code', 'バックアップ / コード')}
                     </Button>
                   )}
+                  <Button as="a" href="/legal" variant="ghost" size="sm">
+                    <Scale className="size-3.5 text-amber-300" />
+                    {tx('Trung tâm Pháp lý (Luật 91/2025)', 'Legal Center (Law 91/2025)', '法務センター（91/2025）')}
+                  </Button>
                 </div>
               </div>
 

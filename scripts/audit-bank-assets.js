@@ -62,6 +62,10 @@ export function auditBankAssetsPayload(payload) {
   const seenUrls = new Set();
 
   let allowlistedUrlCount = 0;
+  let activeCount = 0;
+  let closedCount = 0;
+  let withPdfCount = 0;
+  let withPublishedDateCount = 0;
   let piiViolations = 0;
   let vendorNoticeViolations = 0;
   let duplicateViolations = 0;
@@ -72,6 +76,12 @@ export function auditBankAssetsPayload(payload) {
     if (!item || typeof item !== 'object') {
       errors.push(`items[${idx}] is not an object`);
       return;
+    }
+
+    if (item.status === 'LIQUIDATED' || item.status === 'REMOVED_AT_SOURCE') {
+      closedCount++;
+    } else {
+      activeCount++;
     }
 
     if (countsByBank[item.bankId] !== undefined) {
@@ -87,6 +97,7 @@ export function auditBankAssetsPayload(payload) {
     const piiFields = [
       ['title', item.title],
       ['summary', item.summary],
+      ['pdfExcerpt', item.pdfExcerpt],
       ['province', item.province],
       ['bankName', item.bankName],
       ['shortBankName', item.shortBankName],
@@ -98,6 +109,22 @@ export function auditBankAssetsPayload(payload) {
         piiViolations++;
         errors.push(`items[${idx}] (${item.id}) residual PII (${(check.matches || []).join(',')}) in ${fieldName}`);
       }
+    }
+
+    if (item.publishedDate) {
+      withPublishedDateCount++;
+    }
+    if (Array.isArray(item.pdfAttachments) && item.pdfAttachments.length > 0) {
+      withPdfCount++;
+      item.pdfAttachments.forEach((pdf, pIdx) => {
+        if (!pdf || !isAllowedAmcUrl(pdf.url, item.bankId)) {
+          errors.push(`items[${idx}] (${item.id}) pdfAttachments[${pIdx}] disallowed URL: ${pdf?.url}`);
+        }
+        if (pdf?.excerpt && containsResidualPii(pdf.excerpt).hasPii) {
+          piiViolations++;
+          errors.push(`items[${idx}] (${item.id}) pdfAttachments[${pIdx}] residual PII in excerpt`);
+        }
+      });
     }
 
     if (isNonAssetVendorNotice(item.title)) {
@@ -133,6 +160,10 @@ export function auditBankAssetsPayload(payload) {
     errors,
     stats: {
       itemCount: items.length,
+      activeCount,
+      closedCount,
+      withPdfCount,
+      withPublishedDateCount,
       countsByBank,
       allowlistedUrlCount,
       piiViolations,

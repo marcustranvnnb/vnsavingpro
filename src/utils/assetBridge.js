@@ -105,6 +105,57 @@ export function buildCicLoanBridgePayload(item, { downPaymentRatio = DEFAULT_DOW
 }
 
 /**
+ * Compute elapsed posting age relative to `nowInput` cleanly from either an authoritative
+ * bank `publishedDateIso` ("YYYY-MM-DD" or ISO) or `fallbackFirstSeenIso` (marked `isEstimatedFromSync`).
+ */
+export function computeListingAge(publishedDateIso, fallbackFirstSeenIso = null, nowInput = new Date()) {
+  const isEstimatedFromSync = !publishedDateIso && Boolean(fallbackFirstSeenIso);
+  const raw = publishedDateIso || fallbackFirstSeenIso;
+  if (!raw) return null;
+
+  let y;
+  let m;
+  let d;
+  const isoPrefix = String(raw).trim().match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (isoPrefix) {
+    y = Number(isoPrefix[1]);
+    m = Number(isoPrefix[2]);
+    d = Number(isoPrefix[3]);
+  } else {
+    const parsed = new Date(raw);
+    if (Number.isNaN(parsed.getTime())) return null;
+    y = parsed.getFullYear();
+    m = parsed.getMonth() + 1;
+    d = parsed.getDate();
+  }
+
+  const now = nowInput instanceof Date ? nowInput : new Date(nowInput);
+  if (Number.isNaN(now.getTime())) return null;
+
+  const postedUtcMs = Date.UTC(y, m - 1, d);
+  const todayUtcMs = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  const daysAgo = Math.max(0, Math.floor((todayUtcMs - postedUtcMs) / 86_400_000));
+
+  const dateIso = `${String(y).padStart(4, '0')}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+  const formattedDate = `${String(d).padStart(2, '0')}/${String(m).padStart(2, '0')}/${y}`;
+
+  const ageLabel =
+    daysAgo === 0
+      ? { vi: 'Hôm nay', en: 'Today', ja: '本日' }
+      : daysAgo === 1
+        ? { vi: '1 ngày trước', en: '1 day ago', ja: '1日前' }
+        : { vi: `${daysAgo} ngày trước`, en: `${daysAgo} days ago`, ja: `${daysAgo}日前` };
+
+  return {
+    dateIso,
+    formattedDate,
+    daysAgo,
+    isEstimatedFromSync,
+    ageLabel,
+  };
+}
+
+/**
  * 6-point due-diligence checklist aligned with Amended Property Auction Law 37/2024/QH15
  * (effective 01/01/2025) and Personal Data Protection Law 91/2025/QH15 (effective 01/01/2026).
  */

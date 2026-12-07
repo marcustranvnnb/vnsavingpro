@@ -3,7 +3,9 @@ import {
   AMC_REGISTRY,
   isAllowedAmcUrl,
   normalizeAssetRecord,
+  normalizeDateIso,
 } from './_lib/assetPiiScrubber.js';
+import { extractAllowlistedPdfUrls } from './_lib/pdfAssetExtractor.js';
 import { politeFetch } from './_lib/politeFetch.js';
 import { getVietnamIsoTimestamp } from './_lib/rateUpdater.js';
 
@@ -20,6 +22,14 @@ function upgradeMbAmcUrl(rawUrl, baseUrl = MB_AMC_PORTAL_URL) {
   } catch {
     return '';
   }
+}
+
+export function extractMbPortalTotal(html = '') {
+  const cleanText = String(html || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+  const m = cleanText.match(/(\d[\d.,]*)\s*tài\s*sản/i);
+  if (!m) return null;
+  const num = Number(m[1].replace(/[.,]/g, ''));
+  return Number.isFinite(num) && num > 0 ? num : null;
 }
 
 export function parseMbAmcHtml(
@@ -44,16 +54,19 @@ export function parseMbAmcHtml(
     if (!MB_DETAIL_PATH_RE.test(pathname) && !pathname.startsWith('/tai-san/')) continue;
 
     const startIdx = (match.index || 0) + match[0].length;
-    const trailingContext = html
-      .slice(startIdx, startIdx + 360)
-      .replace(/<[^>]+>/g, ' ')
-      .replace(/\s+/g, ' ')
-      .trim();
+    const trailingRaw = html.slice(startIdx, startIdx + 480);
+    const trailingContext = trailingRaw.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+
+    const dateMatch = trailingContext.match(/\b(\d{1,2}\/\d{1,2}\/20\d{2})\b/);
+    const publishedDate = dateMatch ? normalizeDateIso(dateMatch[1]) : null;
+    const pdfUrls = extractAllowlistedPdfUrls(trailingRaw, 'mbamc', baseUrl);
 
     const record = normalizeAssetRecord({
       bankId: 'mbamc',
       title: titleText,
       summary: trailingContext || titleText,
+      publishedDate,
+      pdfAttachments: pdfUrls.slice(0, 3).map((u) => ({ url: u, status: 'LINK_ONLY' })),
       sourceUrl: safeUrl,
       scrapedAt,
     });
@@ -76,6 +89,8 @@ export async function runMbAmcScraper({
   const scrapedAt = getVietnamIsoTimestamp();
   let items = [];
   let liveFetchSucceeded = false;
+  let portalTotalCount = null;
+  let portalTotalSource = null;
   let note = 'Fetched via MB AMC asset portal.';
 
   try {
@@ -85,6 +100,10 @@ export async function runMbAmcScraper({
       respectRobots,
       fetchImpl,
     });
+    portalTotalCount = extractMbPortalTotal(res.html);
+    if (portalTotalCount) {
+      portalTotalSource = 'exact_portal_badge';
+    }
     items = parseMbAmcHtml(res.html, {
       baseUrl: res.finalUrl || MB_AMC_PORTAL_URL,
       scrapedAt,
@@ -102,6 +121,9 @@ export async function runMbAmcScraper({
     bankId: 'mbamc',
     bankName: AMC_REGISTRY.mbamc.bankName,
     portalUrl: MB_AMC_PORTAL_URL,
+    portalTotalCount,
+    portalTotalSource,
+    portalPages: null,
     scrapedAt,
     liveFetchSucceeded,
     items,
@@ -112,7 +134,7 @@ export async function runMbAmcScraper({
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
   runMbAmcScraper()
     .then((res) => {
-      console.log(`✔ MB AMC: ${res.items.length} asset items (${res.note})`);
+      console.log(`✔ MB AMC: ${res.items.length} asset items (portalTotal=${res.portalTotalCount}, ${res.note})`);
     })
     .catch((err) => {
       console.error('✘ MB AMC scraper failed:', err);

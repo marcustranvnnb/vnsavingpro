@@ -24,6 +24,45 @@ export const APP_VERSION_LABEL = versionInfo.label;
 
 export const VERSION_HIGHLIGHTS = [
   {
+    version: 'v2.7.4.9',
+    date: '07/12/2026',
+    title: 'Làm Mới Giao Diện, Responsive Đa Màn Hình & Trang Chủ Mới (Tài Sản AMC · Blog · Bản Tin)',
+    items: [
+      'Trang chủ mới: Hero co giãn mượt từ 320px đến màn hình lớn, bộ KPI 4 ô (lãi 12T, ~5.861 tin 4 AMC, số bài Blog, Vườn Ảo), khu Spotlight Sàn Tài sản Thanh lý (tổng tin từng cổng AMC, 3 tài sản nổi bật kèm số ngày đã đăng & PDF), Blog lập luận kèm #tag và ô Đăng ký Bản tin email ngay trên trang chủ.',
+      'Responsive toàn trang: mở rộng khung Mobile lên 600px cho điện thoại lớn, thanh tab dưới gồm Trang chủ · Kế hoạch · Tài sản NH · Lương, menu Thêm không trùng/thiếu công cụ kèm lối tắt Blog · Pháp lý · Vinh danh, thanh điều hướng PC ghim /assets và tự thu gọn trên laptop 1024–1180px.',
+      'Tinh chỉnh giao diện: thẻ kính mờ (glass), nền hero đa sắc, dải chip vuốt ngang trên màn hình hẹp, viền focus dễ nhìn khi dùng bàn phím và huy hiệu Unikorn co giãn không tràn khung.',
+    ],
+  },
+  {
+    version: 'v2.7.4.8',
+    date: '01/12/2026',
+    title: 'Đọc File PDF Tài Sản AMC, Tuổi Tin Theo Ngày Đăng & Thống Kê Tổng Tin Trên Từng Cổng',
+    items: [
+      'Trang bị bộ trích xuất file PDF đính kèm (scripts/_lib/pdfAssetExtractor.js) tự động tải lịch sự các file .pdf thuộc allowlist 4 AMC, tách văn bản FlateDecode/ToUnicode CMap (đồng thời che PII theo Luật 91/2025/QH15) để bổ sung giá/diện tích/tóm tắt hoặc nhận diện bản scan đóng dấu.',
+      'Tách bạch Ngày bắt đầu đăng (publishedDate) với Ngày đấu giá (auctionDate) và hiển thị trực tiếp số ngày đã đăng so với hôm nay (VD: Đăng từ 18/11/2026 · 13 ngày trước) cùng bộ lọc Có file PDF trên /assets.',
+      'Tự động đọc tổng số tài sản đang niêm yết trên từng trang gốc (X-WP-Total, huy hiệu portal MB AMC, ước lượng phân trang Agribank & VietinBank AMC) hiển thị ngay trên từng thẻ ngân hàng và KPI tổng quan.',
+    ],
+  },
+  {
+    version: 'v2.7.4.7',
+    date: '01/12/2026',
+    title: 'Blog Lập Luận & Giải Pháp, Đăng Ký Bản Tin Email & Đồng Bộ Tài Sản AMC Hằng Ngày',
+    items: [
+      'Nâng cấp Blog (/blog) thêm 2 chuyên mục Tư duy Lập luận Tài chính & Tài sản Thanh lý AMC, bộ lọc dạng bài (Lập luận & Giải pháp / Hướng dẫn), bộ lọc #tag có đếm, khung 3 bước (Vấn đề → Lập luận → Giải quyết) và tìm kiếm toàn văn.',
+      'Ra mắt tính năng Subscribe Bản tin Email (Blog, Lãi suất NH số, Tài sản AMC) tuân thủ opt-in Luật 91/2025/QH15 với 1 chạm Hủy đăng ký, đồng bộ vào bảng Supabase newsletter_subscribers & Resend mà giữ nguyên 10/12 Vercel Functions.',
+      'Nâng cấp Sàn Tài Sản /assets tự động đồng bộ hằng ngày (09:00 AM UTC+7), phát hiện tài sản mới/đổi giá và tự gắn thẻ Đã thanh lý / Đã gỡ tại trang gốc giúp người dùng không cần bấm vào tin hết hạn.',
+    ],
+  },
+  {
+    version: 'v2.7.4.6',
+    date: '01/12/2026',
+    title: 'Nâng Cấp Backend Supabase Server (@supabase/server, JWKS & New API Keys)',
+    items: [
+      'Cài đặt gói chính thức @supabase/server v1.4.1 cùng skill supabase-server, bổ sung SUPABASE_JWKS_URL trên Vercel & môi trường local (cùng SUPABASE_PUBLISHABLE_KEY / SUPABASE_SECRET_KEY).',
+      'Nâng cấp api/_lib/supabase.js hỗ trợ xác thực JWT bất đối xứng tốc độ cao qua JWKS (verifyCredentials @supabase/server/core kèm fallback /auth/v1/user), tách header apikey chuẩn cho khóa sb_secret_ và chặn an toàn chuỗi bị che.',
+    ],
+  },
+  {
     version: 'v2.7.4.5',
     date: '01/12/2026',
     title: 'Wave 2 Hoàn Tất (/assets): Cổng Kiểm Toán Tự Động PII & Domain Allowlist 4 AMC',
@@ -368,7 +407,7 @@ export const HOME_PAGE = {
   path: '/',
   aliases: ['/trang-chu'],
   label: 'Trang chủ',
-  pageTitle: `VnSavingPro ${APP_VERSION} — Quản Lý Tài Sản Cá Nhân, Cặp Đôi, Khu Vườn Ảo & Mèo Chiêu Tài`,
+  pageTitle: `VnSavingPro ${APP_VERSION} — Tiết Kiệm Số, Tài Sản Thanh Lý 4 AMC, Blog Tài Chính & Quản Lý Tài Sản Gia Đình`,
 };
 
 export const ALL_TOOLS = [
@@ -465,6 +504,7 @@ export const ALL_TOOLS = [
     short: 'Tài sản NH',
     desc: 'Tổng hợp tham khảo tài sản bảo đảm, phương tiện & khoản nợ thanh lý từ trang AMC chính thức của BIDV, Agribank, VietinBank & MB.',
     icon: Building2,
+    primary: true,
     suite: 'savings',
   },
   {
@@ -873,6 +913,76 @@ export function getLocalizedVersionLabel(lang = 'vi') {
 }
 
 const HIGHLIGHTS_I18N = {
+  'v2.7.4.9': {
+    en: {
+      title: 'UI Refresh, Multi-Screen Responsive Upgrade & New Homepage (AMC Assets · Blog · Digest)',
+      items: [
+        'New homepage: fluid hero from 320px to wide monitors, 4-tile KPI strip (top 12M rate, ~5,861 4-AMC listings, blog posts, Virtual Orchard), Bank Assets spotlight (per-portal totals, 3 featured listings with posting age & PDF badge), reasoning blog cards with #tags and an on-page Email Digest signup.',
+        'Site-wide responsive: mobile container widened to 600px for large phones, bottom tabs now Home · Plan · Bank Assets · Salary, More sheet lists every remaining tool once plus Blog · Legal · Hall of Fame shortcuts, and desktop nav pins /assets and compacts itself on 1024–1180px laptops.',
+        'Visual polish: glass cards, multi-tone hero aura, swipeable chip strips on narrow screens, clearer keyboard focus rings and a fluid Unikorn badge that never overflows.',
+      ],
+    },
+    ja: {
+      title: 'UI刷新・マルチ画面レスポンシブ強化・新ホーム（AMC資産・ブログ・メール配信）',
+      items: [
+        '新ホーム：320pxから大画面まで滑らかに拡縮するヒーロー、4つのKPI（12ヶ月最高金利・AMC約5,861件・ブログ記事数・果樹園）、銀行資産スポットライト（各サイト総数・掲載日数・PDF付き注目3件）、#タグ付きブログ、メール配信登録を追加。',
+        '全体レスポンシブ：モバイル幅を600pxに拡張、下部タブをホーム・プラン・銀行資産・給与に、「その他」は重複なく全ツール表示＋ブログ・法務・表彰ショートカット、PCナビは/assetsを固定で1024〜1180pxで自動コンパクト化。',
+        'デザイン調整：ガラスカード、多色ヒーロー背景、狭い画面でスワイプ可能なチップ、見やすいフォーカスリング、はみ出さないUnikornバッジ。',
+      ],
+    },
+  },
+  'v2.7.4.8': {
+    en: {
+      title: 'AMC PDF Attachment Extraction, Original Posting Age & Per-Portal Total Count',
+      items: [
+        'Added pure-Node PDF extraction (scripts/_lib/pdfAssetExtractor.js) politely inspecting allowlisted AMC PDFs with FlateDecode/ToUnicode CMap decoding + Law 91/2025 PII scrubbing, while clearly labeling scanned image PDFs.',
+        'Separated bank posting date (publishedDate) from auction date and surfaced live elapsed days since posting vs. today alongside a With PDF filter chip on /assets.',
+        'Tracked total active listings reported on each AMC source portal (X-WP-Total, portal badges, pagination estimates) directly inside AMC cards and the overview KPI banner.',
+      ],
+    },
+    ja: {
+      title: 'AMC添付PDF解析・掲載経過日数表示・各銀行サイト総掲載数の集計',
+      items: [
+        '純Node製のPDF解析エンジン（scripts/_lib/pdfAssetExtractor.js）により、許可ドメインのPDFから価格・面積・要約（PII除去済）を抽出し、スキャンPDFも識別表示します。',
+        '元サイトの掲載開始日（publishedDate）と競売日を明確に分離し、本日から何日経過したか（例: 13日前）とPDFフィルターを追加しました。',
+        '4行AMC公式サイト上の総掲載件数（X-WP-Total・バッジ・ページ数推定）を各カードと概要KPIに表示しました。',
+      ],
+    },
+  },
+  'v2.7.4.7': {
+    en: {
+      title: 'Reasoning Blog Filters & Tags, Opt-In Email Digest & Daily Bank Asset Diff Sync',
+      items: [
+        'Upgraded /blog with Financial Reasoning & Bank Auction categories, article format filters, clickable #tag counters, 3-step (Problem -> Logic -> Solution) reasoning cards, and full-text search.',
+        'Added Law 91/2025/QH15 opt-in Email Digest subscription & 1-click Unsubscribe (Blog, Digital Bank Rates, Daily AMC Assets) wired into Supabase newsletter_subscribers & Resend with 0 extra Vercel functions (10/12).',
+        'Upgraded /assets daily crawler diff tracking (09:00 AM UTC+7) to highlight new/repriced listings and tag liquidated or source-removed collateral so users skip dead links.',
+      ],
+    },
+    ja: {
+      title: '金融思考ブログ検索・タグ機能、メール配信登録＆4行AMC毎日差分同期',
+      items: [
+        '/blog に金融思考・AMC競売カテゴリー、記事形式フィルター、#タグ絞り込み、3段階フレームワーク（課題→論理→解決策）、全文検索を追加しました。',
+        '個人情報保護法91/2025準拠のオプトインメール登録＆ワンクリック配信停止（ブログ・銀行金利・競売資産）を Vercel 10/12 枠内で実装しました。',
+        '/assets に毎日9時(UTC+7)の差分同期を導入し、新着・価格変更表示および売却済・元サイト削除済タグで無効リンクのクリックを防ぎます。',
+      ],
+    },
+  },
+  'v2.7.4.6': {
+    en: {
+      title: 'Backend Upgrade with @supabase/server, JWKS Auth & Modern API Keys',
+      items: [
+        'Installed @supabase/server v1.4.1 and the supabase-server skill, configured SUPABASE_JWKS_URL across Vercel and local env templates alongside modern publishable/secret keys.',
+        'Upgraded api/_lib/supabase.js for fast JWKS asymmetric JWT verification via @supabase/server/core (with GoTrue /auth/v1/user fallback), opaque sb_secret_ apikey handling, and masked-secret rejection.',
+      ],
+    },
+    ja: {
+      title: '@supabase/server 導入・JWKS非対称JWT検証・新APIキー対応',
+      items: [
+        '@supabase/server v1.4.1 と supabase-server スキルを導入し、Vercel・ローカル設定に SUPABASE_JWKS_URL および新Publishable/Secretキーを追加しました。',
+        'api/_lib/supabase.js を @supabase/server/core による高速JWKS検証（GoTrueフォールバック付）、sb_secret_ヘッダー最適化、マスク値ガードへ刷新しました。',
+      ],
+    },
+  },
   'v2.7.4.5': {
     en: {
       title: 'Wave 2 Complete (/assets): Automated PII & 4-AMC Domain Allowlist Audit Gate',

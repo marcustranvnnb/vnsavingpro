@@ -1,9 +1,9 @@
-name: Periodic Bank Liquidated Assets Sync (All 4 AMCs)
+name: Daily Bank Liquidated Assets Sync & Diff (All 4 AMCs)
 
 on:
   schedule:
-    # 02:30 UTC = 09:30 AM Asia/Ho_Chi_Minh (UTC+7) every Monday and Thursday
-    - cron: '30 2 * * 1,4'
+    # 02:00 UTC = 09:00 AM Asia/Ho_Chi_Minh (UTC+7) daily
+    - cron: '0 2 * * *'
   workflow_dispatch:
 
 permissions:

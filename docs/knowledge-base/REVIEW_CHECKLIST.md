@@ -4,6 +4,39 @@ Use this document whenever reviewing the codebase, auditing financial calculatio
 
 ---
 
+## 0ab. Completed in Version 2.7.4.9 (2026-12-07 — UI Refresh, Responsive Shell & New Homepage)
+
+- [x] Home hero uses `.fluid-h1` + `.hero-aura`; KPI strip is `grid-cols-2 sm:grid-cols-4` (no 3-column cramping at 320–375px).
+- [x] `BankAssetsSpotlight` on Home (4 AMC portal totals, 3 active listings with posting age & PDF badge) linking to `/assets`.
+- [x] Reasoning-first blog cards with `#tags` + `<NewsletterSubscribeCard source="home" />` + `/legal` trust button on Home.
+- [x] `/assets` pinned in Desktop/Duo nav and Mobile tab bar; More sheet no longer uses `localizedTools.slice(3)` (no duplicated/missing tools).
+- [x] Mobile container `600px`, mobile modal `540px`; Unikorn badges responsive (no inline `256px` styles); footer grid `2 → 3 → 2` columns.
+- [x] Verified: `ALL_V2749_RESPONSIVE_CHECKS_PASSED`, `AUDIT_BANK_ASSETS_PASSED` (10 functions, 0 PII, 0 Decree 13), `npm run build` ✓.
+- [ ] Follow-up: `index-*.js` grew to ~487 kB because Home statically imports `bank-assets.json`; consider a slim build-time summary JSON for the spotlight.
+
+## 0aa. Completed in Version 2.7.4.8 (2026-12-01 — AMC PDF Extractor, Original Posting Age & Per-Portal Totals)
+
+- [x] **PDF Discovery & Content Extractor ([scripts/_lib/politeFetch.js](../../scripts/_lib/politeFetch.js), [scripts/_lib/pdfAssetExtractor.js](../../scripts/_lib/pdfAssetExtractor.js), [scripts/_lib/assetPiiScrubber.js](../../scripts/_lib/assetPiiScrubber.js))**: Added `politeFetchBuffer`, `extractAllowlistedPdfUrls`, pure-Node `extractTextFromPdfBuffer` (FlateDecode + ToUnicode CMap + literal/hex decoding + `SCANNED_IMAGE_PDF` classification), `extractStructuredFieldsFromPdfText` (Law `91/2025/QH15` PII scrubbing on `pdfExcerpt`), and strict audit validation of `pdfAttachments[].url` & `pdfExcerpt` in [scripts/audit-bank-assets.js](../../scripts/audit-bank-assets.js).
+- [x] **Posting Age vs. Today & Per-Portal Coverage ([scripts/scrape-{bamc,agribankamc,vietinbankamc,mbamc,bank-assets}.js](../../scripts/scrape-bank-assets.js), [src/utils/assetBridge.js](../../src/utils/assetBridge.js), [src/pages/BankAssets.jsx](../../src/pages/BankAssets.jsx))**: Separated authoritative `publishedDate` from `auctionDate`, extracted `portalTotalCount` across all 4 portals (`BIDV 214`, `Agribank ~3,450`, `VietinBank ~1,920`, `MB 277` = `~5,861` total), added `computeListingAge()` (`Đăng từ DD/MM/YYYY · N ngày trước`), PDF preview card (`Có file PDF` chip + `Mở PDF gốc ↗`), and captured live diff (`79` items: `78` active + `1` live `REMOVED_AT_SOURCE`).
+
+---
+
+## 0z. Completed in Version 2.7.4.7 (2026-12-01 — Blog Reasoning & Tags, Email Subscribe Digest & Daily AMC Diff Sync)
+
+- [x] **Financial Blog Reasoning Frameworks, Tags & Full-Text Search ([src/data/blogData.js](../../src/data/blogData.js), [src/pages/Blog.jsx](../../src/pages/Blog.jsx))**: Added `mental_models` & `auction_assets` categories, `BLOG_ARTICLE_TYPES`, clickable `#tag` counters (`getAllBlogTags()`), 3-step `reasoningFlow` cards (*Problem -> Financial Logic -> Actionable Solution*), 2 trilingual framework essays (`lap-luan-san-tai-san-thanh-ly-amc-2026`, `khung-ra-quyet-dinh-gui-tiet-kiem-hay-tra-no-truoc-han`), and full-text search across sections & takeaways.
+- [x] **Opt-In Email Subscribe Digest (`Law 91/2025/QH15`) ([20261201_v274_newsletter_subscribers.sql](../../supabase/migrations/20261201_v274_newsletter_subscribers.sql), [api/_lib/newsletter.js](../../api/_lib/newsletter.js), [api/_lib/resend.js](../../api/_lib/resend.js), [api/ecosystem.js](../../api/ecosystem.js), [src/components/NewsletterSubscribeCard.jsx](../../src/components/NewsletterSubscribeCard.jsx))**: Implemented `newsletter_subscribers` (`service_role`-only RLS), `sendNewsletterWelcomeEmail`, `subscribe_newsletter` & `unsubscribe_newsletter` via `/api/ecosystem` (`10 / 12` Vercel functions preserved), topic chips (`blog`, `rates`, `assets`), mandatory unchecked consent checkbox, and 1-click unsubscribe embedded in `/blog` & `/assets`.
+- [x] **Daily Bank-Asset Diff Sync & Closed-Listing Tagging ([scripts/scrape-bank-assets.js](../../scripts/scrape-bank-assets.js), [scripts/_lib/assetPiiScrubber.js](../../scripts/_lib/assetPiiScrubber.js), [scripts/audit-bank-assets.js](../../scripts/audit-bank-assets.js), [.github/workflows/sync-bank-assets.yml](../../.github/workflows/sync-bank-assets.yml), [src/pages/BankAssets.jsx](../../src/pages/BankAssets.jsx))**: Scheduled daily sync (`02:00 UTC` = `09:00 AM UTC+7`), preserved prior records that disappear at bank portals as `REMOVED_AT_SOURCE` (up to `30` days) alongside `LIQUIDATED` notice detection, tracked `firstSeenAt`/`lastSeenAt`/`isNew`/`previousPriceVnd`, shielded transient failures via `preserved_fallback`, and tagged closed cards visually so users avoid dead links.
+
+---
+
+## 0y. Completed in Version 2.7.4.6 (2026-12-01 — `@supabase/server` Backend, JWKS Verification & Modern Keys)
+
+- [x] **Official `@supabase/server` v1.4.1 & Skill Integration ([package.json](../../package.json), [.agents/skills/supabase-server/SKILL.md](../../.agents/skills/supabase-server/SKILL.md))**: Added `@supabase/server` (`^1.4.1`) and installed the `supabase-server` agent skill (`npx skills add supabase/server -y`).
+- [x] **Environment & Vercel Config ([.env.example](../../.env.example), Vercel `prj_T5xQViY4Oyqu6BSqGxO4Pi8oN6IB`)**: Provisioned `SUPABASE_JWKS_URL` across Vercel (`production`/`preview`/`development`) and `.env.local` (alongside `SUPABASE_PUBLISHABLE_KEY`, keeping unmasked secret keys intact and ignoring `••••` placeholders).
+- [x] **Backend Auth & Opaque Key Support ([api/_lib/supabase.js](../../api/_lib/supabase.js))**: Added JWKS asymmetric JWT verification via `verifyCredentials` (`@supabase/server/core`) with automatic `/auth/v1/user` fallback, handled `sb_secret_...` / `sb_publishable_...` headers safely (`apikey` only without invalid `Bearer sb_*`), rejected masked placeholders (`•`), and exported `withSupabase`, `createSupabaseContext`, `createServerAdminClient`, and `createServerContextClient` while keeping `10 / 12` Vercel functions.
+
+---
+
 ## 0x. Completed in Version 2.7.4.5 (2026-12-01 — Wave 2 `/assets` Complete: Automated PII & 4-AMC Allowlist Audit Gate)
 
 - [x] **Automated Legal L4 Audit Gate ([scripts/audit-bank-assets.js](../../scripts/audit-bank-assets.js), [package.json](../../package.json), [.github/workflows/sync-bank-assets.yml](../../.github/workflows/sync-bank-assets.yml))**: Implemented `auditBankAssetsPayload()` (Law `37/2024` & `91/2025` disclosures, `100%` HTTPS 4-AMC allowlist, zero residual PII, zero vendor notices, zero duplicates, zero HTML/entity leaks) and `auditBankAssetsSourceFiles()` (`BankAssets.jsx` safety & zero `<textarea>` UGC check, zero copyrighted bank logos in `public/`, zero outdated Decree `13/2023` in runtime `src/` & `api/`, and `10/12` Vercel function cap), exposed via `npm run audit:assets` and gated inside `sync-bank-assets.yml`.
@@ -59,7 +92,7 @@ Use this document whenever reviewing the codebase, auditing financial calculatio
 
 - [x] **One-Time Cloud Wealth Sync SQL Migration ([20261201_v273_wealth_cloud_sync.sql](../../supabase/migrations/20261201_v273_wealth_cloud_sync.sql), [supabase/schema.sql](../../supabase/schema.sql))**: Added `public.user_wealth_state` (`wealth_trees`, `island_config`, `active_passbooks`, `passbook_archive`, `fx_portfolio`, `gold_portfolio`, `goal_buckets`, `streak_state`, `quest_state`, `sync_version`), `household_collaborations.shared_garden_snapshot`, and `profiles.consent_accepted_at`, strictly locked to `service_role` with Zero Direct Client DB Access.
 - [x] **6 Hardened Keys & Safe Legacy Migration ([src/utils/cryptoStorage.js](../../src/utils/cryptoStorage.js))**: Added strict validators for `ISLAND_CONFIG_STATE`, `PASSBOOK_ARCHIVE_STATE`, `GOLD_PORTFOLIO_STATE`, `GOAL_BUCKETS_STATE`, `STREAK_STATE`, and `QUEST_STATE` plus `migrateLegacyIslandConfig()` (automatically sealing `vnsaving_sky_island_config_v2` on load while keeping the legacy key readable until `v2.7.5.0`, and wiping it inside `clearAll()`).
-- [ ] **Manual Owner SQL Action (`gvgyztwpjvjvztwhwnue`)**: Paste and run [20261201_v273_wealth_cloud_sync.sql](../../supabase/migrations/20261201_v273_wealth_cloud_sync.sql) once in Supabase SQL Editor.
+- [x] **Manual Owner SQL Action (`gvgyztwpjvjvztwhwnue`)**: Executed [20261201_v273_wealth_cloud_sync.sql](../../supabase/migrations/20261201_v273_wealth_cloud_sync.sql) in Supabase SQL Editor and verified live (`public.user_wealth_state`, `profiles.consent_accepted_at`, `household_collaborations.shared_garden_snapshot`).
 
 ---
 

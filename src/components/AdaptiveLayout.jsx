@@ -5,7 +5,7 @@ import { useDisplayMode } from '../layout/DisplayModeContext.jsx';
 import { Badge, Button, Card, cx } from './ui.jsx';
 
 const CONTAINER_CLASSES = {
-  mobile: 'max-w-[460px]',
+  mobile: 'max-w-[600px]',
   tablet: 'max-w-[940px]',
   duo: 'max-w-[1360px]',
   desktop: 'max-w-[1280px]',
@@ -58,7 +58,7 @@ export function StickyResultBar({ targetId, eyebrow, value, ctaLabel, runAction 
   const wrapperClass =
     mode === 'mobile'
       ? cx(
-          'print-hidden fixed inset-x-0 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-30 mx-auto max-w-[460px]',
+          'print-hidden fixed inset-x-0 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-30 mx-auto max-w-[560px]',
           isCoverScreen ? 'px-2' : 'px-3'
         )
       : 'print-hidden fixed inset-x-0 bottom-4 z-30 mx-auto max-w-lg px-4';

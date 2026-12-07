@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 
 export const ASSET_TYPES = ['REAL_ESTATE', 'VEHICLE', 'DEBT', 'EQUIPMENT'];
+export const ASSET_STATUSES = ['ACTIVE', 'LIQUIDATED', 'REMOVED_AT_SOURCE'];
 
 export const AMC_REGISTRY = {
   bamc: {
@@ -257,7 +258,7 @@ export function extractProvince(rawText = '') {
   return 'Toàn quốc';
 }
 
-function normalizeDateIso(rawDate) {
+export function normalizeDateIso(rawDate) {
   if (!rawDate) return null;
   const s = String(rawDate).trim();
   if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
@@ -266,6 +267,40 @@ function normalizeDateIso(rawDate) {
     return `${dmy[3]}-${dmy[2].padStart(2, '0')}-${dmy[1].padStart(2, '0')}`;
   }
   return null;
+}
+
+export function sanitizePdfAttachments(rawAttachments, bankId) {
+  if (!Array.isArray(rawAttachments)) return [];
+  const seen = new Set();
+  const out = [];
+  for (const att of rawAttachments) {
+    if (!att || typeof att !== 'object') continue;
+    const safeUrl = isAllowedAmcUrl(att.url, bankId);
+    if (!safeUrl || seen.has(safeUrl)) continue;
+    seen.add(safeUrl);
+    const cleanExcerpt = att.excerpt ? scrubAssetPii(att.excerpt, { maxLen: 260 }) : '';
+    const safeExcerpt = cleanExcerpt && !containsResidualPii(cleanExcerpt).hasPii ? cleanExcerpt : '';
+    out.push({
+      url: safeUrl,
+      filename: cleanRawText(att.filename || 'document.pdf').slice(0, 90),
+      status: ['TEXT_EXTRACTED', 'SCANNED_IMAGE_PDF', 'LINK_ONLY', 'UNREADABLE'].includes(att.status)
+        ? att.status
+        : 'LINK_ONLY',
+      pageCount: Number.isFinite(Number(att.pageCount)) && Number(att.pageCount) > 0 ? Math.round(Number(att.pageCount)) : null,
+      imageCount: Number.isFinite(Number(att.imageCount)) && Number(att.imageCount) >= 0 ? Math.round(Number(att.imageCount)) : 0,
+      sizeBytes: Number.isFinite(Number(att.sizeBytes)) && Number(att.sizeBytes) > 0 ? Math.round(Number(att.sizeBytes)) : null,
+      excerpt: safeExcerpt,
+      startingPriceVnd:
+        Number.isFinite(Number(att.startingPriceVnd)) && Number(att.startingPriceVnd) >= 1_000_000
+          ? Math.round(Number(att.startingPriceVnd))
+          : null,
+      auctionDate: normalizeDateIso(att.auctionDate),
+      publishedDate: normalizeDateIso(att.publishedDate),
+      areaSqm: Number.isFinite(Number(att.areaSqm)) && Number(att.areaSqm) > 0 ? Number(att.areaSqm) : null,
+    });
+    if (out.length >= 3) break;
+  }
+  return out;
 }
 
 export function normalizeAssetRecord(raw = {}) {
@@ -305,11 +340,20 @@ export function normalizeAssetRecord(raw = {}) {
     startingPriceVnd = parseVietnamesePriceVnd(raw.summary || '') ?? parseVietnamesePriceVnd(rawTitle);
   }
 
+  const publishedDate = normalizeDateIso(raw.publishedDate);
+
   let auctionDate = normalizeDateIso(raw.auctionDate);
   if (!auctionDate) {
-    const dateMatch = `${raw.summary || ''} ${rawTitle}`.match(/(?:đấu\s*giá\s+)?ngày\s+(\d{1,2}\/\d{1,2}\/\d{4})/i);
+    const dateMatch = `${raw.summary || ''} ${rawTitle}`.match(/(?:đấu\s*giá\s+)?ngày\s+(\d{1,2}[/.-]\d{1,2}[/.-]\d{4})/i);
     if (dateMatch) auctionDate = normalizeDateIso(dateMatch[1]);
   }
+
+  const pdfAttachments = sanitizePdfAttachments(raw.pdfAttachments, bankId);
+  const rawPdfExcerpt = raw.pdfExcerpt ? scrubAssetPii(raw.pdfExcerpt, { maxLen: 260 }) : '';
+  const pdfExcerpt =
+    rawPdfExcerpt && !containsResidualPii(rawPdfExcerpt).hasPii
+      ? rawPdfExcerpt
+      : pdfAttachments.find((p) => p.excerpt)?.excerpt || '';
 
   const digest = crypto.createHash('sha1').update(`${bankId}:${sourceUrl}`).digest('hex').slice(0, 12);
 
@@ -323,7 +367,10 @@ export function normalizeAssetRecord(raw = {}) {
     assetType,
     province,
     startingPriceVnd,
+    publishedDate,
     auctionDate,
+    pdfAttachments,
+    ...(pdfExcerpt ? { pdfExcerpt } : {}),
     status: raw.status === 'UPCOMING' ? 'UPCOMING' : 'ACTIVE',
     sourceUrl,
     scrapedAt: raw.scrapedAt || new Date().toISOString(),
@@ -350,6 +397,9 @@ export function validateBankAssetsPayload(payload) {
     if (!ASSET_TYPES.includes(item.assetType)) {
       errors.push(`items[${idx}] invalid assetType: ${item.assetType}`);
     }
+    if (item.status && !ASSET_STATUSES.includes(item.status)) {
+      errors.push(`items[${idx}] invalid status: ${item.status}`);
+    }
     if (!isAllowedAmcUrl(item.sourceUrl, item.bankId)) {
       errors.push(`items[${idx}] non-allowlisted sourceUrl: ${item.sourceUrl}`);
     }
@@ -360,6 +410,19 @@ export function validateBankAssetsPayload(payload) {
     const sumPii = containsResidualPii(item.summary);
     if (sumPii.hasPii) {
       errors.push(`items[${idx}] residual PII in summary`);
+    }
+    if (item.pdfExcerpt && containsResidualPii(item.pdfExcerpt).hasPii) {
+      errors.push(`items[${idx}] residual PII in pdfExcerpt`);
+    }
+    if (Array.isArray(item.pdfAttachments)) {
+      item.pdfAttachments.forEach((pdf, pIdx) => {
+        if (!pdf || !isAllowedAmcUrl(pdf.url, item.bankId)) {
+          errors.push(`items[${idx}].pdfAttachments[${pIdx}] non-allowlisted URL: ${pdf?.url}`);
+        }
+        if (pdf?.excerpt && containsResidualPii(pdf.excerpt).hasPii) {
+          errors.push(`items[${idx}].pdfAttachments[${pIdx}] residual PII in excerpt`);
+        }
+      });
     }
   });
 

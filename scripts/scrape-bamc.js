@@ -1,15 +1,20 @@
+import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import {
   AMC_REGISTRY,
   isAllowedAmcUrl,
   normalizeAssetRecord,
 } from './_lib/assetPiiScrubber.js';
+import {
+  extractAllowlistedPdfUrls,
+  inspectAmcPdfAttachment,
+} from './_lib/pdfAssetExtractor.js';
 import { politeFetch } from './_lib/politeFetch.js';
 import { getVietnamIsoTimestamp } from './_lib/rateUpdater.js';
 
 export const BAMC_PORTAL_URL = 'https://bamc.com.vn/trang-chu/';
 export const BAMC_WP_POSTS_URL =
-  'https://bamc.com.vn/wp-json/wp/v2/posts?per_page=80&_fields=id,date,link,title,excerpt';
+  'https://bamc.com.vn/wp-json/wp/v2/posts?per_page=80&_fields=id,date,link,title,excerpt,content';
 
 const ASSET_SIGNAL_RE =
   /đấu\s*giá|bán\s*tài\s*sản|thanh\s*lý|phát\s*mại|khoản\s*nợ|quyền\s*sử\s*dụng\s*đất|nhà\s*ở|căn\s*hộ|xe\s*ô\s*tô|dây\s*chuyền/i;
@@ -34,16 +39,31 @@ export function parseBamcWpPosts(posts = [], { scrapedAt = getVietnamIsoTimestam
     if (!post || typeof post !== 'object') continue;
     const rawTitle = typeof post.title === 'object' ? post.title?.rendered : post.title;
     const rawExcerpt = typeof post.excerpt === 'object' ? post.excerpt?.rendered : post.excerpt;
+    const rawContent = typeof post.content === 'object' ? post.content?.rendered : post.content;
     const candidateUrl = upgradeBamcUrl(post.link || post.guid?.rendered || '');
     const safeUrl = isAllowedAmcUrl(candidateUrl, 'bamc');
     if (!safeUrl || seenUrls.has(safeUrl)) continue;
 
+    const pdfUrls = extractAllowlistedPdfUrls(`${rawContent || ''} ${rawExcerpt || ''}`, 'bamc', safeUrl);
+    const pdfAttachments = pdfUrls.slice(0, 3).map((u) => ({
+      url: u,
+      filename: path.posix.basename(new URL(u).pathname) || 'document.pdf',
+      status: 'LINK_ONLY',
+    }));
+
+    const summarySource = rawExcerpt && String(rawExcerpt).trim().length > 25 ? rawExcerpt : rawContent || rawTitle;
+    const auctionHintMatch = String(rawContent || rawExcerpt || '')
+      .replace(/<[^>]+>/g, ' ')
+      .match(/(?:đấu\s*giá|tổ\s*chức\s*đấu\s*giá)[^0-9]{0,24}(\d{1,2}[/.-]\d{1,2}[/.-]20\d{2})/i);
+
     const record = normalizeAssetRecord({
       bankId: 'bamc',
       title: rawTitle,
-      summary: rawExcerpt || rawTitle,
+      summary: summarySource,
       sourceUrl: safeUrl,
-      auctionDate: typeof post.date === 'string' ? post.date.slice(0, 10) : null,
+      publishedDate: typeof post.date === 'string' ? post.date.slice(0, 10) : null,
+      auctionDate: auctionHintMatch ? auctionHintMatch[1] : null,
+      pdfAttachments,
       scrapedAt,
     });
     if (!record) continue;
@@ -79,17 +99,18 @@ export function parseBamcHtml(
     }
 
     const startIdx = (match.index || 0) + match[0].length;
-    const trailingContext = html
-      .slice(startIdx, startIdx + 320)
-      .replace(/<[^>]+>/g, ' ')
-      .replace(/\s+/g, ' ')
-      .trim();
+    const trailingRaw = html.slice(startIdx, startIdx + 500);
+    const trailingContext = trailingRaw.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+    const pubMatch = trailingContext.match(/\b(\d{1,2}[/.-]\d{1,2}[/.-]20\d{2})\b/);
+    const pdfUrls = extractAllowlistedPdfUrls(trailingRaw, 'bamc', baseUrl);
 
     const record = normalizeAssetRecord({
       bankId: 'bamc',
       title: titleText,
       summary: trailingContext || titleText,
       sourceUrl: safeUrl,
+      publishedDate: pubMatch ? pubMatch[1] : null,
+      pdfAttachments: pdfUrls.slice(0, 3).map((u) => ({ url: u, status: 'LINK_ONLY' })),
       scrapedAt,
     });
     if (!record) continue;
@@ -107,10 +128,15 @@ export async function runBamcScraper({
   minDelayMs = 2000,
   respectRobots = true,
   maxItems = 25,
+  existingItemsMap = null,
+  maxPdfInspect = 8,
 } = {}) {
   const scrapedAt = getVietnamIsoTimestamp();
   let items = [];
   let liveFetchSucceeded = false;
+  let portalTotalCount = null;
+  let portalTotalSource = null;
+  let portalPages = null;
   let note = 'Fetched via BIDV AMC WP REST API.';
 
   try {
@@ -121,6 +147,15 @@ export async function runBamcScraper({
       fetchImpl,
       headers: { Accept: 'application/json' },
     });
+    const wpTotal = Number(wpRes.headers?.xWpTotal);
+    const wpPages = Number(wpRes.headers?.xWpTotalPages);
+    if (Number.isFinite(wpTotal) && wpTotal > 0) {
+      portalTotalCount = wpTotal;
+      portalTotalSource = 'exact_header';
+    }
+    if (Number.isFinite(wpPages) && wpPages > 0) {
+      portalPages = wpPages;
+    }
     const posts = JSON.parse(wpRes.html);
     items = parseBamcWpPosts(posts, { scrapedAt, maxItems });
     liveFetchSucceeded = true;
@@ -151,10 +186,52 @@ export async function runBamcScraper({
     }
   }
 
+  // Enrich allowlisted PDF attachments politely (reusing previously inspected cache first)
+  let pdfInspected = 0;
+  for (const item of items) {
+    if (!Array.isArray(item.pdfAttachments) || item.pdfAttachments.length === 0) continue;
+    const prior = existingItemsMap?.get?.(item.sourceUrl);
+    const enrichedPdfs = [];
+
+    for (const att of item.pdfAttachments.slice(0, 2)) {
+      const cachedPdf = prior?.pdfAttachments?.find(
+        (p) => p.url === att.url && p.status && p.status !== 'LINK_ONLY'
+      );
+      if (cachedPdf) {
+        enrichedPdfs.push(cachedPdf);
+      } else if (pdfInspected < maxPdfInspect) {
+        pdfInspected++;
+        const inspected = await inspectAmcPdfAttachment(att.url, 'bamc', {
+          fetchImpl,
+          minDelayMs,
+          respectRobots,
+        });
+        enrichedPdfs.push(inspected || att);
+      } else {
+        enrichedPdfs.push(att);
+      }
+    }
+
+    const updated = normalizeAssetRecord({
+      ...item,
+      startingPriceVnd:
+        item.startingPriceVnd || enrichedPdfs.find((p) => p.startingPriceVnd)?.startingPriceVnd || null,
+      auctionDate: item.auctionDate || enrichedPdfs.find((p) => p.auctionDate)?.auctionDate || null,
+      publishedDate: item.publishedDate || enrichedPdfs.find((p) => p.publishedDate)?.publishedDate || null,
+      pdfAttachments: enrichedPdfs,
+    });
+    if (updated) {
+      Object.assign(item, updated);
+    }
+  }
+
   return {
     bankId: 'bamc',
     bankName: AMC_REGISTRY.bamc.bankName,
     portalUrl: BAMC_PORTAL_URL,
+    portalTotalCount,
+    portalTotalSource,
+    portalPages,
     scrapedAt,
     liveFetchSucceeded,
     items,
@@ -165,7 +242,7 @@ export async function runBamcScraper({
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
   runBamcScraper()
     .then((res) => {
-      console.log(`✔ BAMC: ${res.items.length} asset items (${res.note})`);
+      console.log(`✔ BAMC: ${res.items.length} items (portalTotal=${res.portalTotalCount}, ${res.note})`);
     })
     .catch((err) => {
       console.error('✘ BAMC scraper failed:', err);

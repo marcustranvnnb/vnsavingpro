@@ -2,7 +2,7 @@
   "name": "vnsavingpro",
   "private": true,
   "version": "2.7.4",
-  "appVersion": "2.7.4.5",
+  "appVersion": "2.7.4.9",
   "type": "module",
   "engines": {
     "node": "24.x"
@@ -21,6 +21,7 @@
     "audit:assets": "node scripts/audit-bank-assets.js"
   },
   "dependencies": {
+    "@supabase/server": "^1.4.1",
     "@supabase/supabase-js": "2.109.0",
     "chart.js": "^4.4.1",
     "lucide-react": "^0.344.0",

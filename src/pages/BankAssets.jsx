@@ -1,13 +1,16 @@
 import React, { useMemo, useState } from 'react';
 import {
+  ArchiveX,
   Building2,
   Calculator,
   Calendar,
   Car,
   CheckCircle2,
   ClipboardCheck,
+  Clock,
   ExternalLink,
   FileSpreadsheet,
+  FileText,
   Filter,
   Landmark,
   MapPin,
@@ -15,9 +18,11 @@ import {
   Scale,
   Search,
   ShieldAlert,
+  Sparkles,
   Target,
   Wrench,
 } from 'lucide-react';
+import { NewsletterSubscribeCard } from '../components/NewsletterSubscribeCard.jsx';
 import { useI18n } from '../i18n/index.jsx';
 import { navigate, useToast } from '../state.jsx';
 import { saveToolRestoreState } from '../utils/apiClient.js';
@@ -25,6 +30,7 @@ import {
   buildCicLoanBridgePayload,
   buildPlannerBridgePayload,
   computeAuctionFinancialPreview,
+  computeListingAge,
   LAW_37_2024_CHECKLIST_ITEMS,
 } from '../utils/assetBridge.js';
 import { compact, fmt, vnd } from '../utils/format.js';
@@ -81,6 +87,8 @@ export default function BankAssets() {
   const [query, setQuery] = useState('');
   const [selectedBank, setSelectedBank] = useState('ALL');
   const [selectedType, setSelectedType] = useState('ALL');
+  const [statusFilter, setStatusFilter] = useState('ALL');
+  const [onlyWithPdf, setOnlyWithPdf] = useState(false);
   const [selectedProvince, setSelectedProvince] = useState('ALL');
   const [priceBracket, setPriceBracket] = useState('ALL');
   const [sortBy, setSortBy] = useState('newest');
@@ -161,9 +169,38 @@ export default function BankAssets() {
     return out;
   }, [safeItems]);
 
+  const countsByStatus = useMemo(() => {
+    let active = 0;
+    let newlyAdded = 0;
+    let liquidated = 0;
+    let removed = 0;
+    let withPdf = 0;
+    for (const item of safeItems) {
+      if (Array.isArray(item.pdfAttachments) && item.pdfAttachments.some((p) => Boolean(p && isSafeAmcUrl(p.url)))) {
+        withPdf++;
+      }
+      if (item.status === 'LIQUIDATED') {
+        liquidated++;
+      } else if (item.status === 'REMOVED_AT_SOURCE') {
+        removed++;
+      } else {
+        active++;
+        if (item.isNew) newlyAdded++;
+      }
+    }
+    return { active, newlyAdded, liquidated, removed, closed: liquidated + removed, withPdf };
+  }, [safeItems]);
+
   const filteredItems = useMemo(() => {
     const q = query.trim().toLowerCase();
     const list = safeItems.filter((item) => {
+      const isClosed = item.status === 'LIQUIDATED' || item.status === 'REMOVED_AT_SOURCE';
+      if (statusFilter === 'ACTIVE' && isClosed) return false;
+      if (statusFilter === 'NEW' && (isClosed || !item.isNew)) return false;
+      if (statusFilter === 'CLOSED' && !isClosed) return false;
+      if (onlyWithPdf && !(Array.isArray(item.pdfAttachments) && item.pdfAttachments.some((p) => Boolean(p && isSafeAmcUrl(p.url))))) {
+        return false;
+      }
       if (selectedBank !== 'ALL' && item.bankId !== selectedBank) return false;
       if (selectedType !== 'ALL' && item.assetType !== selectedType) return false;
       if (selectedProvince !== 'ALL' && item.province !== selectedProvince) return false;
@@ -174,7 +211,7 @@ export default function BankAssets() {
       if (priceBracket === 'OVER_10B' && (!Number.isFinite(p) || p <= 10_000_000_000)) return false;
       if (priceBracket === 'UNDISCLOSED' && Number.isFinite(p) && p > 0) return false;
       if (q) {
-        const hay = `${item.title || ''} ${item.summary || ''} ${item.province || ''} ${item.bankName || ''}`.toLowerCase();
+        const hay = `${item.title || ''} ${item.summary || ''} ${item.pdfExcerpt || ''} ${item.province || ''} ${item.bankName || ''}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -186,15 +223,25 @@ export default function BankAssets() {
     } else if (sortBy === 'price_desc') {
       sorted.sort((a, b) => (b.startingPriceVnd || -1) - (a.startingPriceVnd || -1));
     } else {
-      sorted.sort((a, b) => (Date.parse(b.scrapedAt || '') || 0) - (Date.parse(a.scrapedAt || '') || 0));
+      sorted.sort((a, b) => {
+        const aClosed = a.status === 'LIQUIDATED' || a.status === 'REMOVED_AT_SOURCE' ? 1 : 0;
+        const bClosed = b.status === 'LIQUIDATED' || b.status === 'REMOVED_AT_SOURCE' ? 1 : 0;
+        if (aClosed !== bClosed) return aClosed - bClosed;
+        return (
+          (Date.parse(b.publishedDate || b.lastSeenAt || b.scrapedAt || '') || 0) -
+          (Date.parse(a.publishedDate || a.lastSeenAt || a.scrapedAt || '') || 0)
+        );
+      });
     }
     return sorted;
-  }, [safeItems, query, selectedBank, selectedType, selectedProvince, priceBracket, sortBy]);
+  }, [safeItems, query, selectedBank, selectedType, statusFilter, onlyWithPdf, selectedProvince, priceBracket, sortBy]);
 
   const hasActiveFilter =
     query.trim() !== '' ||
     selectedBank !== 'ALL' ||
     selectedType !== 'ALL' ||
+    statusFilter !== 'ALL' ||
+    onlyWithPdf ||
     selectedProvince !== 'ALL' ||
     priceBracket !== 'ALL';
 
@@ -202,6 +249,8 @@ export default function BankAssets() {
     setQuery('');
     setSelectedBank('ALL');
     setSelectedType('ALL');
+    setStatusFilter('ALL');
+    setOnlyWithPdf(false);
     setSelectedProvince('ALL');
     setPriceBracket('ALL');
     setSortBy('newest');
@@ -279,7 +328,15 @@ export default function BankAssets() {
           tone="indigo"
           label={tx('Tin tổng hợp sạch PII', 'Verified Listings', '登録済み公開案件')}
           value={fmt(safeItems.length)}
-          hint={tx('Từ 4 cổng AMC chính thức', 'Across 4 official AMC portals', '公式4行AMCから取得')}
+          hint={
+            bankAssetsData?.portalCoverage?.estimatedPortalTotal
+              ? tx(
+                  `~${fmt(bankAssetsData.portalCoverage.estimatedPortalTotal)} tin đang đăng trên 4 cổng AMC`,
+                  `~${fmt(bankAssetsData.portalCoverage.estimatedPortalTotal)} total across 4 AMC sites`,
+                  `公式4行サイト計 約${fmt(bankAssetsData.portalCoverage.estimatedPortalTotal)}件`
+                )
+              : tx('Từ 4 cổng AMC chính thức', 'Across 4 official AMC portals', '公式4行AMCから取得')
+          }
         />
         <Stat
           icon={Landmark}
@@ -312,6 +369,9 @@ export default function BankAssets() {
         {Object.values(AMC_BANK_META).map((bank) => {
           const active = selectedBank === bank.id;
           const count = countsByBank[bank.id] || 0;
+          const srcMeta = bankAssetsData?.sources?.[bank.id];
+          const portalTotal = srcMeta?.portalTotalCount;
+          const isEst = srcMeta?.portalTotalSource === 'pagination_estimate';
           return (
             <Card
               key={bank.id}
@@ -331,8 +391,15 @@ export default function BankAssets() {
                   <BankMark bank={bank} size="md" />
                   <div className="min-w-0">
                     <div className="truncate text-sm font-semibold text-white">{bank.name}</div>
-                    <div className="text-xs tabular-nums text-zinc-400">
-                      {count} {tx('tài sản', 'listings', '件')}
+                    <div className="text-xs tabular-nums text-zinc-300">
+                      {count} {tx('đã nạp', 'synced', '取得済')}
+                      {portalTotal ? (
+                        <span className="text-zinc-500">
+                          {' '}
+                          · {isEst ? '~' : ''}
+                          {fmt(portalTotal)} {tx('trên trang gốc', 'on portal', '掲載総数')}
+                        </span>
+                      ) : null}
                     </div>
                   </div>
                 </button>
@@ -454,6 +521,41 @@ export default function BankAssets() {
               </Chip>
             ))}
           </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] pt-3">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="inline-flex items-center gap-1 text-xs text-zinc-500">
+                <Sparkles className="size-3.5 text-emerald-300" /> {tx('Trạng thái:', 'Status:', '状態:')}
+              </span>
+              <Chip active={statusFilter === 'ALL'} onClick={() => { setStatusFilter('ALL'); setVisibleCount(12); }}>
+                {tx('Tất cả', 'All', 'すべて')} ({safeItems.length})
+              </Chip>
+              <Chip active={statusFilter === 'ACTIVE'} onClick={() => { setStatusFilter('ACTIVE'); setVisibleCount(12); }}>
+                {tx('Đang mở bán', 'Active', '公開中')} ({countsByStatus.active})
+              </Chip>
+              <Chip active={statusFilter === 'NEW'} onClick={() => { setStatusFilter('NEW'); setVisibleCount(12); }}>
+                {tx('Mới đăng hôm nay', 'Newly Listed', '新着')} ({countsByStatus.newlyAdded})
+              </Chip>
+              <Chip active={statusFilter === 'CLOSED'} onClick={() => { setStatusFilter('CLOSED'); setVisibleCount(12); }}>
+                {tx('Đã thanh lý / Gỡ nguồn', 'Liquidated / Removed', '売却済・削除済')} ({countsByStatus.closed})
+              </Chip>
+              {countsByStatus.withPdf > 0 && (
+                <Chip active={onlyWithPdf} onClick={() => { setOnlyWithPdf((v) => !v); setVisibleCount(12); }}>
+                  <FileText className="mr-1 inline size-3 text-indigo-300" />
+                  {tx('Có file PDF', 'With PDF', 'PDF添付')} ({countsByStatus.withPdf})
+                </Chip>
+              )}
+            </div>
+
+            {bankAssetsData?.dailyDiff && (
+              <div className="text-[11px] tabular-nums text-zinc-400">
+                {tx('Đồng bộ ngày', 'Daily sync', '日次同期')}{' '}
+                <strong className="text-zinc-200">{bankAssetsData.dailyDiff.syncedDate}</strong> ·{' '}
+                <span className="text-emerald-300">+{bankAssetsData.dailyDiff.addedCount || 0} {tx('mới', 'new', '新着')}</span> ·{' '}
+                <span className="text-rose-300">{countsByStatus.closed} {tx('đã thanh lý/gỡ', 'closed/removed', '終了')}</span>
+              </div>
+            )}
+          </div>
         </div>
       </Card>
 
@@ -511,19 +613,57 @@ export default function BankAssets() {
               const safeHref = isSafeAmcUrl(item.sourceUrl) || bank.portalUrl;
               const hasPrice = Number.isFinite(Number(item.startingPriceVnd)) && Number(item.startingPriceVnd) > 0;
               const preview = hasPrice ? computeAuctionFinancialPreview(item.startingPriceVnd) : null;
+              const isLiquidated = item.status === 'LIQUIDATED';
+              const isRemovedAtSource = item.status === 'REMOVED_AT_SOURCE';
+              const isClosed = isLiquidated || isRemovedAtSource;
+              const listingAge = computeListingAge(item.publishedDate, item.firstSeenAt);
+              const safePdfs = (Array.isArray(item.pdfAttachments) ? item.pdfAttachments : []).filter((p) =>
+                Boolean(p && isSafeAmcUrl(p.url))
+              );
+              const primaryPdf = safePdfs[0] || null;
+              const auctionFormatted =
+                item.auctionDate && item.auctionDate !== item.publishedDate
+                  ? item.auctionDate.split('-').reverse().join('/')
+                  : null;
 
               return (
-                <Card key={item.id} className="flex flex-col justify-between p-4 sm:p-5">
+                <Card
+                  key={item.id}
+                  className={`flex flex-col justify-between p-4 sm:p-5 transition ${
+                    isClosed ? 'border-rose-400/20 bg-rose-500/[0.02] opacity-80' : ''
+                  }`}
+                >
                   <div className="space-y-3">
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex items-center gap-2.5">
                         <BankMark bank={bank} size="sm" />
                         <span className="text-xs font-semibold text-zinc-200">{bank.name}</span>
                       </div>
-                      <Badge tone={typeMeta.tone}>{typeMeta[lang] || typeMeta.vi}</Badge>
+                      <div className="flex flex-wrap items-center justify-end gap-1">
+                        {isLiquidated ? (
+                          <Badge tone="danger">
+                            {tx('Đã thanh lý tại NH', 'Liquidated at Bank', '売却完了')}
+                          </Badge>
+                        ) : isRemovedAtSource ? (
+                          <Badge tone="danger">
+                            {tx('Đã gỡ tại trang gốc', 'Removed at Source', '元サイト削除済')}
+                          </Badge>
+                        ) : item.isNew ? (
+                          <Badge tone="success">
+                            {tx('Mới đăng', 'New Listing', '新着')}
+                          </Badge>
+                        ) : (
+                          <Badge tone="brand">
+                            {tx('Đang mở bán', 'Active', '公開中')}
+                          </Badge>
+                        )}
+                        <Badge tone={typeMeta.tone}>{typeMeta[lang] || typeMeta.vi}</Badge>
+                      </div>
                     </div>
 
-                    <h3 className="line-clamp-2 text-sm font-semibold leading-snug text-white">{item.title}</h3>
+                    <h3 className={`line-clamp-2 text-sm font-semibold leading-snug ${isClosed ? 'text-zinc-300' : 'text-white'}`}>
+                      {item.title}
+                    </h3>
 
                     {item.summary && item.summary !== item.title && (
                       <p className="line-clamp-3 text-xs leading-relaxed text-zinc-400">{item.summary}</p>
@@ -534,13 +674,76 @@ export default function BankAssets() {
                         <MapPin className="size-3 text-indigo-300" />
                         {item.province || 'Toàn quốc'}
                       </span>
-                      {item.auctionDate && (
+                      {listingAge && (
+                        <span
+                          title={
+                            listingAge.isEstimatedFromSync
+                              ? tx('Ngày hệ thống VnSavingPro ghi nhận lần đầu', 'First tracked date on VnSavingPro', 'システム初回取得日')
+                              : tx('Ngày bắt đầu đăng tin tại trang ngân hàng', 'Original bank AMC posting date', '銀行公式サイト掲載日')
+                          }
+                          className="inline-flex items-center gap-1 rounded-md bg-indigo-500/[0.08] px-2 py-0.5 tabular-nums text-indigo-200 ring-1 ring-inset ring-indigo-400/20"
+                        >
+                          <Clock className="size-3 text-indigo-300" />
+                          {listingAge.isEstimatedFromSync
+                            ? tx(`Ghi nhận ${listingAge.formattedDate}`, `Tracked ${listingAge.formattedDate}`, `取得 ${listingAge.formattedDate}`)
+                            : tx(`Đăng từ ${listingAge.formattedDate}`, `Posted ${listingAge.formattedDate}`, `掲載 ${listingAge.formattedDate}`)}{' '}
+                          · {listingAge.ageLabel[lang] || listingAge.ageLabel.vi}
+                        </span>
+                      )}
+                      {auctionFormatted && (
                         <span className="inline-flex items-center gap-1 rounded-md bg-white/[0.03] px-2 py-0.5 tabular-nums ring-1 ring-inset ring-white/[0.06]">
                           <Calendar className="size-3 text-emerald-300" />
-                          {item.auctionDate}
+                          {tx(`Đấu giá ${auctionFormatted}`, `Auction ${auctionFormatted}`, `競売日 ${auctionFormatted}`)}
+                        </span>
+                      )}
+                      {isClosed && item.closedDetectedAt && (
+                        <span className="inline-flex items-center gap-1 rounded-md bg-rose-500/10 px-2 py-0.5 tabular-nums text-rose-200 ring-1 ring-inset ring-rose-400/20">
+                          <ArchiveX className="size-3" />
+                          {new Date(item.closedDetectedAt).toLocaleDateString('vi-VN')}
                         </span>
                       )}
                     </div>
+
+                    {primaryPdf && (
+                      <div className="space-y-1.5 rounded-xl border border-indigo-400/20 bg-indigo-500/[0.05] p-2.5 text-[11px]">
+                        <div className="flex flex-wrap items-center justify-between gap-1.5">
+                          <span className="inline-flex min-w-0 items-center gap-1 font-medium text-indigo-200">
+                            <FileText className="size-3.5 shrink-0 text-indigo-300" />
+                            <span className="truncate">{primaryPdf.filename || 'document.pdf'}</span>
+                          </span>
+                          <Badge tone={primaryPdf.status === 'TEXT_EXTRACTED' ? 'success' : 'neutral'}>
+                            {primaryPdf.status === 'TEXT_EXTRACTED'
+                              ? tx('Đã đọc nội dung PDF', 'PDF Text Parsed', 'PDFテキスト抽出済')
+                              : primaryPdf.status === 'SCANNED_IMAGE_PDF'
+                                ? tx(
+                                    `Bản scan · ${primaryPdf.pageCount || '?'} trang`,
+                                    `Scanned · ${primaryPdf.pageCount || '?'}p`,
+                                    `スキャンPDF · ${primaryPdf.pageCount || '?'}頁`
+                                  )
+                                : tx('File PDF chính thức', 'Official PDF', '公式PDF')}
+                          </Badge>
+                        </div>
+                        {(primaryPdf.excerpt || item.pdfExcerpt) && (
+                          <p className="line-clamp-2 text-[11px] leading-relaxed text-zinc-300">
+                            {primaryPdf.excerpt || item.pdfExcerpt}
+                          </p>
+                        )}
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] text-zinc-400">
+                          <span className="tabular-nums">
+                            {primaryPdf.sizeBytes ? `${(primaryPdf.sizeBytes / 1024).toFixed(0)} KB` : ''}
+                            {primaryPdf.areaSqm ? ` · ${primaryPdf.areaSqm} m²` : ''}
+                          </span>
+                          <a
+                            href={primaryPdf.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 font-medium text-indigo-300 underline hover:text-white"
+                          >
+                            {tx('Mở PDF gốc ↗', 'Open Official PDF ↗', '公式PDFを開く ↗')}
+                          </a>
+                        </div>
+                      </div>
+                    )}
                   </div>
 
                   <div className="mt-4 space-y-3 border-t border-white/[0.06] pt-3.5">
@@ -551,14 +754,21 @@ export default function BankAssets() {
                       {hasPrice ? (
                         <div className="space-y-1">
                           <div className="flex flex-wrap items-baseline gap-2">
-                            <span className="text-base font-semibold tabular-nums text-emerald-300">
+                            <span className={`text-base font-semibold tabular-nums ${isClosed ? 'text-zinc-300 line-through' : 'text-emerald-300'}`}>
                               {compact(item.startingPriceVnd, lang)}
                             </span>
                             <span className="text-[11px] tabular-nums text-zinc-500">
                               ({vnd(item.startingPriceVnd, lang)})
                             </span>
+                            {Number.isFinite(Number(item.previousPriceVnd)) &&
+                              Number(item.previousPriceVnd) > 0 &&
+                              Number(item.previousPriceVnd) !== Number(item.startingPriceVnd) && (
+                                <span className="text-[11px] tabular-nums text-amber-300/80 line-through">
+                                  {tx('Giá cũ:', 'Prev:', '旧価格:')} {compact(item.previousPriceVnd, lang)}
+                                </span>
+                              )}
                           </div>
-                          {preview && (
+                          {!isClosed && preview && (
                             <div className="text-[11px] tabular-nums text-zinc-400">
                               {tx('Cọc 5%–20% (Luật 37/2024):', 'Earnest 5%–20% (Law 37/2024):', '保証金 5%〜20%:')}{' '}
                               <span className="font-medium text-indigo-300">
@@ -569,60 +779,73 @@ export default function BankAssets() {
                         </div>
                       ) : (
                         <div className="text-xs font-medium text-amber-200/90">
-                          {tx('Xem giá trực tiếp tại trang ngân hàng', 'View price on bank portal', '銀行公式ページで確認')}
+                          {isClosed
+                            ? tx('Tài sản đã kết thúc / gỡ niêm yết', 'Listing closed or removed', '公開終了・削除済み')
+                            : tx('Xem giá trực tiếp tại trang ngân hàng', 'View price on bank portal', '銀行公式ページで確認')}
                         </div>
                       )}
                     </div>
 
-                    {hasPrice && (
-                      <div className="grid grid-cols-2 gap-2">
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="secondary"
-                          onClick={() => handleBridgeToPlan(item)}
-                          className="w-full text-[11px]"
-                        >
-                          <Target className="size-3.5 text-emerald-300" />
-                          {tx('Lập quỹ cọc 20%', 'Plan 20% Deposit', '保証金20%積立')}
-                        </Button>
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="secondary"
-                          onClick={() => handleBridgeToCic(item)}
-                          className="w-full text-[11px]"
-                        >
-                          <Calculator className="size-3.5 text-indigo-300" />
-                          {tx('Mô phỏng vay', 'Loan & CIC Sim', 'ローン＆CIC試算')}
-                        </Button>
+                    {isClosed ? (
+                      <div className="rounded-xl border border-rose-400/25 bg-rose-500/[0.08] px-3 py-2 text-center text-xs font-medium text-rose-200">
+                        <ArchiveX className="mr-1.5 inline size-3.5" />
+                        {isLiquidated
+                          ? tx('Đã thanh lý — Không cần bấm vào trang gốc', 'Liquidated — No need to visit source', '売却済のためリンク不要')
+                          : tx('Đã gỡ khỏi trang gốc — Không cần bấm vào', 'Removed at source — No need to click', '元サイトから削除済・閲覧不要')}
                       </div>
-                    )}
+                    ) : (
+                      <>
+                        {hasPrice && (
+                          <div className="grid grid-cols-2 gap-2">
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="secondary"
+                              onClick={() => handleBridgeToPlan(item)}
+                              className="w-full text-[11px]"
+                            >
+                              <Target className="size-3.5 text-emerald-300" />
+                              {tx('Lập quỹ cọc 20%', 'Plan 20% Deposit', '保証金20%積立')}
+                            </Button>
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="secondary"
+                              onClick={() => handleBridgeToCic(item)}
+                              className="w-full text-[11px]"
+                            >
+                              <Calculator className="size-3.5 text-indigo-300" />
+                              {tx('Mô phỏng vay', 'Loan & CIC Sim', 'ローン＆CIC試算')}
+                            </Button>
+                          </div>
+                        )}
 
-                    <div className="flex flex-col gap-1.5 sm:flex-row">
-                      <Button
-                        as="a"
-                        href={safeHref}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        size="sm"
-                        variant="primary"
-                        className="flex-1"
-                      >
-                        <ExternalLink className="size-3.5" />
-                        {tx(`Xem tại ${bank.name}`, `View on ${bank.name}`, `${bank.name} で見る`)}
-                      </Button>
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="ghost"
-                        onClick={() => openChecklistModal(item)}
-                        className="shrink-0 ring-1 ring-inset ring-white/10"
-                      >
-                        <ClipboardCheck className="size-3.5 text-amber-300" />
-                        {tx('Thẩm định 37/2024', 'Due Diligence', '法務確認')}
-                      </Button>
-                    </div>
+                        <div className="flex flex-col gap-1.5 sm:flex-row">
+                          <Button
+                            as="a"
+                            href={safeHref}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            size="sm"
+                            variant="primary"
+                            className="flex-1"
+                          >
+                            <ExternalLink className="size-3.5" />
+                            {tx(`Xem tại ${bank.name}`, `View on ${bank.name}`, `${bank.name} で見る`)}
+                          </Button>
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="ghost"
+                            onClick={() => openChecklistModal(item)}
+                            className="shrink-0 ring-1 ring-inset ring-white/10"
+                          >
+                            <ClipboardCheck className="size-3.5 text-amber-300" />
+                            {tx('Thẩm định 37/2024', 'Due Diligence', '法務確認')}
+                          </Button>
+                        </div>
+                      </>
+                    )}
                   </div>
                 </Card>
               );
@@ -719,6 +942,8 @@ export default function BankAssets() {
           </a>
         </div>
       </Card>
+
+      <NewsletterSubscribeCard source="assets" defaultTopics={['assets', 'rates']} />
 
       {/* Due-Diligence & Quick Bridge Modal */}
       <Modal

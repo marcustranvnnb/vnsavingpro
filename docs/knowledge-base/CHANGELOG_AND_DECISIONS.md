@@ -4,6 +4,50 @@ All notable architectural changes, reviews, and configuration updates are record
 
 ---
 
+## [2026-12-07] — Version 2.7.4.9: UI Refresh, Multi-Screen Responsive Upgrade & New Homepage
+
+- **Summary**: Polished the visual system (glass cards, hero aura, fluid display type, swipeable chip strips, focus rings), widened the mobile shell for large phones, promoted `/assets` in desktop & mobile navigation, and rebuilt the Home page around the `v2.7.4.x` features (AMC spotlight, reasoning blog, email digest, legal trust).
+- **Decisions**:
+  - Home reads `src/data/scraped/bank-assets.json` statically (zero API calls / no new Vercel function; still `10/12`). Trade-off: larger main chunk (`index-*.js` ≈ 487 kB) — tracked in REVIEW_CHECKLIST.
+  - Mobile tab bar pins `home · plan · assets · salary` by ID (not `primary.slice`), and the More sheet filters out pinned IDs so every tool appears exactly once.
+  - Desktop `MoreMenu` moved outside the horizontally scrollable nav so the dropdown cannot be clipped by `overflow-x-auto`.
+- **Version Bump (`v2.7.4.9`)**: `node scripts/bump-version.js build` → `src/version.json` & `package.json` (releaseDate `07/12/2026`); trilingual `VERSION_HIGHLIGHTS` + `HIGHLIGHTS_I18N` entries; `assets` set `primary: true`; refreshed `HOME_PAGE.pageTitle`.
+- **Files Touched**: `src/index.css`, `src/components/AdaptiveLayout.jsx`, `src/components/ui.jsx`, `src/components/Layout.jsx`, `src/pages/Home.jsx`, `src/tools.js`, `src/version.json`, `package.json`, `docs/knowledge-base/{INDEX,ARCHITECTURE,REVIEW_CHECKLIST,CHANGELOG_AND_DECISIONS}.md`.
+- **Verification**: `ALL_V2749_RESPONSIVE_CHECKS_PASSED`, `AUDIT_BANK_ASSETS_PASSED`, `npm run build` (✓ 13.82s).
+
+## [2026-12-01] — Version 2.7.4.8: AMC PDF Attachment Extractor, Posting Age vs. Today & Per-Portal Total Counts
+
+- **Request**: Extract and read `.pdf` files attached inside AMC asset listings, clarify posting start date + elapsed age vs. today, and surface total active listings on each bank portal.
+- **Changes Implemented**:
+  - **Version Bump (`v2.7.4.8`)**: Ran `node scripts/bump-version.js build`, updating [src/version.json](../../src/version.json), [package.json](../../package.json), and prepending trilingual `v2.7.4.8` highlights in [src/tools.js](../../src/tools.js).
+  - **PDF Extractor & Buffer Fetch ([scripts/_lib/politeFetch.js](../../scripts/_lib/politeFetch.js), [scripts/_lib/pdfAssetExtractor.js](../../scripts/_lib/pdfAssetExtractor.js))**: Added `politeFetchBuffer` (with `maxBytes`, `robots.txt`, and host throttle), `extractAllowlistedPdfUrls`, pure-Node `extractTextFromPdfBuffer` (FlateDecode + ToUnicode CMap + scanned image classifier), and `inspectAmcPdfAttachment` with Law `91/2025/QH15` PII scrubbing.
+  - **Scrapers, Diff Preservation & Audit ([scripts/_lib/assetPiiScrubber.js](../../scripts/_lib/assetPiiScrubber.js), [scripts/scrape-{bamc,agribankamc,vietinbankamc,mbamc,bank-assets}.js](../../scripts/scrape-bank-assets.js), [scripts/audit-bank-assets.js](../../scripts/audit-bank-assets.js), [src/data/scraped/bank-assets.json](../../src/data/scraped/bank-assets.json))**: Separated `publishedDate` from `auctionDate`, added `portalTotalCount` / `portalCoverage` (`5,861` estimated listings across 4 AMC sites), inspected live BIDV/VietinBank PDFs & detail pages (`79` records: `78` active + `1` removed at source), and audited all PDF URLs & excerpts.
+  - **UI & Age Helper ([src/utils/assetBridge.js](../../src/utils/assetBridge.js), [src/pages/BankAssets.jsx](../../src/pages/BankAssets.jsx))**: Added `computeListingAge()`, rendered posting start date + elapsed days vs. today, portal total counts on each AMC card & KPI stat, `Có file PDF` filter chip, and inline PDF attachment card with `Mở PDF gốc ↗`.
+
+---
+
+## [2026-12-01] — Version 2.7.4.7: Blog Reasoning & Tags, Email Subscribe Digest & Daily AMC Diff Sync
+
+- **Request**: Add reasoning/problem-solving blog essays with topic/tag filters and full-text search, add email subscription, and switch `/assets` AMC tracking to daily sync with diff detection + `LIQUIDATED` / `REMOVED_AT_SOURCE` tags so users skip dead links.
+- **Changes Implemented**:
+  - **Version Bump (`v2.7.4.7`)**: Ran `node scripts/bump-version.js build`, updating [src/version.json](../../src/version.json), [package.json](../../package.json), and prepending trilingual `v2.7.4.7` highlights in [src/tools.js](../../src/tools.js).
+  - **Blog Enhancements ([src/data/blogData.js](../../src/data/blogData.js), [src/pages/Blog.jsx](../../src/pages/Blog.jsx))**: Added `mental_models` & `auction_assets` categories, `BLOG_ARTICLE_TYPES`, `#tag` filtering (`getAllBlogTags`), 3-step `reasoningFlow` visualization, 2 new trilingual reasoning essays, and full-text search.
+  - **Email Subscription System ([20261201_v274_newsletter_subscribers.sql](../../supabase/migrations/20261201_v274_newsletter_subscribers.sql), [supabase/schema.sql](../../supabase/schema.sql), [api/_lib/newsletter.js](../../api/_lib/newsletter.js), [api/_lib/resend.js](../../api/_lib/resend.js), [api/ecosystem.js](../../api/ecosystem.js), [src/utils/apiClient.js](../../src/utils/apiClient.js), [src/components/NewsletterSubscribeCard.jsx](../../src/components/NewsletterSubscribeCard.jsx))**: Added Law `91/2025/QH15` explicit opt-in email subscription + welcome email + 1-click unsubscribe within the `10 / 12` Vercel Serverless Function cap.
+  - **Daily AMC Diff & Closed Tags ([scripts/scrape-bank-assets.js](../../scripts/scrape-bank-assets.js), [scripts/_lib/assetPiiScrubber.js](../../scripts/_lib/assetPiiScrubber.js), [scripts/audit-bank-assets.js](../../scripts/audit-bank-assets.js), [.github/workflows/sync-bank-assets.yml](../../.github/workflows/sync-bank-assets.yml), [src/pages/BankAssets.jsx](../../src/pages/BankAssets.jsx), [src/data/scraped/bank-assets.json](../../src/data/scraped/bank-assets.json))**: Switched cron to daily `09:00 AM UTC+7`, preserved liquidated/removed items with unmistakable warning tags & disabled dead-link CTA, tracked `isNew`/`previousPriceVnd`/`dailyDiff`, and embedded `<NewsletterSubscribeCard source="assets" />`.
+
+---
+
+## [2026-12-01] — Version 2.7.4.6: `@supabase/server` v1.4.1 Backend Upgrade, JWKS Auth & Modern Keys
+
+- **Request**: Install `@supabase/server` + `supabase-server` skill and configure `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, and `SUPABASE_JWKS_URL`.
+- **Changes Implemented**:
+  - **Version Bump (`v2.7.4.6`)**: Ran `node scripts/bump-version.js build`, updating [src/version.json](../../src/version.json), [package.json](../../package.json), and prepending trilingual `v2.7.4.6` highlights in [src/tools.js](../../src/tools.js).
+  - **Package & Skill ([package.json](../../package.json), [.agents/skills/supabase-server/SKILL.md](../../.agents/skills/supabase-server/SKILL.md))**: Installed `@supabase/server` (`^1.4.1`) and added `supabase-server` agent skill cleanly.
+  - **Environment Configuration ([.env.example](../../.env.example), Vercel `prj_T5xQViY4Oyqu6BSqGxO4Pi8oN6IB`)**: Configured `SUPABASE_JWKS_URL` across Vercel (`production`, `preview`, `development`) and `.env.local` (plus `SUPABASE_PUBLISHABLE_KEY`, safeguarding against masked `••••` placeholders).
+  - **Server Handler Upgrade ([api/_lib/supabase.js](../../api/_lib/supabase.js))**: Added `@supabase/server/core` JWKS verification (`verifyCredentials`) with GoTrue `/auth/v1/user` fallback, safe `sb_secret_...` / `sb_publishable_...` header routing (`apikey` without invalid `Bearer sb_*`), masked-key filtering, and re-exports (`withSupabase`, `createSupabaseContext`, `createServerAdminClient`, `createServerContextClient`).
+
+---
+
 ## [2026-12-01] — Version 2.7.4.5: Wave 2 (`/assets`) Complete — Automated PII & 4-AMC Allowlist Audit Gate
 
 - **Request**: Ship `v2.7.4.5` adding an automated Legal L1–L4 & 4-AMC allowlist audit gate before bundling/pushing Wave 1 + Wave 2 under Option B.
