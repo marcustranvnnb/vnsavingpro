@@ -24,6 +24,15 @@ export const APP_VERSION_LABEL = versionInfo.label;
 
 export const VERSION_HIGHLIGHTS = [
   {
+    version: 'v2.7.4.10',
+    date: '16/12/2026',
+    title: 'Cấu Hình Môi Trường Dev Đám Mây Chuẩn Hóa (.agents/environment.json · Node 24 LTS)',
+    items: [
+      'Bổ sung cấu hình môi trường phát triển lặp lại tại .agents/environment.json tự động cài đặt/kích hoạt Node.js 24 LTS (đồng bộ engines.node và GitHub Actions) và chạy npm ci không tương tác.',
+      'Xác thực tính bất biến (idempotent) qua 2 lần chạy liên tiếp cùng cổng kiểm toán npm run audit:assets và bản build Vite có mã toàn vẹn SRI sha384.',
+    ],
+  },
+  {
     version: 'v2.7.4.9',
     date: '07/12/2026',
     title: 'Làm Mới Giao Diện, Responsive Đa Màn Hình & Trang Chủ Mới (Tài Sản AMC · Blog · Bản Tin)',
@@ -913,6 +922,22 @@ export function getLocalizedVersionLabel(lang = 'vi') {
 }
 
 const HIGHLIGHTS_I18N = {
+  'v2.7.4.10': {
+    en: {
+      title: 'Standardized Cloud Dev Environment (.agents/environment.json · Node 24 LTS)',
+      items: [
+        'Added repeatable repo-scoped cloud dev environment setup in .agents/environment.json to automatically provision/activate Node.js 24 LTS (matching engines.node and GitHub Actions) and run non-interactive npm ci.',
+        'Verified idempotency across two consecutive runs along with the npm run audit:assets gate and Vite production build with sha384 SRI integrity tags.',
+      ],
+    },
+    ja: {
+      title: 'クラウド開発環境の標準化（.agents/environment.json · Node 24 LTS）',
+      items: [
+        '.agents/environment.json を追加し、engines.node と GitHub Actions に合わせた Node.js 24 LTS の自動導入・有効化と非対話型 npm ci をリポジトリ共有で自動化しました。',
+        '2回連続実行による冪等性、npm run audit:assets 監査ゲート、および sha384 SRI 付き Vite 本番ビルドの通過を確認済みです。',
+      ],
+    },
+  },
   'v2.7.4.9': {
     en: {
       title: 'UI Refresh, Multi-Screen Responsive Upgrade & New Homepage (AMC Assets · Blog · Digest)',
