@@ -4,6 +4,16 @@ All notable architectural changes, reviews, and configuration updates are record
 
 ---
 
+## [2026-12-16] — Version 2.7.4.10: Cloud Dev Environment Configuration (`.agents/environment.json`)
+
+- **Summary**: Added repo-scoped cloud environment configuration in `.agents/environment.json` so every fresh cloud session automatically provisions Node.js 24 LTS via `nvm` (matching `package.json` `engines.node: "24.x"` and GitHub Actions workflows) and runs `npm ci --no-audit --no-fund` idempotently.
+- **Decisions**:
+  - Chose repo-scoped `.agents/environment.json` (with `"install"` only, omitting `"terminals"` since `vite.config.js` sets `open: true` and not every session needs a running dev server) so collaborators share identical runtime setup via PR.
+  - Wrapped `nvm` activation with `set +e` / `set -e`, stripped any `~/.bashrc` non-interactive early-return guard, updated `/opt/nvm/current` when writable, and kept optional runtime secrets out of `.agents/environment.json` (documented in `.env.example`).
+- **Version Bump (`v2.7.4.10`)**: `node scripts/bump-version.js build` → `src/version.json` & `package.json` (`releaseDate`: `16/12/2026`); trilingual `VERSION_HIGHLIGHTS` + `HIGHLIGHTS_I18N` entries in `src/tools.js`.
+- **Files Touched**: `.agents/environment.json`, `src/version.json`, `package.json`, `src/tools.js`, `docs/knowledge-base/{INDEX,CHANGELOG_AND_DECISIONS}.md`.
+- **Verification**: `.agents/environment.json` `install` command passed twice consecutively (`bash -e -c`), `AUDIT_BANK_ASSETS_PASSED`, `npm run build` with `sha384-` SRI tags, and Node ESM smoke import check (`API_MODULES_OK`).
+
 ## [2026-12-07] — Version 2.7.4.9: UI Refresh, Multi-Screen Responsive Upgrade & New Homepage
 
 - **Summary**: Polished the visual system (glass cards, hero aura, fluid display type, swipeable chip strips, focus rings), widened the mobile shell for large phones, promoted `/assets` in desktop & mobile navigation, and rebuilt the Home page around the `v2.7.4.x` features (AMC spotlight, reasoning blog, email digest, legal trust).
