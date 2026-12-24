@@ -1,7 +1,7 @@
 # VnSavingPro — Living Brain Index
 
-> **Last Synced**: 2026-12-07 (Version 2.7.4.9: UI Refresh, Multi-Screen Responsive Upgrade & New Homepage with AMC Spotlight, Reasoning Blog Cards & Email Digest)
-> **Current Architecture Version**: v2.7.4.9 (Living Wealth OS · Legal L1–L4 Complete · Blog Frameworks & Subscribe Digest · Daily AMC Diff + PDF Reader + Portal Totals · Responsive 600px Mobile Shell + `/assets` Pinned Nav · `@supabase/server` Backend · Zero Direct Client DB Access · 10/12 Vercel Functions · Demo Account)
+> **Last Synced**: 2026-12-16 (Version 2.7.4.10: Repeatable Cloud Dev Environment Setup — `.agents/environment.json` for Node 24 LTS & `npm ci`)
+> **Current Architecture Version**: v2.7.4.10 (Living Wealth OS · Legal L1–L4 Complete · Blog Frameworks & Subscribe Digest · Daily AMC Diff + PDF Reader + Portal Totals · Responsive 600px Mobile Shell + `/assets` Pinned Nav · `@supabase/server` Backend · Zero Direct Client DB Access · 10/12 Vercel Functions · Demo Account · Node 24 Cloud Dev Config)
 > **Deployment Status**: Clean URLs (`/`, `/plan`, `/fx`, `/salary`, `/ecosystem`, `/rates`, `/referral`, `/blog`, ...) live on `main` (`https://github.com/marcustranvnnb/vnsavingpro.git`).
 
 ---
@@ -50,8 +50,9 @@
 
 ---
 
-## File Registry (v2.7.0.1 Living Wealth OS · 63 Sky Island Assets · 8 Tree Growth Stages · Core-Linked Houses · 3D Miu Vang · Demo Account)
+## File Registry (v2.7.4.10 Living Wealth OS · Node 24 Cloud Dev Config · 63 Sky Island Assets · 8 Tree Growth Stages · Core-Linked Houses · 3D Miu Vang · Demo Account)
 
+- **Cloud Environment & Agent Skills (`.agents/`)**: `.agents/environment.json` (idempotent Node 24 LTS + `npm ci` install config), `.agents/skills/{project-brain,supabase-server}/SKILL.md`
 - **Database & Schema (`supabase/`)**: `supabase/schema.sql`, `supabase/migrations/{20261123_v111_security_and_history,20261123_v112_collaborative_planning,20261123_v200_wealth_platform,20261124_v210_advisor_hardening,20261127_v271_zero_direct_db_access,20261201_v273_wealth_cloud_sync,20261201_v274_newsletter_subscribers}.sql` (`bank_rate_snapshots`, `user_feedback`, `saved_plans`, `profiles`, `calculation_history`, `household_collaborations`, `household_spaces`, `community_plan_templates`, `community_template_votes`, `steward_mandates`, `usage_quotas`, `quota_alerts_log`, `user_wealth_state`, `newsletter_subscribers` + `service_role`-only RLS)
 - **Serverless API (`api/`, `10/12` Vercel Free-Tier functions)**: `api/rates.js`, `api/fx.js`, `api/calculate.js`, `api/ecosystem.js`, `api/feedback.js`, `api/plans.js`, `api/history.js`, `api/collaborations.js`, `api/quota-status.js`, `api/cron/sync-rates.js`, `api/_lib/{calculator,feasibilityEvaluator,householdAnalytics,fxRatesCache,fxCalculator,salaryVietnam,cicAndLoanVietnam,http,liveRatesCache,rateLimit,security,supabase,resend,quotaGuard,wealthSync,newsletter}.js`
 - **Automated Scrapers, Audit Gate, Keepalive & Scheduling (`scripts/`, `.github/`)**: `scripts/scrape-{tnex,timo,liobank,cake,all,bamc,agribankamc,vietinbankamc,mbamc,bank-assets}.js`, `scripts/audit-bank-assets.js`, `scripts/bump-version.js`, `scripts/_lib/{rateUpdater,politeFetch,assetPiiScrubber,pdfAssetExtractor}.js`, `scripts/register-daily-9am-task.ps1` (Monthly 1st `09:00`), `.github/workflows/{daily-rates-sync,sync-bank-assets,keepalive-supabase}.yml` (Node 24 LTS)
