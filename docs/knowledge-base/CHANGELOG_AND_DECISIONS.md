@@ -4,6 +4,15 @@ All notable architectural changes, reviews, and configuration updates are record
 
 ---
 
+## [2026-12-24] — Version 2.8.1.1: Synced Splash Loading Screen & `index.html` Metadata with "Nhịp Thở Của Biển"
+
+- **Summary**: Updated the initial splash loading screen (`src/components/SplashScreen.jsx`) and root HTML document (`index.html`) to match the `v2.8` "Nhịp Thở Của Biển" (`sea-light` default + `sea-dark` toggle) visual identity and remove the legacy dark `#06080f` flash on first paint.
+- **Changes Implemented**:
+  - `src/components/SplashScreen.jsx`: Switched to `useTheme()` + `bg-canvas` / `bg-surface/90` with soft sea-teal mist, 7-bar wave crest progress bars, sea-teal progress gradient, and `motionEnabled` respect.
+  - `index.html`: Switched root `<html lang="vi" data-theme="sea-light">` and updated `<title>` + OpenGraph tags for `v2.8`.
+- **Version Bump (`v2.8.1.1`)**: `node scripts/bump-version.js build` → `src/version.json`, `package.json`, trilingual `VERSION_HIGHLIGHTS` & `HIGHLIGHTS_I18N` in `src/tools.js`.
+- **Files Touched**: `src/components/SplashScreen.jsx`, `index.html`, `src/tools.js`, `src/version.json`, `package.json`, `docs/knowledge-base/{INDEX,CHANGELOG_AND_DECISIONS}.md`.
+
 ## [2026-12-24] — Version 2.8.1.0: Bento Command Hub Header (7 Touchpoints) & Focused 5-Tier Home Page
 
 - **Summary**: Implemented Option 1 ("Bento Command Hub") to declutter the crowded 13-control header and shorten the 10-section homepage into 5 focused, interactive tiers fully aligned with the `v2.8.0.0` "Nhịp Thở Của Biển" (`sea-light` / `sea-dark`) design system.

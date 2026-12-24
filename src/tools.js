@@ -24,6 +24,15 @@ export const APP_VERSION_LABEL = versionInfo.label;
 
 export const VERSION_HIGHLIGHTS = [
   {
+    version: 'v2.8.1.1',
+    date: '24/12/2026',
+    title: 'Đồng Bộ Màn Hình Khởi Động (Loading) & Metadata Theo Giao Diện "Nhịp Thở Của Biển"',
+    items: [
+      'Thiết kế lại SplashScreen.jsx theo chuẩn "Nhịp Thở Của Biển" (tự động khớp Sea Light #F4F7F6 / #4F7F78 & Sea Dark #0A1618, thanh sóng 7 cột nhấp nhô mượt và bỏ hoàn toàn nền đen tĩnh cũ gây chớp màn hình).',
+      'Cập nhật index.html mặc định data-theme="sea-light" cùng tiêu đề & mô tả OpenGraph chuẩn v2.8 để link chia sẻ trên Unikorn & mạng xã hội hiển thị đồng bộ.',
+    ],
+  },
+  {
     version: 'v2.8.1.0',
     date: '24/12/2026',
     title: 'Header Tinh Gọn 7 Điểm Chạm, Mega-Menu 3 Cột & Trang Chủ Bento Command Hub 5 Tầng',
@@ -943,6 +952,22 @@ export function getLocalizedVersionLabel(lang = 'vi') {
 }
 
 const HIGHLIGHTS_I18N = {
+  'v2.8.1.1': {
+    en: {
+      title: 'Synced Splash Loading Screen & Metadata with Ocean Breathing Wave Theme',
+      items: [
+        'Redesigned SplashScreen.jsx for Ocean Breathing Wave (automatically adapts to Sea Light #F4F7F6 / #4F7F78 and Sea Dark #0A1618 with a 7-bar wave crest loader, eliminating the old dark initial flash).',
+        'Updated index.html default data-theme="sea-light" and v2.8 OpenGraph title/description for clean previews on Unikorn & social shares.',
+      ],
+    },
+    ja: {
+      title: 'ローディング画面＆メタデータを「海の呼吸」デザインに同期',
+      items: [
+        'SplashScreen.jsx を「海の呼吸」（Sea Light／Sea Dark両対応・7本波バー）へ刷新し、初回読み込み時の暗転フラッシュを解消しました。',
+        'index.html の初期 data-theme="sea-light" と v2.8 OpenGraph メタ情報を最新化しました。',
+      ],
+    },
+  },
   'v2.8.1.0': {
     en: {
       title: 'Airy 7-Touch Header, 3-Column Mega-Menu & Focused 5-Tier Bento Command Hub Homepage',

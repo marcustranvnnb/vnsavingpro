@@ -1,7 +1,7 @@
 # VnSavingPro — Living Brain Index
 
-> **Last Synced**: 2026-12-24 (Version 2.8.1.0: Option 1 Bento Command Hub — Airy 7-Touch Header, 3-Column Explore Mega-Menu & Focused 5-Tier Homepage)
-> **Current Architecture Version**: v2.8.1.0 (Living Wealth OS · Nhịp Thở Của Biển Dual Theme `sea-light`/`sea-dark` + Bento Command Hub Header & 5-Tier Home · BreathingWaveHero · HumanGreetingBar · Drawer Sheet · Legal L1–L4 Complete · Zero Direct Client DB Access · 10/12 Vercel Functions)
+> **Last Synced**: 2026-12-24 (Version 2.8.1.1: Synced Splash Loading Screen & `index.html` Metadata with "Nhịp Thở Của Biển")
+> **Current Architecture Version**: v2.8.1.1 (Living Wealth OS · Nhịp Thở Của Biển Dual Theme `sea-light`/`sea-dark` + Bento Command Hub Header & 5-Tier Home · Synced Wave SplashScreen · BreathingWaveHero · HumanGreetingBar · Drawer Sheet · Legal L1–L4 Complete · Zero Direct Client DB Access · 10/12 Vercel Functions)
 > **Deployment Status**: Clean URLs (`/`, `/plan`, `/fx`, `/salary`, `/ecosystem`, `/rates`, `/referral`, `/blog`, ...) live on `main` (`https://github.com/marcustranvnnb/vnsavingpro.git`).
 
 ---
