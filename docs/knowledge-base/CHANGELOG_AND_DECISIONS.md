@@ -4,6 +4,20 @@ All notable architectural changes, reviews, and configuration updates are record
 
 ---
 
+## [2026-12-24] — Version 2.8.1.0: Bento Command Hub Header (7 Touchpoints) & Focused 5-Tier Home Page
+
+- **Summary**: Implemented Option 1 ("Bento Command Hub") to declutter the crowded 13-control header and shorten the 10-section homepage into 5 focused, interactive tiers fully aligned with the `v2.8.0.0` "Nhịp Thở Của Biển" (`sea-light` / `sea-dark`) design system.
+- **Changes Implemented**:
+  - **Header & Navigation (`src/components/Layout.jsx`)**: Added `DisplayPrefsPopover` (consolidating Light/Sea-Dark theme, Wave Motion toggle, VI/EN/JA language, and `VersionBadge`), upgraded `MoreMenu` into a 3-column Mega-Menu (*Savings & Planning* · *Income, FX & Assets* · *Blog & Ecosystem* + `/legal`), and simplified Desktop `TopNav` to `h-16` with 7 airy touchpoints (`Logo` · `plan`, `assets`, `salary`, `MoreMenu` · `DisplayPrefsPopover`, compact `LuckyCatHeaderButton`, `UserMenu`).
+  - **5-Tier Focused Home Page (`src/pages/Home.jsx`)**:
+    1. *Tier 1 (Hero 2-Col)*: Compact `HumanGreetingBar` + `.fluid-h1` + 2 CTAs + 3 KPIs paired with `HeroWorkbenchCard` (`Segmented`: `QuickEstimate` | `BreathingWaveHero`).
+    2. *Tier 2 (Live Spotlight)*: Single interactive 3-tab showcase (`4 AMC Assets` | `Bank Rates & Security` | `Reasoning Blog`).
+    3. *Tier 3 (Household & Tools Hub)*: Unified `HouseholdModeSwitch` + concise household summary + 4 tailored tools + expandable drawer for remaining tools.
+    4. *Tier 4 (Newsletter & Community)*: Balanced 2-column row pairing `NewsletterSubscribeCard` with a compact Unikorn + Miu Vàng Fortune card.
+    5. *Tier 5 (Trust Strip)*: Compact 1-row Privacy, Supabase Cloud, Law `91/2025` & `37/2024`, and Secured API strip.
+- **Version Bump (`v2.8.1.0`)**: `node scripts/bump-version.js patch` → `src/version.json`, `package.json` (`releaseDate=24/12/2026`), trilingual `VERSION_HIGHLIGHTS` & `HIGHLIGHTS_I18N` in `src/tools.js`.
+- **Files Touched**: `src/components/Layout.jsx`, `src/pages/Home.jsx`, `src/tools.js`, `src/version.json`, `package.json`, `docs/knowledge-base/{INDEX,ARCHITECTURE,REVIEW_CHECKLIST,CHANGELOG_AND_DECISIONS}.md`.
+
 ## [2026-12-24] — Version 2.8.0.0: "Nhịp Thở Của Biển" (Ocean Breathing Wave) Design System & Full UI Sync
 
 - **Summary**: Adopted Concept 7 ("Nhịp Thở Của Biển") from the Wave Lab preview across VnSavingPro with dual themes (`sea-light` default + `sea-dark` toggle), motion accessibility toggle, humanized greetings/copy, breathing 24-month wave visualization, wave crest progress lines, and a responsive `Drawer` / Bottom Sheet primitive.

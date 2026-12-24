@@ -24,6 +24,16 @@ export const APP_VERSION_LABEL = versionInfo.label;
 
 export const VERSION_HIGHLIGHTS = [
   {
+    version: 'v2.8.1.0',
+    date: '24/12/2026',
+    title: 'Header Tinh Gọn 7 Điểm Chạm, Mega-Menu 3 Cột & Trang Chủ Bento Command Hub 5 Tầng',
+    items: [
+      'Tinh gọn Header Desktop lên 64px thoáng đãng (giảm từ 13 → 7 điểm chạm): Logo, 3 trụ cột chính (Kế hoạch · Tài sản AMC · Lương & BHXH), Mega-Menu 3 cột Khám phá và 1 nút DisplayPrefsPopover gom Giao diện Sáng/Biển Đêm, Nhịp sóng, Ngôn ngữ & Phiên bản.',
+      'Tái cấu trúc Trang chủ từ 10 tầng xuống 5 tầng tập trung (giảm ~45% chiều dài cuộn): Hero 2 cột tích hợp thẻ 2-in-1 (Ước tính nhanh | Sóng 24 tháng), Spotlight 3 tab tương tác (Tài sản 4 AMC · Lãi suất 4 NH số · Blog Lập luận) và khu Hộ gia đình + 4 công cụ gợi ý theo giai đoạn (kèm mở rộng 14 công cụ).',
+      'Gom gọn Bản tin Email (opt-in Luật 91/2025) song song thẻ Cộng đồng Unikorn & Quẻ Lộc Miu Vàng cùng dải Tin Cậy & Pháp lý 1 hàng ngang sắc nét, đồng bộ 100% hệ màu "Nhịp Thở Của Biển".',
+    ],
+  },
+  {
     version: 'v2.8.0.0',
     date: '24/12/2026',
     title: 'Hệ Thống Giao Diện "Nhịp Thở Của Biển" (Sea Light & Sea Dark) + Ngăn Drawer & Lời Chào Thân Thiện',
@@ -933,6 +943,24 @@ export function getLocalizedVersionLabel(lang = 'vi') {
 }
 
 const HIGHLIGHTS_I18N = {
+  'v2.8.1.0': {
+    en: {
+      title: 'Airy 7-Touch Header, 3-Column Mega-Menu & Focused 5-Tier Bento Command Hub Homepage',
+      items: [
+        'Decluttered the desktop header to a breathable 64px bar (13 -> 7 touchpoints): Logo, 3 core pillars (Plan · Bank Assets · Salary), a 3-column Explore Mega-Menu, and a unified DisplayPrefsPopover combining Theme, Wave Motion, Language & Version.',
+        'Condensed the homepage from 10 sprawling sections to 5 focused tiers (~45% shorter): 2-column Hero with a tabbed Quick Estimate / 24M Breathing Wave card, a 3-tab Live Spotlight (4 AMC Assets · Bank Rates · Reasoning Blog), and a unified Household Mode + 4 tailored tools hub (with expandable all-tools drawer).',
+        'Paired the Law 91/2025 Email Digest beside a compact Unikorn Community & Miu Vang Fortune card and a crisp 1-row Privacy/Legal Trust strip fully synced with Ocean Breathing Wave themes.',
+      ],
+    },
+    ja: {
+      title: '7タッチの洗練ヘッダー・3列メガメニュー・5層Bentoホーム刷新',
+      items: [
+        'デスクトップヘッダーを64px・7要素へ整理：ロゴ、主要3軸（プラン・銀行資産・給与）、3列探索メガメニュー、テーマ・波モーション・言語・バージョンをまとめた設定ポップオーバー。',
+        'ホームを10層から5層へ凝縮（スクロール約45%短縮）：クイック試算／24ヶ月ウェーブ切替カード付きヒーロー、3タブ注目データ（AMC・金利・ブログ）、世帯モデル連動のおすすめ4ツール＋全ツール展開。',
+        'メール配信登録とUnikornコミュニティ＆ミウちゃんおみくじを2列に配置し、法務91/2025・クラウド同期の信頼バーを1行に集約しました。',
+      ],
+    },
+  },
   'v2.7.4.9': {
     en: {
       title: 'UI Refresh, Multi-Screen Responsive Upgrade & New Homepage (AMC Assets · Blog · Digest)',

@@ -18,6 +18,7 @@ import {
   RotateCcw,
   Scale,
   ShieldCheck,
+  SlidersHorizontal,
   Sparkles,
   Sun,
   User,
@@ -82,6 +83,124 @@ export function SeaThemeControls({ compact = false }) {
           <Waves className="size-3.5" />
           <span className="hidden xl:inline">{motionEnabled ? tx('Sóng', 'Wave', '波') : tx('Tĩnh', 'Still', '静')}</span>
         </button>
+      )}
+    </div>
+  );
+}
+
+export function DisplayPrefsPopover({ compact = false, className }) {
+  const { theme, toggleTheme, motionEnabled, toggleMotion } = useTheme();
+  const { lang, setLang, tx } = useI18n();
+  const [open, setOpen] = useState(false);
+  const isLight = theme === 'sea-light';
+  const currentLang = SUPPORTED_LANGS.find((l) => l.code === lang) || SUPPORTED_LANGS[0];
+
+  return (
+    <div className={cx('relative', className)}>
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-label={tx('Cài đặt giao diện & ngôn ngữ', 'Display & language settings', '表示・言語設定')}
+        title={tx('Giao diện · Nhịp sóng · Ngôn ngữ', 'Theme · Wave motion · Language', 'テーマ・波・言語')}
+        className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] px-2.5 text-xs font-medium text-zinc-200 transition hover:bg-white/[0.08] hover:text-white"
+      >
+        {isLight ? <Sun className="size-3.5 text-[#4F7F78]" /> : <Moon className="size-3.5 text-amber-300" />}
+        {!compact && <span className="font-mono text-[11px]">{currentLang.short}</span>}
+        <SlidersHorizontal className="size-3 text-zinc-400" />
+      </button>
+      {open && (
+        <>
+          <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
+          <div className="absolute right-0 top-full z-50 mt-2 w-64 animate-pop rounded-2xl border border-white/10 bg-elevated p-3 shadow-2xl">
+            <div className="space-y-3">
+              <div>
+                <div className="mb-1.5 text-[11px] font-medium uppercase tracking-wider text-zinc-400">
+                  {tx('Giao diện', 'Theme', 'テーマ')}
+                </div>
+                <div className="grid grid-cols-2 gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => { if (!isLight) toggleTheme(); }}
+                    className={cx(
+                      'flex items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-medium ring-1 ring-inset transition',
+                      isLight
+                        ? 'bg-[#4F7F78]/18 text-[#3D6660] ring-[#4F7F78]/40'
+                        : 'bg-white/[0.03] text-zinc-400 ring-white/[0.08] hover:text-white'
+                    )}
+                  >
+                    <Sun className="size-3.5" /> {tx('Sáng', 'Light', '昼')}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => { if (isLight) toggleTheme(); }}
+                    className={cx(
+                      'flex items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-medium ring-1 ring-inset transition',
+                      !isLight
+                        ? 'bg-[#4F7F78]/25 text-white ring-[#7CC0B5]/40'
+                        : 'bg-white/[0.03] text-zinc-400 ring-white/[0.08] hover:text-white'
+                    )}
+                  >
+                    <Moon className="size-3.5" /> {tx('Biển đêm', 'Dark', '夜')}
+                  </button>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between gap-2 border-t border-white/[0.06] pt-2.5">
+                <span className="flex items-center gap-1.5 text-xs text-zinc-300">
+                  <Waves className="size-3.5 text-[#4F7F78]" />
+                  {tx('Nhịp thở sóng', 'Wave motion', '波モーション')}
+                </span>
+                <button
+                  type="button"
+                  onClick={toggleMotion}
+                  aria-pressed={motionEnabled}
+                  className={cx(
+                    'rounded-full px-2.5 py-1 text-[11px] font-semibold ring-1 ring-inset transition',
+                    motionEnabled
+                      ? 'bg-[#4F7F78]/20 text-[#3D6660] ring-[#4F7F78]/40'
+                      : 'bg-white/[0.04] text-zinc-400 ring-white/10'
+                  )}
+                >
+                  {motionEnabled ? tx('Bật', 'ON', 'ON') : tx('Tĩnh', 'OFF', 'OFF')}
+                </button>
+              </div>
+
+              <div className="border-t border-white/[0.06] pt-2.5">
+                <div className="mb-1.5 flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-zinc-400">
+                  <Globe className="size-3" /> {tx('Ngôn ngữ', 'Language', '言語')}
+                </div>
+                <div className="grid grid-cols-3 gap-1">
+                  {SUPPORTED_LANGS.map((item) => {
+                    const active = item.code === lang;
+                    return (
+                      <button
+                        key={item.code}
+                        type="button"
+                        onClick={() => {
+                          setLang(item.code);
+                          setOpen(false);
+                        }}
+                        className={cx(
+                          'rounded-xl px-2 py-1.5 text-center text-xs font-medium ring-1 ring-inset transition',
+                          active
+                            ? 'bg-[#4F7F78]/20 text-white ring-[#4F7F78]/45'
+                            : 'bg-white/[0.03] text-zinc-400 ring-white/[0.07] hover:text-white'
+                        )}
+                      >
+                        {item.short}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between border-t border-white/[0.06] pt-2.5 text-[11px] text-zinc-400">
+                <span>{tx('Phiên bản', 'Version', 'バージョン')}</span>
+                <VersionBadge compact />
+              </div>
+            </div>
+          </div>
+        </>
       )}
     </div>
   );
@@ -285,13 +404,29 @@ export function Logo({ className }) {
   );
 }
 
-function MoreMenu({ route, extraTools = [], topRateLabel = '', onOpenData, onOpenOnboarding, align = 'left' }) {
+function MoreMenu({ route, extraTools = [], topRateLabel = '', onOpenData, onOpenOnboarding, align = 'center' }) {
   const { lang, tx } = useI18n();
   const [open, setOpen] = useState(false);
   useEffect(() => setOpen(false), [route]);
-  const secondary = getLocalizedTools(lang).filter((t) => !t.primary);
-  const items = extraTools.length ? extraTools : secondary;
+  const allTools = getLocalizedTools(lang);
+  const items = extraTools.length ? extraTools : allTools.filter((t) => !t.primary);
   const activeTool = items.find((t) => t.id === route);
+
+  const byIds = (ids) => ids.map((id) => allTools.find((t) => t.id === id)).filter(Boolean);
+  const groups = [
+    {
+      title: tx('Tiết kiệm & Hoạch định', 'Savings & Planning', '貯蓄・計画'),
+      tools: byIds(['rates', 'calculator', 'ladder', 'garden', 'cic', 'inflation']),
+    },
+    {
+      title: tx('Thu nhập, FX & Tài sản', 'Income, FX & Assets', '収入・外貨・資産'),
+      tools: byIds(['fx', 'salary', 'career', 'assets']),
+    },
+    {
+      title: tx('Blog & Hệ sinh thái', 'Blog & Ecosystem', 'ブログ・コミュニティ'),
+      tools: byIds(['blog', 'ecosystem', 'referral', 'contributors']),
+    },
+  ];
 
   return (
     <div className="relative">
@@ -299,8 +434,10 @@ function MoreMenu({ route, extraTools = [], topRateLabel = '', onOpenData, onOpe
         type="button"
         onClick={() => setOpen((v) => !v)}
         className={cx(
-          'flex items-center gap-1 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-[13px] transition-colors lg:px-3 lg:text-sm',
-          activeTool ? 'bg-white/[0.08] font-medium text-white' : 'text-zinc-400 hover:bg-white/[0.04] hover:text-white'
+          'flex items-center gap-1.5 whitespace-nowrap rounded-xl px-3 py-2 text-[13px] font-medium transition-colors lg:text-sm',
+          activeTool
+            ? 'bg-[#4F7F78]/15 text-white ring-1 ring-inset ring-[#4F7F78]/35'
+            : 'text-zinc-400 hover:bg-white/[0.05] hover:text-white'
         )}
       >
         <span>
@@ -313,40 +450,49 @@ function MoreMenu({ route, extraTools = [], topRateLabel = '', onOpenData, onOpe
           <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
           <div
             className={cx(
-              'absolute top-full z-50 mt-2 max-h-[75dvh] w-80 max-w-[92vw] overflow-y-auto animate-pop rounded-2xl border border-white/10 bg-elevated p-2 shadow-2xl',
-              align === 'right' ? 'right-0' : 'left-0'
+              'absolute top-full z-50 mt-2.5 max-h-[78dvh] w-[660px] max-w-[94vw] overflow-y-auto animate-pop rounded-2xl border border-white/10 bg-elevated p-3.5 shadow-2xl',
+              align === 'right' ? 'right-0' : align === 'center' ? 'left-1/2 -translate-x-1/2' : 'left-0'
             )}
           >
-            <div className="space-y-0.5">
-              {items.map((t) => (
-                <a
-                  key={t.id}
-                  href={href(t.id)}
-                  onClick={() => setOpen(false)}
-                  className={cx(
-                    'flex gap-3 rounded-xl p-2.5 transition-colors',
-                    route === t.id ? 'bg-indigo-500/15 ring-1 ring-inset ring-indigo-400/25' : 'hover:bg-white/[0.04]'
-                  )}
-                >
-                  <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-white/[0.04] ring-1 ring-inset ring-white/[0.07]">
-                    <t.icon className="size-4 text-indigo-300" />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="flex items-center justify-between gap-2 text-sm font-medium text-white">
-                      <span className="truncate">{t.label}</span>
-                      {t.id === 'rates' && topRateLabel && (
-                        <span className="rounded bg-emerald-500/15 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-emerald-300">
-                          {topRateLabel}
-                        </span>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              {groups.map((g) => (
+                <div key={g.title} className="space-y-1">
+                  <div className="px-2 pb-1 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+                    {g.title}
+                  </div>
+                  {g.tools.map((t) => (
+                    <a
+                      key={t.id}
+                      href={href(t.id)}
+                      onClick={() => setOpen(false)}
+                      className={cx(
+                        'flex items-start gap-2.5 rounded-xl p-2 transition-colors',
+                        route === t.id
+                          ? 'bg-[#4F7F78]/15 ring-1 ring-inset ring-[#4F7F78]/35'
+                          : 'hover:bg-white/[0.04]'
                       )}
-                    </span>
-                    <span className="mt-0.5 block text-xs leading-relaxed text-zinc-500">{t.desc}</span>
-                  </span>
-                </a>
+                    >
+                      <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-lg bg-white/[0.04] ring-1 ring-inset ring-white/[0.07]">
+                        <t.icon className="size-3.5 text-[#4F7F78]" />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="flex items-center justify-between gap-1.5 text-xs font-medium text-white">
+                          <span className="truncate">{t.label}</span>
+                          {t.id === 'rates' && topRateLabel && (
+                            <span className="shrink-0 rounded bg-emerald-500/15 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-emerald-300">
+                              {topRateLabel}
+                            </span>
+                          )}
+                        </span>
+                        <span className="mt-0.5 block line-clamp-1 text-[11px] text-zinc-500">{t.desc}</span>
+                      </span>
+                    </a>
+                  ))}
+                </div>
               ))}
             </div>
-            {(onOpenOnboarding || onOpenData) && (
-              <div className="mt-1.5 grid gap-1 border-t border-white/[0.06] pt-1.5">
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] pt-2.5">
+              <div className="flex flex-wrap items-center gap-1.5">
                 {onOpenOnboarding && (
                   <button
                     type="button"
@@ -354,10 +500,10 @@ function MoreMenu({ route, extraTools = [], topRateLabel = '', onOpenData, onOpe
                       setOpen(false);
                       onOpenOnboarding();
                     }}
-                    className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-medium text-indigo-200 transition hover:bg-indigo-500/15"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#4F7F78]/15 px-3 py-1.5 text-xs font-medium text-[#3D6660] transition hover:bg-[#4F7F78]/25"
                   >
-                    <Sparkles className="size-3.5 shrink-0 text-indigo-300" />
-                    {tx('Thiết lập nhanh 30 giây', '30-Second Quick Setup', '30秒クイック初期設定')}
+                    <Sparkles className="size-3.5" />
+                    {tx('Thiết lập nhanh 30s', '30s Quick Setup', '30秒クイック設定')}
                   </button>
                 )}
                 {onOpenData && (
@@ -367,14 +513,22 @@ function MoreMenu({ route, extraTools = [], topRateLabel = '', onOpenData, onOpe
                       setOpen(false);
                       onOpenData();
                     }}
-                    className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs text-zinc-200 transition hover:bg-white/[0.05] hover:text-white"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-white/[0.04] px-3 py-1.5 text-xs text-zinc-300 transition hover:bg-white/[0.08] hover:text-white"
                   >
-                    <Database className="size-3.5 shrink-0 text-emerald-300" />
-                    {tx('Dữ liệu, Cloud & Sao lưu', 'Data, Cloud & Backup', 'データ・クラウド保存')}
+                    <Database className="size-3.5 text-emerald-300" />
+                    {tx('Dữ liệu & Cloud', 'Data & Cloud', 'データ管理')}
                   </button>
                 )}
               </div>
-            )}
+              <a
+                href="/legal"
+                onClick={() => setOpen(false)}
+                className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] text-zinc-400 transition hover:bg-white/[0.04] hover:text-white"
+              >
+                <Scale className="size-3 text-amber-300" />
+                {tx('Pháp lý 91/2025 & 37/2024', 'Legal 91/2025 & 37/2024', '法務センター')}
+              </a>
+            </div>
           </div>
         </>
       )}
@@ -484,52 +638,26 @@ function UserMenu({ onOpenAuth, onOpenData, onOpenOnboarding, compact = false })
   );
 }
 
-function renderFeaturedNavLink({ t, route, topRateLabel, compact = false }) {
+function renderFeaturedNavLink({ t, route, compact = false }) {
   const active = route === t.id;
   const isPlan = t.id === 'plan';
-  const isRates = t.id === 'rates';
-  const isSalary = t.id === 'salary';
-  const isAssets = t.id === 'assets';
-
-  if (isAssets) {
-    return (
-      <a
-        key={t.id}
-        href={href(t.id)}
-        className={cx(
-          'inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl transition-colors',
-          compact ? 'px-2 py-1 text-xs font-medium' : 'px-3 py-1.5 text-[13px] lg:text-sm',
-          active
-            ? 'bg-amber-500/15 font-medium text-amber-50 ring-1 ring-inset ring-amber-400/35'
-            : 'text-zinc-200 hover:bg-amber-500/[0.08] hover:text-white'
-        )}
-      >
-        <span>{t.short}</span>
-        {!compact && (
-          <span className="rounded-md bg-amber-500/15 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-amber-300 ring-1 ring-inset ring-amber-400/25">
-            AMC
-          </span>
-        )}
-      </a>
-    );
-  }
 
   if (isPlan) {
     return (
       <a
         key={t.id}
         href={href(t.id)}
+        data-on-dark={active ? 'true' : undefined}
         className={cx(
           'inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl font-semibold transition-all',
-          compact ? 'px-2.5 py-1 text-xs' : 'px-3 py-1.5 text-[13px] lg:text-sm',
+          compact ? 'px-2.5 py-1.5 text-xs' : 'px-3.5 py-2 text-[13px] lg:text-sm',
           active
             ? 'btn-sea-primary bg-[#4F7F78] text-white shadow-sm'
-            : 'bg-[#4F7F78]/15 text-[#3D6660] ring-1 ring-inset ring-[#4F7F78]/35 hover:bg-[#4F7F78]/25'
+            : 'bg-[#4F7F78]/12 text-[#3D6660] ring-1 ring-inset ring-[#4F7F78]/30 hover:bg-[#4F7F78]/20'
         )}
       >
-        <t.icon className={cx('shrink-0', compact ? 'size-3.5' : 'size-3.5')} />
+        <t.icon className="size-3.5 shrink-0" />
         <span>{t.short}</span>
-        <span className={cx('size-1.5 rounded-full', active ? 'bg-white' : 'bg-[#4F7F78]')} aria-hidden="true" />
       </a>
     );
   }
@@ -539,28 +667,14 @@ function renderFeaturedNavLink({ t, route, topRateLabel, compact = false }) {
       key={t.id}
       href={href(t.id)}
       className={cx(
-        'inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl transition-colors',
-        compact ? 'px-2 py-1 text-xs font-medium' : 'px-3 py-1.5 text-[13px] lg:text-sm',
+        'inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl font-medium transition-colors',
+        compact ? 'px-2.5 py-1.5 text-xs' : 'px-3 py-2 text-[13px] lg:text-sm',
         active
-          ? isRates || isSalary
-            ? 'bg-emerald-500/15 font-medium text-emerald-100 ring-1 ring-inset ring-emerald-400/35'
-            : 'bg-white/[0.08] font-medium text-white'
-          : isRates || isSalary
-            ? 'text-zinc-200 hover:bg-emerald-500/[0.08] hover:text-white'
-            : 'text-zinc-400 hover:bg-white/[0.04] hover:text-white'
+          ? 'bg-[#4F7F78]/15 text-white ring-1 ring-inset ring-[#4F7F78]/35'
+          : 'text-zinc-400 hover:bg-white/[0.05] hover:text-white'
       )}
     >
       <span>{t.short}</span>
-      {isRates && topRateLabel && (
-        <span className="rounded-md bg-emerald-500/15 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-emerald-300 ring-1 ring-inset ring-emerald-400/25">
-          {topRateLabel}
-        </span>
-      )}
-      {isSalary && (
-        <span className="rounded-md bg-emerald-500/15 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-emerald-300 ring-1 ring-inset ring-emerald-400/25">
-          2026
-        </span>
-      )}
     </a>
   );
 }
@@ -611,7 +725,7 @@ export function TopNav({ route, onOpenData, onOpenAuth, onOpenOnboarding }) {
   const { mode, duoPosture, width, isCoverScreen } = useDisplayMode();
   const { banks, getRate } = useRates();
   const allTools = getLocalizedTools(lang);
-  const featuredIds = ['plan', 'assets', 'fx', 'salary', 'ecosystem'];
+  const featuredIds = ['plan', 'assets', 'salary'];
   const featured = featuredIds.map((id) => allTools.find((t) => t.id === id)).filter(Boolean);
   const overflowTools = allTools.filter((t) => !featuredIds.includes(t.id));
 
@@ -624,15 +738,13 @@ export function TopNav({ route, onOpenData, onOpenAuth, onOpenOnboarding }) {
   if (mode === 'mobile') {
     return (
       <header className="sticky top-0 z-40 border-b border-white/[0.06] bg-canvas/85 backdrop-blur-xl">
-        <PageContainer className="flex h-13 items-center justify-between gap-2">
+        <PageContainer className="flex h-14 items-center justify-between gap-2">
           <div className="flex min-w-0 items-center gap-2">
             <Logo />
-            {!isCoverScreen && <VersionBadge compact />}
           </div>
           <div className="flex shrink-0 items-center gap-1.5">
-            <SeaThemeControls compact />
+            <DisplayPrefsPopover compact />
             <LuckyCatHeaderButton compact />
-            <LanguageSwitcher compact />
             <UserMenu onOpenAuth={onOpenAuth} onOpenData={onOpenData} onOpenOnboarding={onOpenOnboarding} compact />
           </div>
         </PageContainer>
@@ -643,10 +755,9 @@ export function TopNav({ route, onOpenData, onOpenAuth, onOpenOnboarding }) {
   if (mode === 'tablet') {
     return (
       <header className="sticky top-0 z-40 border-b border-white/[0.06] bg-canvas/80 backdrop-blur-xl">
-        <PageContainer className="flex h-14 items-center justify-between gap-3">
+        <PageContainer className="flex h-15 items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-2.5">
             <Logo />
-            <VersionBadge compact />
           </div>
           <div className="flex shrink-0 items-center gap-2">
             <MoreMenu
@@ -657,8 +768,8 @@ export function TopNav({ route, onOpenData, onOpenAuth, onOpenOnboarding }) {
               onOpenOnboarding={onOpenOnboarding}
               align="right"
             />
+            <DisplayPrefsPopover compact />
             <LuckyCatHeaderButton compact />
-            <LanguageSwitcher compact />
             <UserMenu onOpenAuth={onOpenAuth} onOpenData={onOpenData} onOpenOnboarding={onOpenOnboarding} />
           </div>
         </PageContainer>
@@ -673,12 +784,9 @@ export function TopNav({ route, onOpenData, onOpenAuth, onOpenOnboarding }) {
         <PageContainer>
           <div className="duo-book-grid min-h-14 py-1.5">
             <div className="flex min-w-0 items-center justify-between gap-2">
-              <div className="flex shrink-0 items-center gap-2">
-                <Logo />
-                <VersionBadge compact className="hidden xl:inline-flex" />
-              </div>
+              <Logo />
               <nav className="no-scrollbar flex items-center gap-1 overflow-x-auto">
-                {featured.map((t) => renderFeaturedNavLink({ t, route, topRateLabel, compact: true }))}
+                {featured.map((t) => renderFeaturedNavLink({ t, route, compact: true }))}
               </nav>
             </div>
             <div className="duo-hinge-vertical" aria-hidden="true" />
@@ -689,10 +797,11 @@ export function TopNav({ route, onOpenData, onOpenAuth, onOpenOnboarding }) {
                 topRateLabel={topRateLabel}
                 onOpenData={onOpenData}
                 onOpenOnboarding={onOpenOnboarding}
+                align="left"
               />
               <div className="flex shrink-0 items-center gap-1.5">
+                <DisplayPrefsPopover compact />
                 <LuckyCatHeaderButton compact />
-                <LanguageSwitcher compact />
                 <UserMenu onOpenAuth={onOpenAuth} onOpenData={onOpenData} onOpenOnboarding={onOpenOnboarding} compact />
               </div>
             </div>
@@ -705,24 +814,24 @@ export function TopNav({ route, onOpenData, onOpenAuth, onOpenOnboarding }) {
   if (mode === 'duo') {
     return (
       <header className="sticky top-0 z-40 border-b border-white/[0.06] bg-canvas/85 backdrop-blur-xl">
-        <PageContainer className="flex h-11 items-center justify-between gap-2">
+        <PageContainer className="flex h-12 items-center justify-between gap-2">
           <div className="flex min-w-0 items-center gap-2">
             <Logo />
             <nav className="no-scrollbar hidden items-center gap-1 overflow-x-auto sm:flex">
-              {featured.map((t) => renderFeaturedNavLink({ t, route, topRateLabel, compact: true }))}
-              <MoreMenu
-                route={route}
-                extraTools={overflowTools}
-                topRateLabel={topRateLabel}
-                onOpenData={onOpenData}
-                onOpenOnboarding={onOpenOnboarding}
-              />
+              {featured.map((t) => renderFeaturedNavLink({ t, route, compact: true }))}
             </nav>
+            <MoreMenu
+              route={route}
+              extraTools={overflowTools}
+              topRateLabel={topRateLabel}
+              onOpenData={onOpenData}
+              onOpenOnboarding={onOpenOnboarding}
+              align="left"
+            />
           </div>
           <div className="flex shrink-0 items-center gap-1.5">
-            <SeaThemeControls compact />
+            <DisplayPrefsPopover compact />
             <LuckyCatHeaderButton compact />
-            <LanguageSwitcher compact />
             <UserMenu onOpenAuth={onOpenAuth} onOpenData={onOpenData} onOpenOnboarding={onOpenOnboarding} compact />
           </div>
         </PageContainer>
@@ -730,17 +839,16 @@ export function TopNav({ route, onOpenData, onOpenAuth, onOpenOnboarding }) {
     );
   }
 
-  // Desktop mode: streamlined Brand · 4 v2.0 Pillars + Explore · Language + Account
+  // Desktop mode (v2.8.1.0 Bento Command Hub): 7 airy touchpoints (Logo · 3 Pillars + 3-col Explore · Prefs + Miu + User)
   return (
-    <header className="sticky top-0 z-40 border-b border-white/[0.06] bg-canvas/75 backdrop-blur-xl">
-      <PageContainer className="flex h-14 items-center justify-between gap-3 xl:gap-4">
-        <div className="flex min-w-0 shrink-0 items-center gap-2.5">
+    <header className="sticky top-0 z-40 border-b border-white/[0.06] bg-canvas/80 backdrop-blur-xl">
+      <PageContainer className="flex h-16 items-center justify-between gap-4">
+        <div className="flex shrink-0 items-center">
           <Logo />
-          <VersionBadge compact className="hidden xl:inline-flex" />
         </div>
-        <div className="flex min-w-0 items-center gap-0.5 xl:gap-1">
-          <nav className="no-scrollbar flex min-w-0 items-center gap-0.5 overflow-x-auto xl:gap-1">
-            {featured.map((t) => renderFeaturedNavLink({ t, route, topRateLabel, compact: width < 1180 }))}
+        <div className="flex min-w-0 items-center gap-1.5">
+          <nav className="flex items-center gap-1">
+            {featured.map((t) => renderFeaturedNavLink({ t, route, compact: width < 1120 }))}
           </nav>
           <MoreMenu
             route={route}
@@ -748,12 +856,12 @@ export function TopNav({ route, onOpenData, onOpenAuth, onOpenOnboarding }) {
             topRateLabel={topRateLabel}
             onOpenData={onOpenData}
             onOpenOnboarding={onOpenOnboarding}
+            align="center"
           />
         </div>
         <div className="flex shrink-0 items-center gap-2">
-          <SeaThemeControls />
-          <LuckyCatHeaderButton />
-          <LanguageSwitcher compact />
+          <DisplayPrefsPopover />
+          <LuckyCatHeaderButton compact />
           <UserMenu onOpenAuth={onOpenAuth} onOpenData={onOpenData} onOpenOnboarding={onOpenOnboarding} />
         </div>
       </PageContainer>

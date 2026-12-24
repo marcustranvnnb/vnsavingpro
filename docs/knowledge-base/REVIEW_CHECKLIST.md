@@ -4,6 +4,12 @@ Use this document whenever reviewing the codebase, auditing financial calculatio
 
 ---
 
+## 0ac. Completed in Version 2.8.1.0 (2026-12-24 — Option 1 Bento Command Hub Header & 5-Tier Home)
+
+- [x] Desktop Header decluttered from 13 to 7 touchpoints (`h-16`, `DisplayPrefsPopover` consolidating Theme + Wave Motion + Language + Version, 3-column `MoreMenu` Mega-Menu).
+- [x] Home page condensed from 10 sections to 5 focused Bento tiers (~45% shorter): 2-in-1 Hero Workbench (`QuickEstimate` | `BreathingWaveHero`), 3-tab Live Spotlight (`4 AMC` | `Rates` | `Blog`), unified Household Mode + 4 tailored tools + expandable all-tools drawer, balanced Newsletter + Community row, and 1-row Trust/Legal strip.
+- [x] Preserved 100% of `v2.8.0.0` "Nhịp Thở Của Biển" (`sea-light` / `sea-dark` / motion toggle) compatibility, `10/12` Vercel functions, and Zero PII/UGC compliance.
+
 ## 0ab. Completed in Version 2.7.4.9 (2026-12-07 — UI Refresh, Responsive Shell & New Homepage)
 
 - [x] Home hero uses `.fluid-h1` + `.hero-aura`; KPI strip is `grid-cols-2 sm:grid-cols-4` (no 3-column cramping at 320–375px).
