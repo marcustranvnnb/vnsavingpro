@@ -276,7 +276,7 @@ export default function FxManager() {
       ),
     }));
     setEditingIdx(null);
-    notify(tx('Đã cập nhật khoản tài sản ngoại tệ!', 'Updated FX holding asset!', '外貨資産を更新しました！'));
+    notify(tx('Xong rồi! Con sóng ngoại tệ này đã được cập nhật.', 'Done! FX holding wave updated.', '完了！外貨資産の波を更新しました。'));
   };
 
   const handleClearDummyHoldings = () => {

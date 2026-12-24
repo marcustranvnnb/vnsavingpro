@@ -1,7 +1,7 @@
 # VnSavingPro — Living Brain Index
 
-> **Last Synced**: 2026-12-24 (Version 2.7.5.0: Multi-Page Asset Management Redesign & Live Update Controls across `/assets`, `/profile`, `/fx`, and `/garden`)
-> **Current Architecture Version**: v2.7.5.0 (Living Wealth OS · Full Asset Update/CRUD & Live Sync across `/assets`, `/profile`, `/fx`, `/garden` · Legal L1–L4 Complete · Zero UGC Client-Encrypted AMC Overrides · `@supabase/server` Backend · Zero Direct Client DB Access · 10/12 Vercel Functions · Demo Account)
+> **Last Synced**: 2026-12-24 (Version 2.8.0.0: "Nhịp Thở Của Biển" Ocean Breathing Wave Design System, Sea Light/Dark Themes, Drawer Primitive & Humanized Micro-copy)
+> **Current Architecture Version**: v2.8.0.0 (Living Wealth OS · Nhịp Thở Của Biển Dual Theme `sea-light`/`sea-dark` + Motion Toggle · BreathingWaveHero · HumanGreetingBar · Drawer Sheet · Legal L1–L4 Complete · Zero Direct Client DB Access · 10/12 Vercel Functions)
 > **Deployment Status**: Clean URLs (`/`, `/plan`, `/fx`, `/salary`, `/ecosystem`, `/rates`, `/referral`, `/blog`, ...) live on `main` (`https://github.com/marcustranvnnb/vnsavingpro.git`).
 
 ---

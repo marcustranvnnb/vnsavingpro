@@ -4,6 +4,19 @@ All notable architectural changes, reviews, and configuration updates are record
 
 ---
 
+## [2026-12-24] — Version 2.8.0.0: "Nhịp Thở Của Biển" (Ocean Breathing Wave) Design System & Full UI Sync
+
+- **Summary**: Adopted Concept 7 ("Nhịp Thở Của Biển") from the Wave Lab preview across VnSavingPro with dual themes (`sea-light` default + `sea-dark` toggle), motion accessibility toggle, humanized greetings/copy, breathing 24-month wave visualization, wave crest progress lines, and a responsive `Drawer` / Bottom Sheet primitive.
+- **Changes Implemented**:
+  - **Theme & Storage (`src/utils/cryptoStorage.js`, `src/contexts/ThemeContext.jsx`, `src/App.jsx`, `src/index.css`)**: Added `UI_PREFS_STATE` schema, `ThemeProvider` synced to `<html data-theme data-motion>`, sea-breath CSS tokens (`#F4F7F6`, `#FFFFFF`, `#4F7F78`, `#7C9A92`, `#A7C4BC`, `#F2705E`), global `sea-light` contrast remapping covering all 18 pages, and `@keyframes crestRipple`.
+  - **UI Primitives (`src/components/ui.jsx`)**: Updated `Button (primary)`, `Badge (brand)`, `Chip`, and `Progress` to sea-teal tones with `data-on-dark="true"` white-text guard; added portal-based `Drawer` (right slide-over on desktop / bottom sheet on mobile).
+  - **New Reusable Components**: Created `src/components/BreathingWaveHero.jsx` (single `requestAnimationFrame` 6s inhale/exhale cycle on 24 monthly bars from user plan/passbook/tree data), `src/components/HumanGreetingBar.jsx` (time-of-day greeting + single coral passbook maturity nudge ≤14d), and `src/components/WaveCrestProgress.jsx` (`WaveCrestProgress` & `PassbookWaveFill`).
+  - **Shell & Page Sync (`src/components/Layout.jsx`, `src/pages/Home.jsx`, `src/components/UnifiedNetWorthCard.jsx`, `src/components/ActivePassbooksTracker.jsx`, `src/pages/BankAssets.jsx`, `src/pages/FxManager.jsx`, `src/components/WealthTreeGarden.jsx`)**: Added Header & Mobile More `SeaThemeControls` (Light/Dark + Wave Motion toggle), integrated `HumanGreetingBar` + `BreathingWaveHero` on Home and Profile 360°, added wave water-fill to Passbook cards, switched `/assets` Add/Update form to `Drawer` with crest-ripple feedback, and updated key action toasts to warm humanized copy.
+- **Version Bump (`v2.8.0.0`)**: `node scripts/bump-version.js minor` → `src/version.json`, `package.json` (`releaseDate=24/12/2026`), `VERSION_HIGHLIGHTS` in `src/tools.js`.
+- **Verification**: `npm run build` & `npm run audit:assets` passed cleanly (`10/12` Vercel Functions, `0` PII/UGC/Decree-13 violations).
+
+---
+
 ## [2026-12-24] — Version 2.7.5.0: Multi-Page Asset Redesign & Full Asset Update Controls (`/assets`, `/profile`, `/fx`, `/garden`)
 
 - **Summary**: Redesigned asset views and added full asset update, quick-edit, and sync controls across all 4 asset-bearing surfaces (`/assets`, `/profile`, `/fx`, and `/garden`) while keeping `10/12` Vercel Functions and Zero UGC compliance.

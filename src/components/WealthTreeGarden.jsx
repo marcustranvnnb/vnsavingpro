@@ -202,7 +202,7 @@ export function WealthTreeGarden({ compact: isCompactWidget = false }) {
     persistTrees(next, editTreeForm.id);
     setDepositAmount(Math.max(100_000, Number(editTreeForm.monthlyPlanned) || 10_000_000));
     setEditTreeOpen(false);
-    notify(tx('Đã cập nhật thông số Cây Tài Sản!', 'Updated Wealth Tree asset!', '資産ツリーの情報を更新しました！'));
+    notify(tx('Xong rồi! Nhịp cây tài sản đã được cập nhật.', 'Done! Wealth tree wave updated.', '完了！資産ツリーを更新しました。'));
   };
 
   const activeTree = useMemo(

@@ -90,7 +90,7 @@ export function PageHeader({ icon: Icon, eyebrow, title, description, actions })
 export function Button({ variant = 'secondary', size = 'md', as: Comp = 'button', className, ...props }) {
   const variants = {
     primary:
-      'bg-indigo-500 text-white hover:bg-indigo-400 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.15),0_8px_24px_-10px_rgba(99,102,241,0.7)]',
+      'btn-sea-primary bg-[#4F7F78] text-white hover:bg-[#3D6660] shadow-sm',
     secondary: 'bg-white/[0.04] text-zinc-200 ring-1 ring-inset ring-white/10 hover:bg-white/[0.08]',
     ghost: 'text-zinc-400 hover:bg-white/[0.05] hover:text-white',
     danger: 'bg-red-500/10 text-red-300 ring-1 ring-inset ring-red-500/20 hover:bg-red-500/15',
@@ -102,8 +102,9 @@ export function Button({ variant = 'secondary', size = 'md', as: Comp = 'button'
   };
   return (
     <Comp
+      data-on-dark={variant === 'primary' ? 'true' : undefined}
       className={cx(
-        'inline-flex select-none items-center justify-center whitespace-nowrap rounded-xl font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/60 disabled:pointer-events-none disabled:opacity-50',
+        'inline-flex select-none items-center justify-center whitespace-nowrap rounded-xl font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F7F78]/50 disabled:pointer-events-none disabled:opacity-50',
         variants[variant],
         sizes[size],
         className
@@ -116,10 +117,10 @@ export function Button({ variant = 'secondary', size = 'md', as: Comp = 'button'
 export function Badge({ tone = 'neutral', className, children }) {
   const tones = {
     neutral: 'bg-white/[0.05] text-zinc-300 ring-white/10',
-    brand: 'bg-indigo-500/10 text-indigo-300 ring-indigo-400/20',
+    brand: 'bg-[#4F7F78]/12 text-[#7C9A92] ring-[#4F7F78]/25',
     success: 'bg-emerald-500/10 text-emerald-300 ring-emerald-400/20',
     warning: 'bg-amber-500/10 text-amber-300 ring-amber-400/20',
-    danger: 'bg-red-500/10 text-red-300 ring-red-400/20',
+    danger: 'bg-[#F2705E]/12 text-[#F2705E] ring-[#F2705E]/25',
   };
   return (
     <span
@@ -172,7 +173,7 @@ export function Chip({ active, className, ...props }) {
       className={cx(
         'min-h-[32px] rounded-lg px-2.5 py-1.5 text-xs font-medium ring-1 ring-inset transition-colors sm:min-h-0 sm:py-1',
         active
-          ? 'bg-indigo-500/15 text-indigo-200 ring-indigo-400/30'
+          ? 'bg-[#4F7F78]/15 text-[#3D6660] ring-[#4F7F78]/35'
           : 'bg-white/[0.03] text-zinc-400 ring-white/[0.07] hover:bg-white/[0.06] hover:text-zinc-200',
         className
       )}
@@ -336,7 +337,7 @@ export function Stat({ label, value, hint, tone, icon: Icon, className }) {
 }
 
 export function Progress({ value, className, tone = 'indigo' }) {
-  const bar = tone === 'emerald' ? 'from-emerald-500 to-emerald-300' : 'from-indigo-500 to-violet-400';
+  const bar = tone === 'emerald' ? 'from-[#4F7F78] to-[#7C9A92]' : tone === 'coral' ? 'from-[#F2705E] to-[#F59B8E]' : 'from-[#4F7F78] to-[#A7C4BC]';
   return (
     <div className={cx('h-1.5 w-full overflow-hidden rounded-full bg-white/[0.06]', className)}>
       <div
@@ -467,6 +468,68 @@ export function Modal({ open, onClose, title, children, className }) {
   );
 
   return typeof document !== 'undefined' ? createPortal(modalContent, document.body) : modalContent;
+}
+
+export function Drawer({ open, onClose, title, subtitle, children, className }) {
+  const { tx } = useI18n();
+  const { mode } = useDisplayMode();
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const onKey = (e) => e.key === 'Escape' && onClose();
+    window.addEventListener('keydown', onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.body.style.overflow = prev;
+    };
+  }, [open, onClose]);
+
+  if (!open) return null;
+
+  const isMobileSheet = mode === 'mobile';
+
+  const drawerContent = (
+    <div
+      className={cx(
+        'fixed inset-0 z-[60] flex',
+        isMobileSheet ? 'items-end justify-center' : 'items-end justify-center sm:items-stretch sm:justify-end'
+      )}
+    >
+      <div className="absolute inset-0 animate-fade bg-black/50 backdrop-blur-[2px]" onClick={onClose} />
+      <div
+        role="dialog"
+        aria-modal="true"
+        className={cx(
+          'relative flex w-full animate-pop flex-col overflow-y-auto border border-white/10 bg-elevated p-5 shadow-2xl',
+          isMobileSheet
+            ? 'max-h-[88dvh] max-w-[560px] rounded-t-2xl pb-[calc(1.25rem+env(safe-area-inset-bottom))]'
+            : 'max-h-[88dvh] rounded-t-2xl sm:h-full sm:max-h-none sm:max-w-[440px] sm:rounded-l-2xl sm:rounded-tr-none sm:border-y-0 sm:border-r-0',
+          className
+        )}
+      >
+        <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-white/15 sm:hidden" aria-hidden="true" />
+        <div className="mb-4 flex items-start justify-between gap-4 border-b border-white/[0.07] pb-3">
+          <div className="min-w-0">
+            {subtitle && <div className="mb-0.5 text-[11px] font-medium text-[#7C9A92]">{subtitle}</div>}
+            <h3 className="text-base font-semibold text-white">{title}</h3>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label={tx('Đóng', 'Close', '閉じる')}
+            className="shrink-0 rounded-lg p-1.5 text-zinc-500 transition hover:bg-white/5 hover:text-white"
+          >
+            <X className="size-4" />
+          </button>
+        </div>
+        <div className="flex-1">{children}</div>
+      </div>
+    </div>
+  );
+
+  return typeof document !== 'undefined' ? createPortal(drawerContent, document.body) : drawerContent;
 }
 
 /* ── Skeletons & Disclaimer ─────────────────────────────── */

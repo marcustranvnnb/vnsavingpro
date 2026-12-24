@@ -2,6 +2,8 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowRight, Cloud, Landmark, Pencil, RefreshCw, Save, Sparkles, Wallet } from 'lucide-react';
 import { AdaptiveGrid } from './AdaptiveLayout.jsx';
 import { Badge, Button, Card, CardHeader, Modal, Progress, cx } from './ui.jsx';
+import { BreathingWaveHero } from './BreathingWaveHero.jsx';
+import { HumanGreetingBar } from './HumanGreetingBar.jsx';
 import { useAuth } from '../contexts/AuthContext.jsx';
 import { useI18n } from '../i18n/index.jsx';
 import { href, useToast } from '../state.jsx';
@@ -131,9 +133,9 @@ export function UnifiedNetWorthCard({ compact: isCompact = false, className }) {
       if (token) {
         await pullWealthState(token, { isDemo: isDemoSession });
         await pushWealthState(token, { isDemo: isDemoSession });
-        notify(tx('Đã đồng bộ toàn bộ tài sản 360° với Cloud!', 'Synced 360° wealth assets with Cloud!', '360°資産をクラウド同期しました！'));
+        notify(tx('Đã đồng bộ — mọi con sóng đều khớp.', 'Synced — every wave is up to date.', '同期完了 — すべての波が一致しました。'));
       } else {
-        notify(tx('Đã làm mới số liệu tài sản 360° cục bộ!', 'Refreshed local 360° wealth metrics!', 'ローカル360°資産データを更新しました！'));
+        notify(tx('Đã đồng bộ cục bộ — số liệu 360° đã mới nhất.', 'Refreshed local 360° wealth metrics.', 'ローカル360°資産を更新しました。'));
       }
       setRev((r) => r + 1);
     } catch {
@@ -208,7 +210,9 @@ export function UnifiedNetWorthCard({ compact: isCompact = false, className }) {
         }
       />
 
-      <div className="mt-3 space-y-2">
+      <div className="mt-3 space-y-3">
+        {!isCompact && <HumanGreetingBar compact />}
+        <BreathingWaveHero compact={isCompact} totalVnd={summary.totalLiquidWealthVnd} />
         <Progress value={summary.healthScore} tone={summary.healthScore >= 75 ? 'emerald' : 'indigo'} />
         {summary.totalLiquidWealthVnd > 0 && (
           <div className="flex items-center justify-between text-[11px] tabular-nums text-zinc-400">

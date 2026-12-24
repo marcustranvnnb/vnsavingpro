@@ -1,4 +1,10 @@
-# VnSavingPro — Architecture & Technical Reference (v2.7.0.0 Living Wealth OS · 2.5D Sky Island Assets · 8 Growth Stages · Core-Linked Houses Lv.1–5 · 3D Miu Vang · Demo)
+# VnSavingPro — Architecture & Technical Reference (v2.8.0.0 Living Wealth OS · Nhịp Thở Của Biển Dual Theme · BreathingWaveHero · Drawer Primitive · 2.5D Sky Island)
+
+## 0. Theme & Design System ("Nhịp Thở Của Biển" — v2.8.0.0)
+
+- **`ThemeContext` (`src/contexts/ThemeContext.jsx`)**: Manages `theme` (`sea-light` default | `sea-dark`) and `motion` (`auto` | `on` | `off`), persisted in encrypted `UI_PREFS_STATE` (`src/utils/cryptoStorage.js`). Sets `data-theme` and `data-motion` attributes on `<html>` and respects `prefers-reduced-motion`.
+- **Sea-Breath Tokens (`src/index.css`)**: `--sea-canvas`, `--sea-surface`, `--sea-elevated`, `--sea-primary` (`#4F7F78`), `--sea-wave-mid` (`#7C9A92`), `--sea-wave-soft` (`#A7C4BC`), `--sea-coral` (`#F2705E`). Includes high-contrast `html[data-theme="sea-light"]` overrides so all 18 pages render cohesively without contrast regressions.
+- **Reusable Wave & Humanize Primitives**: `src/components/BreathingWaveHero.jsx` (single rAF 6-second breathing 24-month wave chart), `src/components/HumanGreetingBar.jsx` (local-time greeting + single ≤14d passbook nudge), `src/components/WaveCrestProgress.jsx` (`WaveCrestProgress` & `PassbookWaveFill`), and `Drawer` exported from `src/components/ui.jsx`.
 
 ## 1. High-Level Architecture
 

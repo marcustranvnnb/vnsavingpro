@@ -30,6 +30,7 @@ const ALLOWED_KEYS = new Set([
   'STREAK_STATE',
   'QUEST_STATE',
   'BANK_ASSETS_OVERRIDES_STATE',
+  'UI_PREFS_STATE',
 ]);
 
 const ALLOWED_BANKS = new Set(['cake', 'tnex', 'timo', 'liobank']);
@@ -779,6 +780,16 @@ export function validateBySchema(key, raw) {
         overrides,
         customAssets,
         lastRefreshedAt: sanitizeText(raw.lastRefreshedAt || '', 40),
+      };
+    }
+
+    case 'UI_PREFS_STATE': {
+      if (!isPlainObject(raw)) return null;
+      const validThemes = new Set(['sea-light', 'sea-dark']);
+      const validMotions = new Set(['auto', 'on', 'off']);
+      return {
+        theme: validThemes.has(raw.theme) ? raw.theme : 'sea-light',
+        motion: validMotions.has(raw.motion) ? raw.motion : 'auto',
       };
     }
 

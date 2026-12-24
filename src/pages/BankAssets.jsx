@@ -32,6 +32,7 @@ import {
   Wrench,
 } from 'lucide-react';
 import { NewsletterSubscribeCard } from '../components/NewsletterSubscribeCard.jsx';
+import { WaveCrestProgress } from '../components/WaveCrestProgress.jsx';
 import { useI18n } from '../i18n/index.jsx';
 import { navigate, useToast } from '../state.jsx';
 import { saveToolRestoreState } from '../utils/apiClient.js';
@@ -53,6 +54,7 @@ import {
   Card,
   CardHeader,
   Chip,
+  Drawer,
   Modal,
   PageHeader,
   Progress,
@@ -150,6 +152,7 @@ export default function BankAssets() {
 
   const [userState, setUserState] = useState(loadAssetOverridesState);
   const [refreshing, setRefreshing] = useState(false);
+  const [ripplingId, setRipplingId] = useState('');
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState(null);
   const [editForm, setEditForm] = useState({
@@ -308,7 +311,9 @@ export default function BankAssets() {
     }
 
     setEditModalOpen(false);
-    notify(tx('Đã cập nhật thông tin tài sản!', 'Updated asset details!', '資産情報を更新しました！'));
+    setRipplingId(editingItem.id);
+    setTimeout(() => setRipplingId(''), 700);
+    notify(tx('Xong rồi! Con sóng này đã được cập nhật.', 'Done! This asset wave has been updated.', '完了！この資産の波を更新しました。'));
   };
 
   const handleResetAssetOverride = (item) => {
@@ -995,6 +1000,21 @@ export default function BankAssets() {
                             </span>
                           )}
                         </div>
+                        {stageMeta && (
+                          <div className="mt-2 max-w-[200px]">
+                            <div className="mb-0.5 flex items-center justify-between text-[11px] text-zinc-400">
+                              <span>{stageMeta[lang] || stageMeta.vi}</span>
+                              <span className="tabular-nums">
+                                {item.userStage === 'BIDDING' ? '100%' : item.userStage === 'INSPECTED' ? '66%' : item.userStage === 'SKIPPED' ? '0%' : '33%'}
+                              </span>
+                            </div>
+                            <WaveCrestProgress
+                              pct={item.userStage === 'BIDDING' ? 100 : item.userStage === 'INSPECTED' ? 66 : item.userStage === 'SKIPPED' ? 0 : 33}
+                              rippling={ripplingId === item.id}
+                              tone={item.userStage === 'SKIPPED' ? 'coral' : 'teal'}
+                            />
+                          </div>
+                        )}
                       </div>
                       <div className="flex shrink-0 flex-wrap items-center gap-1.5">
                         <Button
@@ -1092,6 +1112,22 @@ export default function BankAssets() {
                     <h3 className={`line-clamp-2 text-sm font-semibold leading-snug ${isClosed ? 'text-zinc-300' : 'text-white'}`}>
                       {item.title}
                     </h3>
+
+                    {stageMeta && (
+                      <div className="space-y-0.5">
+                        <div className="flex items-center justify-between text-[11px] text-zinc-400">
+                          <span>{stageMeta[lang] || stageMeta.vi}</span>
+                          <span className="tabular-nums">
+                            {item.userStage === 'BIDDING' ? '100%' : item.userStage === 'INSPECTED' ? '66%' : item.userStage === 'SKIPPED' ? '0%' : '33%'}
+                          </span>
+                        </div>
+                        <WaveCrestProgress
+                          pct={item.userStage === 'BIDDING' ? 100 : item.userStage === 'INSPECTED' ? 66 : item.userStage === 'SKIPPED' ? 0 : 33}
+                          rippling={ripplingId === item.id}
+                          tone={item.userStage === 'SKIPPED' ? 'coral' : 'teal'}
+                        />
+                      </div>
+                    )}
 
                     {item.note && (
                       <div className="flex items-start gap-1.5 rounded-lg border border-amber-400/25 bg-amber-500/[0.06] px-2.5 py-1.5 text-[11px] text-amber-100">
@@ -1501,10 +1537,11 @@ export default function BankAssets() {
         </div>
       </Modal>
 
-      {/* Add / Update Asset Modal (Private Client-Side Encrypted Watchlist & Overrides — Zero UGC) */}
-      <Modal
+      {/* Add / Update Asset Drawer (Private Client-Side Encrypted Watchlist & Overrides — Zero UGC) */}
+      <Drawer
         open={editModalOpen}
         onClose={() => setEditModalOpen(false)}
+        subtitle={tx('Riêng tư · Mã hóa cục bộ', 'Private · Local Encrypted', '非公開・端末内暗号化')}
         title={
           editingItem
             ? tx('Cập nhật thông tin Tài sản', 'Update Tracked Asset', '資産情報を更新')
@@ -1684,7 +1721,7 @@ export default function BankAssets() {
             </div>
           </div>
         </form>
-      </Modal>
+      </Drawer>
     </div>
   );
 }

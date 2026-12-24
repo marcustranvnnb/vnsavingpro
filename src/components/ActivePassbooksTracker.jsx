@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Calendar, CheckCircle2, Clock, Download, Pencil, Plus, RefreshCw, RotateCw, Save, ShieldCheck, Sparkles, Trash2 } from 'lucide-react';
 import { AdaptiveGrid } from './AdaptiveLayout.jsx';
 import { Badge, BankMark, Button, Card, CardHeader, Chip, Progress, cx } from './ui.jsx';
+import { PassbookWaveFill } from './WaveCrestProgress.jsx';
 import { emitAssetsUpdated } from './UnifiedNetWorthCard.jsx';
 import { useI18n } from '../i18n/index.jsx';
 import { useRates, useToast } from '../state.jsx';
@@ -513,15 +514,19 @@ export function ActivePassbooksTracker() {
                 <div
                   key={pb.id}
                   className={cx(
-                    'rounded-xl border p-4 space-y-3',
+                    'relative overflow-hidden rounded-2xl border p-4 space-y-3',
                     pb.status === 'maturing_soon'
-                      ? 'border-amber-400/35 bg-amber-500/[0.05]'
+                      ? 'border-[#F2705E]/35 bg-[#F2705E]/[0.04]'
                       : pb.status === 'matured'
-                        ? 'border-emerald-400/35 bg-emerald-500/[0.05]'
+                        ? 'border-[#4F7F78]/35 bg-[#4F7F78]/[0.05]'
                         : 'border-white/[0.07] bg-white/[0.02]'
                   )}
                 >
-                  <div className="flex items-start justify-between gap-2">
+                  <PassbookWaveFill
+                    progressPct={pb.progressPct}
+                    isSoon={pb.status === 'maturing_soon'}
+                  />
+                  <div className="relative z-10 flex items-start justify-between gap-2">
                     <div className="flex items-center gap-2.5 min-w-0">
                       <BankMark bank={bankObj} size="sm" />
                       <div className="min-w-0">
@@ -574,14 +579,16 @@ export function ActivePassbooksTracker() {
                     </div>
                   </div>
 
-                  <div className="flex items-baseline justify-between text-xs tabular-nums">
+                  <div className="relative z-10 flex items-baseline justify-between text-xs tabular-nums">
                     <span className="font-semibold text-white">{vnd(pb.principal, lang)}</span>
                     <span className="text-emerald-300">
                       +{vnd(pb.accruedInterestToday, lang)} / {vnd(pb.expectedMaturityInterest, lang)}
                     </span>
                   </div>
 
-                  <Progress value={pb.progressPct} tone={pb.status === 'matured' ? 'emerald' : 'indigo'} />
+                  <div className="relative z-10">
+                    <Progress value={pb.progressPct} tone={pb.status === 'maturing_soon' ? 'coral' : pb.status === 'matured' ? 'emerald' : 'indigo'} />
+                  </div>
 
                   <div className="flex items-center justify-between text-[11px] text-zinc-500">
                     <span>{tx('Mở:', 'Open:', '預入：')} {pb.openDate}</span>

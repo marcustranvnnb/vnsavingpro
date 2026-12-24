@@ -14,11 +14,14 @@ import {
   LogIn,
   LogOut,
   MonitorSmartphone,
+  Moon,
   RotateCcw,
   Scale,
   ShieldCheck,
   Sparkles,
+  Sun,
   User,
+  Waves,
 } from 'lucide-react';
 import {
   APP_VERSION,
@@ -30,11 +33,59 @@ import {
 import { SUPPORTED_LANGS, useI18n } from '../i18n/index.jsx';
 import { DISPLAY_MODES, useDisplayMode } from '../layout/DisplayModeContext.jsx';
 import { useAuth } from '../contexts/AuthContext.jsx';
+import { useTheme } from '../contexts/ThemeContext.jsx';
 import { href, navigate, useRates, useToast } from '../state.jsx';
 import { pct } from '../utils/format.js';
 import { PageContainer } from './AdaptiveLayout.jsx';
 import { LuckyCatHeaderButton } from './LuckyCatMascot.jsx';
 import { Badge, Button, Modal, cx } from './ui.jsx';
+
+export function SeaThemeControls({ compact = false }) {
+  const { theme, toggleTheme, motionEnabled, toggleMotion } = useTheme();
+  const { tx } = useI18n();
+  const isLight = theme === 'sea-light';
+
+  return (
+    <div className="inline-flex shrink-0 items-center gap-1">
+      <button
+        type="button"
+        onClick={toggleTheme}
+        title={
+          isLight
+            ? tx('Chuyển sang Biển Đêm (Sea Dark)', 'Switch to Sea Dark', 'シー・ダークへ切替')
+            : tx('Chuyển sang Nhịp Thở Sáng (Sea Light)', 'Switch to Sea Light', 'シー・ライトへ切替')
+        }
+        aria-label={isLight ? tx('Bật nền tối', 'Enable dark theme', 'ダークモード') : tx('Bật nền sáng', 'Enable light theme', 'ライトモード')}
+        className="inline-flex h-8 items-center gap-1 rounded-xl border border-white/10 bg-white/[0.04] px-2 text-xs font-medium text-zinc-200 transition hover:bg-white/[0.08]"
+      >
+        {isLight ? <Moon className="size-3.5 text-[#4F7F78]" /> : <Sun className="size-3.5 text-amber-300" />}
+        {!compact && <span>{isLight ? tx('Đêm', 'Dark', '夜') : tx('Sáng', 'Light', '昼')}</span>}
+      </button>
+      {!compact && (
+        <button
+          type="button"
+          onClick={toggleMotion}
+          aria-pressed={motionEnabled}
+          title={
+            motionEnabled
+              ? tx('Đang bật nhịp thở sóng (bấm để tắt)', 'Breathing wave motion ON (click to pause)', '波アニメーションON')
+              : tx('Đang tắt chuyển động (bấm để bật)', 'Motion OFF (click to enable)', 'アニメーションOFF')
+          }
+          aria-label={tx('Bật/tắt chuyển động sóng', 'Toggle wave motion', '波アニメーション切替')}
+          className={cx(
+            'inline-flex h-8 items-center gap-1 rounded-xl border px-2 text-xs font-medium transition',
+            motionEnabled
+              ? 'border-[#4F7F78]/35 bg-[#4F7F78]/12 text-[#3D6660]'
+              : 'border-white/10 bg-white/[0.04] text-zinc-400 hover:bg-white/[0.08]'
+          )}
+        >
+          <Waves className="size-3.5" />
+          <span className="hidden xl:inline">{motionEnabled ? tx('Sóng', 'Wave', '波') : tx('Tĩnh', 'Still', '静')}</span>
+        </button>
+      )}
+    </div>
+  );
+}
 
 export function LanguageSwitcher({ compact = false, className }) {
   const { lang, setLang, tx } = useI18n();
@@ -472,13 +523,13 @@ function renderFeaturedNavLink({ t, route, topRateLabel, compact = false }) {
           'inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl font-semibold transition-all',
           compact ? 'px-2.5 py-1 text-xs' : 'px-3 py-1.5 text-[13px] lg:text-sm',
           active
-            ? 'bg-gradient-to-r from-indigo-500 to-violet-500 text-white shadow-[0_6px_22px_-6px_rgba(99,102,241,0.85)]'
-            : 'bg-gradient-to-r from-indigo-500/20 to-violet-500/15 text-indigo-100 ring-1 ring-inset ring-indigo-400/35 hover:from-indigo-500/30 hover:to-violet-500/25 hover:text-white'
+            ? 'btn-sea-primary bg-[#4F7F78] text-white shadow-sm'
+            : 'bg-[#4F7F78]/15 text-[#3D6660] ring-1 ring-inset ring-[#4F7F78]/35 hover:bg-[#4F7F78]/25'
         )}
       >
-        <t.icon className={cx('shrink-0', compact ? 'size-3.5' : 'size-3.5 text-indigo-200')} />
+        <t.icon className={cx('shrink-0', compact ? 'size-3.5' : 'size-3.5')} />
         <span>{t.short}</span>
-        <span className={cx('size-1.5 rounded-full', active ? 'bg-white' : 'bg-emerald-400')} aria-hidden="true" />
+        <span className={cx('size-1.5 rounded-full', active ? 'bg-white' : 'bg-[#4F7F78]')} aria-hidden="true" />
       </a>
     );
   }
@@ -579,6 +630,7 @@ export function TopNav({ route, onOpenData, onOpenAuth, onOpenOnboarding }) {
             {!isCoverScreen && <VersionBadge compact />}
           </div>
           <div className="flex shrink-0 items-center gap-1.5">
+            <SeaThemeControls compact />
             <LuckyCatHeaderButton compact />
             <LanguageSwitcher compact />
             <UserMenu onOpenAuth={onOpenAuth} onOpenData={onOpenData} onOpenOnboarding={onOpenOnboarding} compact />
@@ -668,6 +720,7 @@ export function TopNav({ route, onOpenData, onOpenAuth, onOpenOnboarding }) {
             </nav>
           </div>
           <div className="flex shrink-0 items-center gap-1.5">
+            <SeaThemeControls compact />
             <LuckyCatHeaderButton compact />
             <LanguageSwitcher compact />
             <UserMenu onOpenAuth={onOpenAuth} onOpenData={onOpenData} onOpenOnboarding={onOpenOnboarding} compact />
@@ -698,6 +751,7 @@ export function TopNav({ route, onOpenData, onOpenAuth, onOpenOnboarding }) {
           />
         </div>
         <div className="flex shrink-0 items-center gap-2">
+          <SeaThemeControls />
           <LuckyCatHeaderButton />
           <LanguageSwitcher compact />
           <UserMenu onOpenAuth={onOpenAuth} onOpenData={onOpenData} onOpenOnboarding={onOpenOnboarding} />
@@ -769,6 +823,12 @@ export function MobileTabBar({ route, onOpenData, onOpenAuth, onOpenOnboarding }
       </nav>
       <Modal open={sheet} onClose={() => setSheet(false)} title={tx('Công cụ & Tài khoản', 'Tools & Account', 'ツール・アカウント')}>
         <div className="space-y-4">
+          <div className="flex items-center justify-between gap-2 rounded-xl border border-white/[0.06] bg-white/[0.02] px-3 py-2">
+            <span className="text-xs font-medium text-zinc-400">
+              {tx('Giao diện & Nhịp sóng', 'Theme & Wave Motion', 'テーマ・波アニメーション')}
+            </span>
+            <SeaThemeControls />
+          </div>
           <div className="grid grid-cols-3 gap-2">
             {quickLinks.map((q) => (
               <a

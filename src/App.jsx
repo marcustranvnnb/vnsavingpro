@@ -2,6 +2,7 @@ import React, { Component, Suspense, lazy, useCallback, useEffect, useState } fr
 import { RotateCcw, ShieldAlert } from 'lucide-react';
 import { AppProvider, href, navigate, useRoute } from './state.jsx';
 import { AuthProvider, useAuth } from './contexts/AuthContext.jsx';
+import { ThemeProvider } from './contexts/ThemeContext.jsx';
 import { I18nProvider, LANG_STORAGE_KEY } from './i18n/index.jsx';
 import { DisplayModeProvider, useDisplayMode } from './layout/DisplayModeContext.jsx';
 import { cryptoStorage } from './utils/cryptoStorage.js';
@@ -270,15 +271,17 @@ class AppErrorBoundary extends Component {
 export default function App() {
   return (
     <AppErrorBoundary>
-      <I18nProvider>
-        <DisplayModeProvider>
-          <AppProvider>
-            <AuthProvider>
-              <Shell />
-            </AuthProvider>
-          </AppProvider>
-        </DisplayModeProvider>
-      </I18nProvider>
+      <ThemeProvider>
+        <I18nProvider>
+          <DisplayModeProvider>
+            <AppProvider>
+              <AuthProvider>
+                <Shell />
+              </AuthProvider>
+            </AppProvider>
+          </DisplayModeProvider>
+        </I18nProvider>
+      </ThemeProvider>
     </AppErrorBoundary>
   );
 }

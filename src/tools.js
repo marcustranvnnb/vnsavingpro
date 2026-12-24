@@ -24,6 +24,16 @@ export const APP_VERSION_LABEL = versionInfo.label;
 
 export const VERSION_HIGHLIGHTS = [
   {
+    version: 'v2.8.0.0',
+    date: '24/12/2026',
+    title: 'Hệ Thống Giao Diện "Nhịp Thở Của Biển" (Sea Light & Sea Dark) + Ngăn Drawer & Lời Chào Thân Thiện',
+    items: [
+      'Ra mắt hệ thống theme đôi "Nhịp Thở Của Biển" (Sea Light dịu mắt mặc định #F4F7F6 / #4F7F78 & Biển Đêm Sea Dark #0A1618) kèm công tắc Sáng/Đêm và Bật/Tắt chuyển động sóng ngay trên Header & menu Mobile (lưu mã hóa UI_PREFS_STATE).',
+      'Bổ sung 3 component mới tái sử dụng: BreathingWaveHero (24 thanh tháng tạo dáng sóng thở nhịp 6 giây lấy từ dữ liệu thực), HumanGreetingBar (lời chào theo khung giờ + nhắc nhẹ duy nhất cho sổ sắp đáo hạn ≤14 ngày) và WaveCrestProgress / PassbookWaveFill.',
+      'Nâng cấp primitive Drawer (ngăn trượt bên phải trên Desktop / Bottom Sheet trên Mobile) áp dụng cho Thêm/Cập nhật tài sản trên /assets kèm hiệu ứng gợn sóng và thông báo thân thiện, giữ nguyên 10/12 Vercel Functions & Zero UGC.',
+    ],
+  },
+  {
     version: 'v2.7.5.0',
     date: '24/12/2026',
     title: 'Redesign Quản Lý & Cập Nhật Tài Sản Toàn Diện (/assets · /profile · /fx · /garden)',

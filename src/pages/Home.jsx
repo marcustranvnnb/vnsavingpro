@@ -45,6 +45,8 @@ import { computeListingAge } from '../utils/assetBridge.js';
 import { compact, chip, fmt, pct } from '../utils/format.js';
 import { HouseholdModeSwitch } from '../components/HouseholdModeSwitch.jsx';
 import { NewsletterSubscribeCard } from '../components/NewsletterSubscribeCard.jsx';
+import { BreathingWaveHero } from '../components/BreathingWaveHero.jsx';
+import { HumanGreetingBar } from '../components/HumanGreetingBar.jsx';
 import { AdaptiveGrid, DualPaneSection, PageContainer } from '../components/AdaptiveLayout.jsx';
 import { LuckyCatFortuneModal, LuckyCatTipCard } from '../components/LuckyCatMascot.jsx';
 import { useDisplayMode } from '../layout/DisplayModeContext.jsx';
@@ -604,6 +606,12 @@ export default function Home({ onOpenAuth, onOpenData, onOpenOnboarding }) {
           />
         </PageContainer>
       </section>
+
+      {/* Nhịp Thở Của Biển — Humanized Greeting & Breathing Wave Strip */}
+      <PageContainer as="section" className="space-y-4 pt-6">
+        <HumanGreetingBar />
+        <BreathingWaveHero compact />
+      </PageContainer>
 
       {/* Lucky Fortune Cat Companion Welcome */}
       <PageContainer as="section" className="pt-8">
