@@ -4,7 +4,9 @@ import {
   ArrowLeftRight,
   ArrowUpRight,
   BellRing,
+  Check,
   Globe2,
+  Pencil,
   Plus,
   RefreshCw,
   Search,
@@ -12,10 +14,12 @@ import {
   Sparkles,
   Trash2,
   TrendingUp,
+  X,
 } from 'lucide-react';
 import { AdaptiveGrid, WorkspaceSplit } from '../components/AdaptiveLayout.jsx';
 import { FeedbackWidget } from '../components/FeedbackWidget.jsx';
 import { SavePlanPromptCard } from '../components/SavePlanPromptCard.jsx';
+import { emitAssetsUpdated } from '../components/UnifiedNetWorthCard.jsx';
 import {
   Badge,
   Button,
@@ -138,6 +142,10 @@ export default function FxManager() {
   const [newCode, setNewCode] = useState('USD');
   const [newAmount, setNewAmount] = useState(1000);
   const [newNote, setNewNote] = useState('');
+  const [editingIdx, setEditingIdx] = useState(null);
+  const [editCode, setEditCode] = useState('USD');
+  const [editAmount, setEditAmount] = useState(0);
+  const [editNote, setEditNote] = useState('');
   const [newAlertCode, setNewAlertCode] = useState('USD');
   const [newAlertTarget, setNewAlertTarget] = useState(26000);
   const [newAlertDir, setNewAlertDir] = useState('above');
@@ -169,6 +177,7 @@ export default function FxManager() {
 
   useEffect(() => {
     saveFxState(formState);
+    emitAssetsUpdated();
   }, [formState]);
 
   const currencyOptions = useMemo(() => {
@@ -247,13 +256,57 @@ export default function FxManager() {
       ],
     }));
     setNewNote('');
+    notify(tx(`Đã thêm ${formatFxNumber(amt, newCode, lang)} ${newCode} vào danh mục`, `Added ${formatFxNumber(amt, newCode, lang)} ${newCode} to holdings`, `${newCode} を保有資産に追加しました`));
+  };
+
+  const handleStartEditHolding = (idx, h) => {
+    setEditingIdx(idx);
+    setEditCode(h.code || 'USD');
+    setEditAmount(Number(h.amount) || 0);
+    setEditNote(h.note || '');
+  };
+
+  const handleSaveEditHolding = (idx) => {
+    const amt = Number(editAmount) || 0;
+    if (amt <= 0) return;
+    setFormState((prev) => ({
+      ...prev,
+      holdings: prev.holdings.map((item, i) =>
+        i === idx ? { code: editCode, amount: amt, note: editNote.trim().slice(0, 60) } : item
+      ),
+    }));
+    setEditingIdx(null);
+    notify(tx('Đã cập nhật khoản tài sản ngoại tệ!', 'Updated FX holding asset!', '外貨資産を更新しました！'));
+  };
+
+  const handleClearDummyHoldings = () => {
+    setFormState((prev) => ({
+      ...prev,
+      holdings: prev.holdings.filter((h) => !String(h.note || '').includes('[Mẫu Bot')),
+    }));
+    notify(tx('Đã xóa các dòng mẫu Bot tham khảo', 'Cleared bot sample holdings', 'サンプルデータを削除しました'));
   };
 
   const handleRemoveHolding = (idx) => {
+    if (editingIdx === idx) setEditingIdx(null);
     setFormState((prev) => ({
       ...prev,
       holdings: prev.holdings.filter((_, i) => i !== idx),
     }));
+  };
+
+  const handleRemoveAlert = (code) => {
+    setFormState((prev) => ({
+      ...prev,
+      targetRates: (prev.targetRates || []).filter((t) => t.code !== code),
+    }));
+    notify(tx(`Đã xóa mốc theo dõi ${code}`, `Removed ${code} alert`, `${code} の監視を削除しました`));
+  };
+
+  const handleQuickPickCurrency = (code) => {
+    setNewCode(code);
+    setNewAmount(code === 'JPY' || code === 'KRW' ? 100000 : 1000);
+    notify(tx(`Đã chọn ${code} vào ô thêm tài sản bên trái`, `Selected ${code} in Add Holding form`, `${code} を追加フォームに設定しました`));
   };
 
   const handleAddAlert = (e) => {
@@ -385,39 +438,110 @@ export default function FxManager() {
                 </h3>
                 <div className="flex items-center gap-1.5">
                   {formState.holdings.some((h) => String(h.note || '').includes('[Mẫu Bot')) && (
-                    <Badge tone="neutral">🤖 {tx('Có dòng mẫu', 'Includes Dummy', 'サンプル含む')}</Badge>
+                    <button
+                      type="button"
+                      onClick={handleClearDummyHoldings}
+                      className="rounded-md bg-white/[0.04] px-2 py-0.5 text-[10px] font-medium text-amber-300 ring-1 ring-inset ring-amber-400/25 transition hover:bg-amber-500/15"
+                    >
+                      🤖 {tx('Xóa mẫu', 'Clear Dummy', '見本削除')}
+                    </button>
                   )}
                   <Badge tone="neutral">{formState.holdings.length}</Badge>
                 </div>
               </div>
 
               <div className="mt-3 space-y-2">
-                {formState.holdings.map((h, idx) => (
-                  <div
-                    key={`${h.code}-${idx}`}
-                    className="flex items-center justify-between gap-2 rounded-xl border border-white/[0.07] bg-white/[0.02] px-3 py-2 text-xs"
-                  >
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-2">
-                        <span className="rounded bg-indigo-500/20 px-1.5 py-0.5 font-mono font-semibold text-indigo-200">
-                          {h.code}
-                        </span>
-                        <span className="truncate font-semibold tabular-nums text-white">
-                          {formatFxNumber(h.amount, h.code, lang)}
-                        </span>
-                      </div>
-                      {h.note && <p className="mt-0.5 truncate text-[11px] text-zinc-500">{h.note}</p>}
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => handleRemoveHolding(idx)}
-                      className="rounded-lg p-1.5 text-zinc-500 transition hover:bg-red-500/15 hover:text-red-300"
-                      aria-label={tx('Xoá khoản nắm giữ', 'Remove holding', '削除')}
+                {formState.holdings.map((h, idx) =>
+                  editingIdx === idx ? (
+                    <div
+                      key={`edit-${idx}`}
+                      className="space-y-2 rounded-xl border border-emerald-400/35 bg-emerald-500/[0.06] p-2.5 text-xs"
                     >
-                      <Trash2 className="size-3.5" />
-                    </button>
-                  </div>
-                ))}
+                      <div className="grid grid-cols-2 gap-2">
+                        <select
+                          value={editCode}
+                          onChange={(e) => setEditCode(e.target.value)}
+                          className="select h-8 rounded-lg border border-white/10 bg-canvas/80 px-2 text-xs text-white"
+                        >
+                          {currencyOptions.map((c) => (
+                            <option key={c} value={c}>
+                              {c}
+                            </option>
+                          ))}
+                        </select>
+                        <NumberInput
+                          value={editAmount}
+                          onChange={setEditAmount}
+                          max={100_000_000_000}
+                          className="h-8"
+                          ariaLabel={tx('Cập nhật số lượng', 'Update amount', '数量を更新')}
+                        />
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <input
+                          type="text"
+                          value={editNote}
+                          onChange={(e) => setEditNote(e.target.value)}
+                          maxLength={60}
+                          placeholder={tx('Ghi chú...', 'Note...', 'メモ...')}
+                          className="h-8 min-w-0 flex-1 rounded-lg border border-white/10 bg-canvas/80 px-2.5 text-xs text-white"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => handleSaveEditHolding(idx)}
+                          className="inline-flex size-8 items-center justify-center rounded-lg bg-emerald-500/25 text-emerald-200 hover:bg-emerald-500/40"
+                          title={tx('Lưu cập nhật', 'Save', '保存')}
+                        >
+                          <Check className="size-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setEditingIdx(null)}
+                          className="inline-flex size-8 items-center justify-center rounded-lg bg-white/[0.06] text-zinc-400 hover:text-white"
+                          title={tx('Hủy', 'Cancel', 'キャンセル')}
+                        >
+                          <X className="size-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div
+                      key={`${h.code}-${idx}`}
+                      className="flex items-center justify-between gap-2 rounded-xl border border-white/[0.07] bg-white/[0.02] px-3 py-2 text-xs transition hover:border-white/15"
+                    >
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-2">
+                          <span className="rounded bg-indigo-500/20 px-1.5 py-0.5 font-mono font-semibold text-indigo-200">
+                            {h.code}
+                          </span>
+                          <span className="truncate font-semibold tabular-nums text-white">
+                            {formatFxNumber(h.amount, h.code, lang)}
+                          </span>
+                        </div>
+                        {h.note && <p className="mt-0.5 truncate text-[11px] text-zinc-500">{h.note}</p>}
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => handleStartEditHolding(idx, h)}
+                          className="rounded-lg p-1.5 text-emerald-300/80 transition hover:bg-emerald-500/15 hover:text-emerald-200"
+                          title={tx('Cập nhật khoản nắm giữ', 'Edit holding', '編集')}
+                          aria-label={tx('Cập nhật khoản nắm giữ', 'Edit holding', '編集')}
+                        >
+                          <Pencil className="size-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveHolding(idx)}
+                          className="rounded-lg p-1.5 text-zinc-500 transition hover:bg-red-500/15 hover:text-red-300"
+                          aria-label={tx('Xoá khoản nắm giữ', 'Remove holding', '削除')}
+                        >
+                          <Trash2 className="size-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  )
+                )}
               </div>
 
               <form onSubmit={handleAddHolding} className="mt-3 space-y-2 rounded-xl border border-white/[0.06] bg-black/20 p-3">
@@ -623,14 +747,24 @@ export default function FxManager() {
                           {tx('Hiện tại:', 'Live:', '現在：')} {fmt(a.currentRate)} ₫ · {tx('Mục tiêu:', 'Target:', '目標：')} {fmt(a.targetRate)} ₫
                         </p>
                       </div>
-                      <span
-                        className={cx(
-                          'text-xs font-semibold tabular-nums',
-                          a.status === 'reached' ? 'text-emerald-300' : 'text-zinc-400'
-                        )}
-                      >
-                        {a.gapPct > 0 ? `+${a.gapPct}%` : `${a.gapPct}%`}
-                      </span>
+                      <div className="flex items-center gap-2">
+                        <span
+                          className={cx(
+                            'text-xs font-semibold tabular-nums',
+                            a.status === 'reached' ? 'text-emerald-300' : 'text-zinc-400'
+                          )}
+                        >
+                          {a.gapPct > 0 ? `+${a.gapPct}%` : `${a.gapPct}%`}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveAlert(a.code)}
+                          className="rounded-lg p-1 text-zinc-500 transition hover:bg-red-500/15 hover:text-red-300"
+                          aria-label={tx('Xóa mốc cảnh báo', 'Remove alert', '削除')}
+                        >
+                          <Trash2 className="size-3.5" />
+                        </button>
+                      </div>
                     </div>
                   ))}
                 </div>
@@ -737,6 +871,7 @@ export default function FxManager() {
                     tx('Mua chuyển khoản', 'Transfer Buy', '電信買'),
                     tx('Bán ra', 'Bank Sell', '売却'),
                     tx('Spread', 'Spread', 'スプレッド'),
+                    tx('Thao tác', 'Action', '操作'),
                   ]}
                 >
                   {filteredTableRows.map((c) => (
@@ -754,6 +889,15 @@ export default function FxManager() {
                       <td className="px-3 py-2.5 text-right font-medium text-emerald-300 sm:px-4">{fmt(c.transfer)}</td>
                       <td className="px-3 py-2.5 text-right font-medium text-white sm:px-4">{fmt(c.sell)}</td>
                       <td className="px-3 py-2.5 text-right text-zinc-400 sm:px-4">{c.spreadPct}%</td>
+                      <td className="px-3 py-2.5 text-right sm:px-4">
+                        <button
+                          type="button"
+                          onClick={() => handleQuickPickCurrency(c.code)}
+                          className="inline-flex items-center gap-1 rounded-lg bg-indigo-500/15 px-2 py-1 text-[11px] font-medium text-indigo-200 ring-1 ring-inset ring-indigo-400/25 transition hover:bg-indigo-500/30 hover:text-white"
+                        >
+                          <Plus className="size-3" /> {tx('Chọn', 'Pick', '追加')}
+                        </button>
+                      </td>
                     </tr>
                   ))}
                 </Table>

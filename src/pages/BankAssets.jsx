@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import {
   ArchiveX,
+  Bookmark,
   Building2,
   Calculator,
   Calendar,
@@ -13,13 +14,21 @@ import {
   FileText,
   Filter,
   Landmark,
+  LayoutGrid,
+  List,
   MapPin,
+  Pencil,
+  Plus,
+  RefreshCw,
   RotateCcw,
+  Save,
   Scale,
   Search,
   ShieldAlert,
   Sparkles,
+  StickyNote,
   Target,
+  Trash2,
   Wrench,
 } from 'lucide-react';
 import { NewsletterSubscribeCard } from '../components/NewsletterSubscribeCard.jsx';
@@ -33,9 +42,24 @@ import {
   computeListingAge,
   LAW_37_2024_CHECKLIST_ITEMS,
 } from '../utils/assetBridge.js';
+import { cryptoStorage } from '../utils/cryptoStorage.js';
 import { compact, fmt, vnd } from '../utils/format.js';
 import bankAssetsData from '../data/scraped/bank-assets.json';
-import { Badge, BankMark, Button, Callout, Card, CardHeader, Chip, Modal, PageHeader, Progress, Stat } from '../components/ui.jsx';
+import {
+  Badge,
+  BankMark,
+  Button,
+  Callout,
+  Card,
+  CardHeader,
+  Chip,
+  Modal,
+  PageHeader,
+  Progress,
+  Segmented,
+  Stat,
+  cx,
+} from '../components/ui.jsx';
 
 const AMC_BANK_META = {
   bamc: { id: 'bamc', name: 'BIDV AMC', logoText: 'BIDV', color: '#0ea5e9', portalUrl: 'https://bamc.com.vn/trang-chu/' },
@@ -81,6 +105,30 @@ const ASSET_TYPE_LABELS = {
   EQUIPMENT: { vi: 'Máy móc / Khác', en: 'Equipment / Other', ja: '設備・その他', tone: 'neutral', icon: Wrench },
 };
 
+const USER_STAGE_META = {
+  WATCHING: { vi: 'Đang theo dõi', en: 'Watching', ja: '監視中', tone: 'brand' },
+  INSPECTED: { vi: 'Đã khảo sát', en: 'Inspected', ja: '現地確認済', tone: 'warning' },
+  BIDDING: { vi: 'Chuẩn bị đấu giá', en: 'Preparing Bid', ja: '入札準備中', tone: 'success' },
+  SKIPPED: { vi: 'Bỏ qua', en: 'Skipped', ja: '見送り', tone: 'neutral' },
+};
+
+const DEFAULT_OVERRIDES_STATE = {
+  bookmarkedIds: [],
+  overrides: {},
+  customAssets: [],
+  lastRefreshedAt: '',
+};
+
+function loadAssetOverridesState() {
+  const loaded = cryptoStorage.load('BANK_ASSETS_OVERRIDES_STATE', DEFAULT_OVERRIDES_STATE);
+  return {
+    bookmarkedIds: Array.isArray(loaded?.bookmarkedIds) ? loaded.bookmarkedIds : [],
+    overrides: loaded?.overrides && typeof loaded.overrides === 'object' ? loaded.overrides : {},
+    customAssets: Array.isArray(loaded?.customAssets) ? loaded.customAssets : [],
+    lastRefreshedAt: loaded?.lastRefreshedAt || '',
+  };
+}
+
 export default function BankAssets() {
   const { lang, tx } = useI18n();
   const notify = useToast();
@@ -89,13 +137,216 @@ export default function BankAssets() {
   const [selectedType, setSelectedType] = useState('ALL');
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [onlyWithPdf, setOnlyWithPdf] = useState(false);
+  const [onlyBookmarked, setOnlyBookmarked] = useState(false);
+  const [onlyUpdated, setOnlyUpdated] = useState(false);
   const [selectedProvince, setSelectedProvince] = useState('ALL');
   const [priceBracket, setPriceBracket] = useState('ALL');
   const [sortBy, setSortBy] = useState('newest');
+  const [viewMode, setViewMode] = useState('grid');
   const [visibleCount, setVisibleCount] = useState(12);
   const [checkedIds, setCheckedIds] = useState({});
   const [checklistModalOpen, setChecklistModalOpen] = useState(false);
   const [checklistAsset, setChecklistAsset] = useState(null);
+
+  const [userState, setUserState] = useState(loadAssetOverridesState);
+  const [refreshing, setRefreshing] = useState(false);
+  const [editModalOpen, setEditModalOpen] = useState(false);
+  const [editingItem, setEditingItem] = useState(null);
+  const [editForm, setEditForm] = useState({
+    bankId: 'bamc',
+    assetType: 'REAL_ESTATE',
+    title: '',
+    province: '',
+    startingPriceVnd: '',
+    status: 'ACTIVE',
+    userStage: 'WATCHING',
+    auctionDate: '',
+    sourceUrl: '',
+    note: '',
+  });
+
+  const persistUserState = (updater) => {
+    setUserState((prev) => {
+      const next = typeof updater === 'function' ? updater(prev) : updater;
+      cryptoStorage.save('BANK_ASSETS_OVERRIDES_STATE', next);
+      return next;
+    });
+  };
+
+  const toggleBookmark = (id) => {
+    persistUserState((prev) => {
+      const exists = prev.bookmarkedIds.includes(id);
+      const bookmarkedIds = exists
+        ? prev.bookmarkedIds.filter((x) => x !== id)
+        : [id, ...prev.bookmarkedIds].slice(0, 100);
+      return { ...prev, bookmarkedIds };
+    });
+  };
+
+  const openAddAssetModal = () => {
+    setEditingItem(null);
+    setEditForm({
+      bankId: selectedBank !== 'ALL' ? selectedBank : 'bamc',
+      assetType: selectedType !== 'ALL' ? selectedType : 'REAL_ESTATE',
+      title: '',
+      province: selectedProvince !== 'ALL' ? selectedProvince : 'TP. Hồ Chí Minh',
+      startingPriceVnd: '',
+      status: 'ACTIVE',
+      userStage: 'WATCHING',
+      auctionDate: '',
+      sourceUrl: '',
+      note: '',
+    });
+    setEditModalOpen(true);
+  };
+
+  const openUpdateAssetModal = (item) => {
+    setEditingItem(item);
+    setEditForm({
+      bankId: item.bankId || 'bamc',
+      assetType: item.assetType || 'REAL_ESTATE',
+      title: item.title || '',
+      province: item.province || '',
+      startingPriceVnd:
+        Number.isFinite(Number(item.startingPriceVnd)) && Number(item.startingPriceVnd) > 0
+          ? String(Math.round(Number(item.startingPriceVnd)))
+          : '',
+      status: item.status || 'ACTIVE',
+      userStage: item.userStage || 'WATCHING',
+      auctionDate: item.auctionDate || '',
+      sourceUrl: item.sourceUrl || '',
+      note: item.note || '',
+    });
+    setEditModalOpen(true);
+  };
+
+  const handleSaveAssetModal = (e) => {
+    e.preventDefault();
+    const cleanTitle = editForm.title.trim();
+    if (!cleanTitle) {
+      notify(tx('Vui lòng nhập tên tài sản', 'Please enter an asset title', '資産名を入力してください'));
+      return;
+    }
+    const priceNum = Number(String(editForm.startingPriceVnd || '').replace(/[^\d]/g, ''));
+    const safePrice = Number.isFinite(priceNum) && priceNum > 0 ? priceNum : null;
+    const nowIso = new Date().toISOString();
+
+    if (!editingItem) {
+      const bankMeta = AMC_BANK_META[editForm.bankId] || AMC_BANK_META.bamc;
+      const verifiedUrl = isSafeAmcUrl(editForm.sourceUrl) || bankMeta.portalUrl;
+      const newAsset = {
+        id: `custom_${Date.now().toString(36)}`,
+        bankId: bankMeta.id,
+        bankName: bankMeta.name,
+        assetType: editForm.assetType || 'REAL_ESTATE',
+        title: cleanTitle,
+        summary: editForm.note.trim(),
+        province: editForm.province.trim() || 'Toàn quốc',
+        startingPriceVnd: safePrice,
+        status: editForm.status || 'ACTIVE',
+        userStage: editForm.userStage || 'WATCHING',
+        auctionDate: editForm.auctionDate || '',
+        publishedDate: nowIso.slice(0, 10),
+        sourceUrl: verifiedUrl,
+        note: editForm.note.trim(),
+        isCustom: true,
+        updatedAt: nowIso,
+      };
+      persistUserState((prev) => ({
+        ...prev,
+        customAssets: [newAsset, ...prev.customAssets].slice(0, 40),
+        bookmarkedIds: [newAsset.id, ...prev.bookmarkedIds.filter((x) => x !== newAsset.id)].slice(0, 100),
+      }));
+      setEditModalOpen(false);
+      notify(tx('Đã thêm tài sản theo dõi mới (mã hóa cục bộ)', 'Added personal tracked asset (encrypted locally)', '追跡資産を追加しました'));
+      return;
+    }
+
+    if (editingItem.isCustom) {
+      const bankMeta = AMC_BANK_META[editForm.bankId] || AMC_BANK_META.bamc;
+      const verifiedUrl = isSafeAmcUrl(editForm.sourceUrl) || bankMeta.portalUrl;
+      persistUserState((prev) => ({
+        ...prev,
+        customAssets: prev.customAssets.map((a) =>
+          a.id === editingItem.id
+            ? {
+                ...a,
+                bankId: bankMeta.id,
+                bankName: bankMeta.name,
+                assetType: editForm.assetType || a.assetType,
+                title: cleanTitle,
+                summary: editForm.note.trim(),
+                province: editForm.province.trim() || 'Toàn quốc',
+                startingPriceVnd: safePrice,
+                status: editForm.status || 'ACTIVE',
+                userStage: editForm.userStage || 'WATCHING',
+                auctionDate: editForm.auctionDate || '',
+                sourceUrl: verifiedUrl,
+                note: editForm.note.trim(),
+                updatedAt: nowIso,
+              }
+            : a
+        ),
+      }));
+    } else {
+      persistUserState((prev) => ({
+        ...prev,
+        overrides: {
+          ...prev.overrides,
+          [editingItem.id]: {
+            title: cleanTitle,
+            province: editForm.province.trim() || editingItem.province || 'Toàn quốc',
+            startingPriceVnd: safePrice,
+            status: editForm.status || 'ACTIVE',
+            userStage: editForm.userStage || 'WATCHING',
+            auctionDate: editForm.auctionDate || '',
+            note: editForm.note.trim(),
+            updatedAt: nowIso,
+          },
+        },
+      }));
+    }
+
+    setEditModalOpen(false);
+    notify(tx('Đã cập nhật thông tin tài sản!', 'Updated asset details!', '資産情報を更新しました！'));
+  };
+
+  const handleResetAssetOverride = (item) => {
+    if (item.isCustom) {
+      persistUserState((prev) => ({
+        ...prev,
+        customAssets: prev.customAssets.filter((a) => a.id !== item.id),
+        bookmarkedIds: prev.bookmarkedIds.filter((x) => x !== item.id),
+      }));
+      setEditModalOpen(false);
+      notify(tx('Đã xóa tài sản tự thêm', 'Removed custom tracked asset', 'カスタム資産を削除しました'));
+      return;
+    }
+    persistUserState((prev) => {
+      const nextOverrides = { ...prev.overrides };
+      delete nextOverrides[item.id];
+      return { ...prev, overrides: nextOverrides };
+    });
+    setEditModalOpen(false);
+    notify(tx('Đã khôi phục dữ liệu gốc từ AMC', 'Restored original AMC listing data', '公式AMCデータへ復元しました'));
+  };
+
+  const handleRefreshAssets = () => {
+    setRefreshing(true);
+    const reloaded = loadAssetOverridesState();
+    const nowIso = new Date().toISOString();
+    persistUserState({ ...reloaded, lastRefreshedAt: nowIso });
+    setTimeout(() => {
+      setRefreshing(false);
+      notify(
+        tx(
+          `Đã làm mới danh sách (${safeItems.length} tài sản · đồng bộ AMC ${bankAssetsData?.updatedDate || '01/12/2026'})`,
+          `Refreshed ${safeItems.length} assets (AMC snapshot ${bankAssetsData?.updatedDate || '01/12/2026'})`,
+          `${safeItems.length}件の資産リストを更新しました`
+        )
+      );
+    }, 350);
+  };
 
   const completedCount = useMemo(
     () => LAW_37_2024_CHECKLIST_ITEMS.filter((c) => Boolean(checkedIds[c.id])).length,
@@ -142,8 +393,40 @@ export default function BankAssets() {
 
   const safeItems = useMemo(() => {
     const rawItems = Array.isArray(bankAssetsData?.items) ? bankAssetsData.items : [];
-    return rawItems.filter((item) => Boolean(item && isSafeAmcUrl(item.sourceUrl) && AMC_BANK_META[item.bankId]));
-  }, []);
+    const baseItems = rawItems
+      .filter((item) => Boolean(item && isSafeAmcUrl(item.sourceUrl) && AMC_BANK_META[item.bankId]))
+      .map((item) => {
+        const ov = userState.overrides?.[item.id];
+        const isBookmarked = userState.bookmarkedIds.includes(item.id);
+        if (!ov) return { ...item, isBookmarked, hasUserUpdate: false };
+        return {
+          ...item,
+          title: ov.title || item.title,
+          province: ov.province || item.province,
+          startingPriceVnd: ov.startingPriceVnd !== undefined ? ov.startingPriceVnd : item.startingPriceVnd,
+          status: ov.status || item.status,
+          userStage: ov.userStage || null,
+          auctionDate: ov.auctionDate !== undefined ? ov.auctionDate : item.auctionDate,
+          note: ov.note || '',
+          userUpdatedAt: ov.updatedAt || '',
+          isBookmarked,
+          hasUserUpdate: true,
+        };
+      });
+
+    const customList = (userState.customAssets || [])
+      .filter((a) => Boolean(a && AMC_BANK_META[a.bankId]))
+      .map((a) => ({
+        ...a,
+        bankName: AMC_BANK_META[a.bankId]?.name || a.bankName,
+        sourceUrl: isSafeAmcUrl(a.sourceUrl) || AMC_BANK_META[a.bankId].portalUrl,
+        isBookmarked: userState.bookmarkedIds.includes(a.id),
+        hasUserUpdate: true,
+        isCustom: true,
+      }));
+
+    return [...customList, ...baseItems];
+  }, [userState]);
 
   const provinces = useMemo(() => {
     const set = new Set();
@@ -175,7 +458,11 @@ export default function BankAssets() {
     let liquidated = 0;
     let removed = 0;
     let withPdf = 0;
+    let bookmarked = 0;
+    let updated = 0;
     for (const item of safeItems) {
+      if (item.isBookmarked) bookmarked++;
+      if (item.hasUserUpdate) updated++;
       if (Array.isArray(item.pdfAttachments) && item.pdfAttachments.some((p) => Boolean(p && isSafeAmcUrl(p.url)))) {
         withPdf++;
       }
@@ -188,7 +475,7 @@ export default function BankAssets() {
         if (item.isNew) newlyAdded++;
       }
     }
-    return { active, newlyAdded, liquidated, removed, closed: liquidated + removed, withPdf };
+    return { active, newlyAdded, liquidated, removed, closed: liquidated + removed, withPdf, bookmarked, updated };
   }, [safeItems]);
 
   const filteredItems = useMemo(() => {
@@ -201,6 +488,8 @@ export default function BankAssets() {
       if (onlyWithPdf && !(Array.isArray(item.pdfAttachments) && item.pdfAttachments.some((p) => Boolean(p && isSafeAmcUrl(p.url))))) {
         return false;
       }
+      if (onlyBookmarked && !item.isBookmarked) return false;
+      if (onlyUpdated && !item.hasUserUpdate) return false;
       if (selectedBank !== 'ALL' && item.bankId !== selectedBank) return false;
       if (selectedType !== 'ALL' && item.assetType !== selectedType) return false;
       if (selectedProvince !== 'ALL' && item.province !== selectedProvince) return false;
@@ -211,7 +500,7 @@ export default function BankAssets() {
       if (priceBracket === 'OVER_10B' && (!Number.isFinite(p) || p <= 10_000_000_000)) return false;
       if (priceBracket === 'UNDISCLOSED' && Number.isFinite(p) && p > 0) return false;
       if (q) {
-        const hay = `${item.title || ''} ${item.summary || ''} ${item.pdfExcerpt || ''} ${item.province || ''} ${item.bankName || ''}`.toLowerCase();
+        const hay = `${item.title || ''} ${item.summary || ''} ${item.note || ''} ${item.pdfExcerpt || ''} ${item.province || ''} ${item.bankName || ''}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -228,13 +517,13 @@ export default function BankAssets() {
         const bClosed = b.status === 'LIQUIDATED' || b.status === 'REMOVED_AT_SOURCE' ? 1 : 0;
         if (aClosed !== bClosed) return aClosed - bClosed;
         return (
-          (Date.parse(b.publishedDate || b.lastSeenAt || b.scrapedAt || '') || 0) -
-          (Date.parse(a.publishedDate || a.lastSeenAt || a.scrapedAt || '') || 0)
+          (Date.parse(b.userUpdatedAt || b.publishedDate || b.lastSeenAt || b.scrapedAt || '') || 0) -
+          (Date.parse(a.userUpdatedAt || a.publishedDate || a.lastSeenAt || a.scrapedAt || '') || 0)
         );
       });
     }
     return sorted;
-  }, [safeItems, query, selectedBank, selectedType, statusFilter, onlyWithPdf, selectedProvince, priceBracket, sortBy]);
+  }, [safeItems, query, selectedBank, selectedType, statusFilter, onlyWithPdf, onlyBookmarked, onlyUpdated, selectedProvince, priceBracket, sortBy]);
 
   const hasActiveFilter =
     query.trim() !== '' ||
@@ -242,6 +531,8 @@ export default function BankAssets() {
     selectedType !== 'ALL' ||
     statusFilter !== 'ALL' ||
     onlyWithPdf ||
+    onlyBookmarked ||
+    onlyUpdated ||
     selectedProvince !== 'ALL' ||
     priceBracket !== 'ALL';
 
@@ -251,6 +542,8 @@ export default function BankAssets() {
     setSelectedType('ALL');
     setStatusFilter('ALL');
     setOnlyWithPdf(false);
+    setOnlyBookmarked(false);
+    setOnlyUpdated(false);
     setSelectedProvince('ALL');
     setPriceBracket('ALL');
     setSortBy('newest');
@@ -282,6 +575,14 @@ export default function BankAssets() {
         )}
         actions={
           <div className="flex flex-wrap gap-2">
+            <Button type="button" size="sm" variant="primary" onClick={openAddAssetModal}>
+              <Plus className="size-3.5" />
+              {tx('Thêm / Cập nhật Asset', 'Add / Update Asset', '資産を追加・更新')}
+            </Button>
+            <Button type="button" size="sm" variant="secondary" disabled={refreshing} onClick={handleRefreshAssets}>
+              <RefreshCw className={cx('size-3.5 text-indigo-300', refreshing && 'animate-spin')} />
+              {tx('Làm mới dữ liệu', 'Refresh Data', 'データ更新')}
+            </Button>
             <Button type="button" size="sm" variant="secondary" onClick={() => openChecklistModal(null)}>
               <ClipboardCheck className="size-3.5 text-emerald-300" />
               {tx('Checklist Luật 37/2024', 'Law 37/2024 Checklist', '競売法37/2024チェック')}
@@ -291,9 +592,9 @@ export default function BankAssets() {
                 </Badge>
               )}
             </Button>
-            <Button as="a" href="https://dgts.moj.gov.vn/" target="_blank" rel="noopener noreferrer" size="sm" variant="secondary">
+            <Button as="a" href="https://dgts.moj.gov.vn/" target="_blank" rel="noopener noreferrer" size="sm" variant="ghost" className="ring-1 ring-inset ring-white/10">
               <Scale className="size-3.5 text-amber-300" />
-              {tx('Cổng Đấu giá Quốc gia ↗', 'National Auction Portal ↗', '国家競売ポータル ↗')}
+              {tx('Cổng Đấu giá QG ↗', 'National Auction ↗', '国家競売 ↗')}
             </Button>
           </div>
         }
@@ -545,16 +846,35 @@ export default function BankAssets() {
                   {tx('Có file PDF', 'With PDF', 'PDF添付')} ({countsByStatus.withPdf})
                 </Chip>
               )}
+              <Chip active={onlyBookmarked} onClick={() => { setOnlyBookmarked((v) => !v); setVisibleCount(12); }}>
+                <Bookmark className="mr-1 inline size-3 text-amber-300" />
+                {tx('Đã lưu', 'Watchlist', '保存済')} ({countsByStatus.bookmarked})
+              </Chip>
+              <Chip active={onlyUpdated} onClick={() => { setOnlyUpdated((v) => !v); setVisibleCount(12); }}>
+                <Pencil className="mr-1 inline size-3 text-emerald-300" />
+                {tx('Đã cập nhật', 'Updated', '更新済')} ({countsByStatus.updated})
+              </Chip>
             </div>
 
-            {bankAssetsData?.dailyDiff && (
-              <div className="text-[11px] tabular-nums text-zinc-400">
-                {tx('Đồng bộ ngày', 'Daily sync', '日次同期')}{' '}
-                <strong className="text-zinc-200">{bankAssetsData.dailyDiff.syncedDate}</strong> ·{' '}
-                <span className="text-emerald-300">+{bankAssetsData.dailyDiff.addedCount || 0} {tx('mới', 'new', '新着')}</span> ·{' '}
-                <span className="text-rose-300">{countsByStatus.closed} {tx('đã thanh lý/gỡ', 'closed/removed', '終了')}</span>
-              </div>
-            )}
+            <div className="flex flex-wrap items-center gap-2.5">
+              {bankAssetsData?.dailyDiff && (
+                <div className="text-[11px] tabular-nums text-zinc-400">
+                  {tx('Đồng bộ ngày', 'Daily sync', '日次同期')}{' '}
+                  <strong className="text-zinc-200">{bankAssetsData.dailyDiff.syncedDate}</strong> ·{' '}
+                  <span className="text-emerald-300">+{bankAssetsData.dailyDiff.addedCount || 0} {tx('mới', 'new', '新着')}</span> ·{' '}
+                  <span className="text-rose-300">{countsByStatus.closed} {tx('đã thanh lý/gỡ', 'closed/removed', '終了')}</span>
+                </div>
+              )}
+              <Segmented
+                size="sm"
+                value={viewMode}
+                onChange={setViewMode}
+                options={[
+                  { value: 'grid', label: <span className="inline-flex items-center gap-1"><LayoutGrid className="size-3" /> {tx('Thẻ', 'Grid', 'カード')}</span> },
+                  { value: 'list', label: <span className="inline-flex items-center gap-1"><List className="size-3" /> {tx('Gọn', 'List', '一覧')}</span> },
+                ]}
+              />
+            </div>
           </div>
         </div>
       </Card>
@@ -606,10 +926,11 @@ export default function BankAssets() {
             </span>
           </div>
 
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <div className={viewMode === 'list' ? 'space-y-3' : 'grid gap-4 md:grid-cols-2 lg:grid-cols-3'}>
             {filteredItems.slice(0, visibleCount).map((item) => {
               const bank = AMC_BANK_META[item.bankId] || AMC_BANK_META.bamc;
               const typeMeta = ASSET_TYPE_LABELS[item.assetType] || ASSET_TYPE_LABELS.REAL_ESTATE;
+              const stageMeta = item.userStage ? USER_STAGE_META[item.userStage] : null;
               const safeHref = isSafeAmcUrl(item.sourceUrl) || bank.portalUrl;
               const hasPrice = Number.isFinite(Number(item.startingPriceVnd)) && Number(item.startingPriceVnd) > 0;
               const preview = hasPrice ? computeAuctionFinancialPreview(item.startingPriceVnd) : null;
@@ -626,12 +947,90 @@ export default function BankAssets() {
                   ? item.auctionDate.split('-').reverse().join('/')
                   : null;
 
+              if (viewMode === 'list') {
+                return (
+                  <Card
+                    key={item.id}
+                    className={cx(
+                      'p-3.5 sm:p-4 transition hover:border-indigo-400/35',
+                      isClosed && 'border-rose-400/20 bg-rose-500/[0.02] opacity-80',
+                      item.hasUserUpdate && !isClosed && 'border-emerald-400/30 bg-emerald-500/[0.03]'
+                    )}
+                  >
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                      <div className="min-w-0 flex-1 space-y-1.5">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <BankMark bank={bank} size="sm" />
+                          <span className="text-xs font-semibold text-zinc-200">{bank.name}</span>
+                          <Badge tone={typeMeta.tone}>{typeMeta[lang] || typeMeta.vi}</Badge>
+                          {item.isCustom && <Badge tone="success">{tx('Tự thêm', 'Custom', 'カスタム')}</Badge>}
+                          {item.hasUserUpdate && !item.isCustom && (
+                            <Badge tone="brand">{tx('Đã cập nhật', 'Updated', '更新済')}</Badge>
+                          )}
+                          {stageMeta && <Badge tone={stageMeta.tone}>{stageMeta[lang] || stageMeta.vi}</Badge>}
+                          {isClosed && (
+                            <Badge tone="danger">
+                              {isLiquidated ? tx('Đã thanh lý', 'Liquidated', '売却済') : tx('Đã gỡ nguồn', 'Removed', '削除済')}
+                            </Badge>
+                          )}
+                        </div>
+                        <h3 className="line-clamp-1 text-sm font-semibold text-white">{item.title}</h3>
+                        <div className="flex flex-wrap items-center gap-2 text-[11px] text-zinc-400">
+                          <span className="inline-flex items-center gap-1">
+                            <MapPin className="size-3 text-indigo-300" /> {item.province || 'Toàn quốc'}
+                          </span>
+                          {hasPrice && (
+                            <span className="font-semibold tabular-nums text-emerald-300">
+                              {compact(item.startingPriceVnd, lang)}
+                            </span>
+                          )}
+                          {auctionFormatted && (
+                            <span className="tabular-nums text-zinc-300">
+                              · {tx('Đấu giá', 'Auction', '競売')} {auctionFormatted}
+                            </span>
+                          )}
+                          {item.note && (
+                            <span className="inline-flex items-center gap-1 text-amber-200">
+                              <StickyNote className="size-3" /> {item.note}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                      <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant={item.isBookmarked ? 'primary' : 'ghost'}
+                          className="ring-1 ring-inset ring-white/10"
+                          onClick={() => toggleBookmark(item.id)}
+                          aria-label={tx('Lưu theo dõi', 'Bookmark', '保存')}
+                        >
+                          <Bookmark className={cx('size-3.5', item.isBookmarked && 'fill-current')} />
+                        </Button>
+                        <Button type="button" size="sm" variant="secondary" onClick={() => openUpdateAssetModal(item)}>
+                          <Pencil className="size-3.5 text-emerald-300" />
+                          {tx('Cập nhật', 'Update', '更新')}
+                        </Button>
+                        {!isClosed && (
+                          <Button as="a" href={safeHref} target="_blank" rel="noopener noreferrer" size="sm" variant="primary">
+                            <ExternalLink className="size-3.5" />
+                            {tx('Nguồn', 'Portal', '公式')}
+                          </Button>
+                        )}
+                      </div>
+                    </div>
+                  </Card>
+                );
+              }
+
               return (
                 <Card
                   key={item.id}
-                  className={`flex flex-col justify-between p-4 sm:p-5 transition ${
-                    isClosed ? 'border-rose-400/20 bg-rose-500/[0.02] opacity-80' : ''
-                  }`}
+                  className={cx(
+                    'flex flex-col justify-between p-4 sm:p-5 transition hover:border-indigo-400/35 hover:bg-white/[0.025]',
+                    isClosed && 'border-rose-400/20 bg-rose-500/[0.02] opacity-80',
+                    item.hasUserUpdate && !isClosed && 'border-emerald-400/30 bg-emerald-500/[0.025]'
+                  )}
                 >
                   <div className="space-y-3">
                     <div className="flex items-start justify-between gap-2">
@@ -639,31 +1038,67 @@ export default function BankAssets() {
                         <BankMark bank={bank} size="sm" />
                         <span className="text-xs font-semibold text-zinc-200">{bank.name}</span>
                       </div>
-                      <div className="flex flex-wrap items-center justify-end gap-1">
-                        {isLiquidated ? (
-                          <Badge tone="danger">
-                            {tx('Đã thanh lý tại NH', 'Liquidated at Bank', '売却完了')}
-                          </Badge>
-                        ) : isRemovedAtSource ? (
-                          <Badge tone="danger">
-                            {tx('Đã gỡ tại trang gốc', 'Removed at Source', '元サイト削除済')}
-                          </Badge>
-                        ) : item.isNew ? (
-                          <Badge tone="success">
-                            {tx('Mới đăng', 'New Listing', '新着')}
-                          </Badge>
-                        ) : (
-                          <Badge tone="brand">
-                            {tx('Đang mở bán', 'Active', '公開中')}
-                          </Badge>
-                        )}
-                        <Badge tone={typeMeta.tone}>{typeMeta[lang] || typeMeta.vi}</Badge>
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => toggleBookmark(item.id)}
+                          title={tx('Lưu vào Watchlist', 'Save to Watchlist', 'ウォッチリスト保存')}
+                          className={cx(
+                            'inline-flex size-7 items-center justify-center rounded-lg ring-1 ring-inset transition',
+                            item.isBookmarked
+                              ? 'bg-amber-500/20 text-amber-300 ring-amber-400/40'
+                              : 'bg-white/[0.04] text-zinc-400 ring-white/10 hover:text-white'
+                          )}
+                        >
+                          <Bookmark className={cx('size-3.5', item.isBookmarked && 'fill-current')} />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => openUpdateAssetModal(item)}
+                          title={tx('Cập nhật thông tin tài sản', 'Update asset details', '資産情報を更新')}
+                          className="inline-flex size-7 items-center justify-center rounded-lg bg-white/[0.04] text-emerald-300 ring-1 ring-inset ring-white/10 transition hover:bg-emerald-500/20 hover:text-white"
+                        >
+                          <Pencil className="size-3.5" />
+                        </button>
                       </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {isLiquidated ? (
+                        <Badge tone="danger">
+                          {tx('Đã thanh lý tại NH', 'Liquidated at Bank', '売却完了')}
+                        </Badge>
+                      ) : isRemovedAtSource ? (
+                        <Badge tone="danger">
+                          {tx('Đã gỡ tại trang gốc', 'Removed at Source', '元サイト削除済')}
+                        </Badge>
+                      ) : item.isNew ? (
+                        <Badge tone="success">
+                          {tx('Mới đăng', 'New Listing', '新着')}
+                        </Badge>
+                      ) : (
+                        <Badge tone="brand">
+                          {tx('Đang mở bán', 'Active', '公開中')}
+                        </Badge>
+                      )}
+                      <Badge tone={typeMeta.tone}>{typeMeta[lang] || typeMeta.vi}</Badge>
+                      {item.isCustom && <Badge tone="success">{tx('Tự thêm', 'Custom', 'カスタム')}</Badge>}
+                      {item.hasUserUpdate && !item.isCustom && (
+                        <Badge tone="brand">{tx('Đã cập nhật', 'Updated', '更新済')}</Badge>
+                      )}
+                      {stageMeta && <Badge tone={stageMeta.tone}>{stageMeta[lang] || stageMeta.vi}</Badge>}
                     </div>
 
                     <h3 className={`line-clamp-2 text-sm font-semibold leading-snug ${isClosed ? 'text-zinc-300' : 'text-white'}`}>
                       {item.title}
                     </h3>
+
+                    {item.note && (
+                      <div className="flex items-start gap-1.5 rounded-lg border border-amber-400/25 bg-amber-500/[0.06] px-2.5 py-1.5 text-[11px] text-amber-100">
+                        <StickyNote className="mt-0.5 size-3.5 shrink-0 text-amber-300" />
+                        <span className="line-clamp-2">{item.note}</span>
+                      </div>
+                    )}
 
                     {item.summary && item.summary !== item.title && (
                       <p className="line-clamp-3 text-xs leading-relaxed text-zinc-400">{item.summary}</p>
@@ -1064,6 +1499,191 @@ export default function BankAssets() {
             })}
           </div>
         </div>
+      </Modal>
+
+      {/* Add / Update Asset Modal (Private Client-Side Encrypted Watchlist & Overrides — Zero UGC) */}
+      <Modal
+        open={editModalOpen}
+        onClose={() => setEditModalOpen(false)}
+        title={
+          editingItem
+            ? tx('Cập nhật thông tin Tài sản', 'Update Tracked Asset', '資産情報を更新')
+            : tx('Thêm Tài sản Theo dõi mới', 'Add Tracked AMC Asset', '追跡資産を追加')
+        }
+      >
+        <form onSubmit={handleSaveAssetModal} className="space-y-3.5">
+          <p className="text-[11px] leading-relaxed text-zinc-400">
+            {tx(
+              'Mọi chỉnh sửa & ghi chú thẩm định được mã hóa cục bộ trên thiết bị của bạn (không đăng công khai, tuân thủ Luật 91/2025/QH15 & NĐ 147/2024).',
+              'All updates and due-diligence notes are encrypted locally on your device (private, zero public UGC).',
+              '更新内容とメモは端末内に暗号化保存されます（非公開・個人情報保護法準拠）。'
+            )}
+          </p>
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div>
+              <label className="mb-1 block text-xs text-zinc-400">{tx('Cổng AMC Ngân hàng', 'Bank AMC', '銀行AMC')}</label>
+              <select
+                value={editForm.bankId}
+                disabled={Boolean(editingItem && !editingItem.isCustom)}
+                onChange={(e) => setEditForm((f) => ({ ...f, bankId: e.target.value }))}
+                className="select h-9 w-full rounded-xl border border-white/10 bg-canvas/80 px-2.5 text-xs text-white disabled:opacity-60"
+              >
+                {Object.values(AMC_BANK_META).map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {b.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="mb-1 block text-xs text-zinc-400">{tx('Loại tài sản', 'Asset Type', '資産種別')}</label>
+              <select
+                value={editForm.assetType}
+                disabled={Boolean(editingItem && !editingItem.isCustom)}
+                onChange={(e) => setEditForm((f) => ({ ...f, assetType: e.target.value }))}
+                className="select h-9 w-full rounded-xl border border-white/10 bg-canvas/80 px-2.5 text-xs text-white disabled:opacity-60"
+              >
+                {Object.entries(ASSET_TYPE_LABELS).map(([k, meta]) => (
+                  <option key={k} value={k}>
+                    {meta[lang] || meta.vi}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label className="mb-1 block text-xs text-zinc-400">{tx('Tên / Mô tả tài sản', 'Asset Title', '資産名')}</label>
+            <input
+              type="text"
+              required
+              maxLength={200}
+              value={editForm.title}
+              onChange={(e) => setEditForm((f) => ({ ...f, title: e.target.value }))}
+              placeholder={tx('VD: Quyền sử dụng đất 120m² tại Quận 7, TP.HCM', 'e.g. 120m² Residential Land, District 7', '例：ホーチミン市7区 土地120㎡')}
+              className="h-9 w-full rounded-xl border border-white/10 bg-canvas/80 px-3 text-xs text-white focus:border-indigo-400/60 focus:outline-none"
+            />
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div>
+              <label className="mb-1 block text-xs text-zinc-400">{tx('Giá khởi điểm cập nhật (₫)', 'Starting Price (VND)', '開始価格 (VND)')}</label>
+              <input
+                type="number"
+                min={0}
+                step={10_000_000}
+                value={editForm.startingPriceVnd}
+                onChange={(e) => setEditForm((f) => ({ ...f, startingPriceVnd: e.target.value }))}
+                placeholder="VD: 3500000000"
+                className="h-9 w-full rounded-xl border border-white/10 bg-canvas/80 px-3 text-xs text-white tabular-nums focus:border-indigo-400/60 focus:outline-none"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs text-zinc-400">{tx('Tỉnh / Thành phố', 'Province / City', '省・都市')}</label>
+              <input
+                type="text"
+                maxLength={80}
+                value={editForm.province}
+                onChange={(e) => setEditForm((f) => ({ ...f, province: e.target.value }))}
+                placeholder={tx('VD: TP. Hồ Chí Minh', 'e.g. Ho Chi Minh City', '例：ホーチミン市')}
+                className="h-9 w-full rounded-xl border border-white/10 bg-canvas/80 px-3 text-xs text-white focus:border-indigo-400/60 focus:outline-none"
+              />
+            </div>
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-3">
+            <div>
+              <label className="mb-1 block text-xs text-zinc-400">{tx('Trạng thái AMC', 'Listing Status', '公開状態')}</label>
+              <select
+                value={editForm.status}
+                onChange={(e) => setEditForm((f) => ({ ...f, status: e.target.value }))}
+                className="select h-9 w-full rounded-xl border border-white/10 bg-canvas/80 px-2.5 text-xs text-white"
+              >
+                <option value="ACTIVE">{tx('Đang mở bán', 'Active', '公開中')}</option>
+                <option value="LIQUIDATED">{tx('Đã thanh lý', 'Liquidated', '売却済')}</option>
+                <option value="REMOVED_AT_SOURCE">{tx('Đã gỡ nguồn', 'Removed', '削除済')}</option>
+              </select>
+            </div>
+            <div>
+              <label className="mb-1 block text-xs text-zinc-400">{tx('Tiến độ cá nhân', 'My Stage', '進捗ステータス')}</label>
+              <select
+                value={editForm.userStage}
+                onChange={(e) => setEditForm((f) => ({ ...f, userStage: e.target.value }))}
+                className="select h-9 w-full rounded-xl border border-white/10 bg-canvas/80 px-2.5 text-xs text-white"
+              >
+                {Object.entries(USER_STAGE_META).map(([k, meta]) => (
+                  <option key={k} value={k}>
+                    {meta[lang] || meta.vi}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="mb-1 block text-xs text-zinc-400">{tx('Ngày đấu giá', 'Auction Date', '競売予定日')}</label>
+              <input
+                type="date"
+                value={editForm.auctionDate}
+                onChange={(e) => setEditForm((f) => ({ ...f, auctionDate: e.target.value }))}
+                className="h-9 w-full rounded-xl border border-white/10 bg-canvas/80 px-2.5 text-xs text-white"
+              />
+            </div>
+          </div>
+
+          {(!editingItem || editingItem.isCustom) && (
+            <div>
+              <label className="mb-1 block text-xs text-zinc-400">
+                {tx('Link chính thức AMC (tùy chọn, chỉ HTTPS 4 cổng AMC)', 'Official AMC URL (optional HTTPS)', '公式AMCリンク（任意）')}
+              </label>
+              <input
+                type="url"
+                value={editForm.sourceUrl}
+                onChange={(e) => setEditForm((f) => ({ ...f, sourceUrl: e.target.value }))}
+                placeholder="https://bamc.com.vn/..."
+                className="h-9 w-full rounded-xl border border-white/10 bg-canvas/80 px-3 text-xs text-white focus:border-indigo-400/60 focus:outline-none"
+              />
+            </div>
+          )}
+
+          <div>
+            <label className="mb-1 block text-xs text-zinc-400">{tx('Ghi chú khảo sát / định giá cá nhân', 'Personal Due-Diligence Note', '現地確認・評価メモ')}</label>
+            <input
+              type="text"
+              maxLength={300}
+              value={editForm.note}
+              onChange={(e) => setEditForm((f) => ({ ...f, note: e.target.value }))}
+              placeholder={tx('VD: Đã xem thực tế mặt tiền 6m, giá thị trường ~4,2 tỷ, cần kiểm tra sổ đỏ gốc...', 'e.g. Inspected site, market comp ~4.2B VND...', '例：現地確認済み、周辺相場と比較中...')}
+              className="h-10 w-full rounded-xl border border-white/10 bg-canvas/80 px-3 text-xs text-white placeholder:text-zinc-500 focus:border-indigo-400/60 focus:outline-none"
+            />
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.08] pt-3">
+            <div>
+              {editingItem && (editingItem.hasUserUpdate || editingItem.isCustom) && (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="danger"
+                  onClick={() => handleResetAssetOverride(editingItem)}
+                >
+                  {editingItem.isCustom ? <Trash2 className="size-3.5" /> : <RotateCcw className="size-3.5" />}
+                  {editingItem.isCustom
+                    ? tx('Xóa tài sản này', 'Delete Asset', '削除')
+                    : tx('Khôi phục gốc', 'Reset to AMC', '公式へ復元')}
+                </Button>
+              )}
+            </div>
+            <div className="flex items-center gap-2">
+              <Button type="button" size="sm" variant="ghost" onClick={() => setEditModalOpen(false)}>
+                {tx('Hủy', 'Cancel', 'キャンセル')}
+              </Button>
+              <Button type="submit" size="sm" variant="primary">
+                <Save className="size-3.5" />
+                {editingItem ? tx('Lưu cập nhật', 'Save Update', '更新を保存') : tx('Thêm tài sản', 'Add Asset', '追加する')}
+              </Button>
+            </div>
+          </div>
+        </form>
       </Modal>
     </div>
   );

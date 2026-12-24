@@ -5,7 +5,9 @@ import {
   Droplets,
   Eye,
   Gift,
+  Pencil,
   Plus,
+  Save,
   ShieldCheck,
   Sprout,
   Trash2,
@@ -15,6 +17,7 @@ import {
 import { AdaptiveGrid } from './AdaptiveLayout.jsx';
 import { IsometricSkyIsland } from './IsometricSkyIsland.jsx';
 import { LuckyCatMascot } from './LuckyCatMascot.jsx';
+import { emitAssetsUpdated } from './UnifiedNetWorthCard.jsx';
 import { Badge, Button, Card, CardHeader, Chip, Modal, Progress, cx } from './ui.jsx';
 import { useI18n } from '../i18n/index.jsx';
 import { href, useRates, useToast } from '../state.jsx';
@@ -124,6 +127,17 @@ export function WealthTreeGarden({ compact: isCompactWidget = false }) {
   const [targetPlotIndex, setTargetPlotIndex] = useState(null);
   const [almanacOpen, setAlmanacOpen] = useState(false);
   const [mysteryModalTree, setMysteryModalTree] = useState(null);
+  const [editTreeOpen, setEditTreeOpen] = useState(false);
+  const [editTreeForm, setEditTreeForm] = useState({
+    id: '',
+    title: '',
+    targetCapital: 500_000_000,
+    initialCapital: 50_000_000,
+    monthlyPlanned: 10_000_000,
+    expectedYears: 4,
+    speciesId: 'xoai_cat_hoa_loc',
+    plotIndex: 0,
+  });
 
   // New tree form state
   const plan = useMemo(() => loadSavedPlannerState() || {}, []);
@@ -144,10 +158,51 @@ export function WealthTreeGarden({ compact: isCompactWidget = false }) {
     saveWealthTrees(nextList);
     const clean = loadWealthTrees();
     setTrees(clean);
+    emitAssetsUpdated();
     if (focusId) setSelectedId(focusId);
     else if (clean.length > 0 && !clean.some((t) => t.id === selectedId)) {
       setSelectedId(clean[0].id);
     }
+  };
+
+  const openEditActiveTree = () => {
+    if (!activeTree) return;
+    setEditTreeForm({
+      id: activeTree.id,
+      title: activeTree.title || '',
+      targetCapital: Number(activeTree.targetCapital) || 500_000_000,
+      initialCapital: Number(activeTree.initialCapital) || 0,
+      monthlyPlanned: Number(activeTree.monthlyPlanned) || 10_000_000,
+      expectedYears: Number(activeTree.expectedYears) || 4,
+      speciesId: activeTree.speciesId || 'xoai_cat_hoa_loc',
+      plotIndex: Number.isInteger(activeTree.plotIndex) ? activeTree.plotIndex : 0,
+    });
+    setEditTreeOpen(true);
+  };
+
+  const handleSaveEditTree = (e) => {
+    e.preventDefault();
+    if (!editTreeForm.id) return;
+    const sp = getTreeSpeciesById(editTreeForm.speciesId);
+    const next = trees.map((t) =>
+      t.id === editTreeForm.id
+        ? {
+            ...t,
+            title: editTreeForm.title.trim() || t.title,
+            targetCapital: Math.max(1_000_000, Number(editTreeForm.targetCapital) || t.targetCapital),
+            initialCapital: Math.max(0, Number(editTreeForm.initialCapital) || 0),
+            monthlyPlanned: Math.max(100_000, Number(editTreeForm.monthlyPlanned) || t.monthlyPlanned),
+            expectedYears: Math.max(0.25, Math.min(40, Number(editTreeForm.expectedYears) || t.expectedYears)),
+            speciesId: sp.id,
+            mysteryFruitId: sp.mysteryFruitId,
+            plotIndex: Math.max(0, Math.min(11, Number(editTreeForm.plotIndex) || 0)),
+          }
+        : t
+    );
+    persistTrees(next, editTreeForm.id);
+    setDepositAmount(Math.max(100_000, Number(editTreeForm.monthlyPlanned) || 10_000_000));
+    setEditTreeOpen(false);
+    notify(tx('Đã cập nhật thông số Cây Tài Sản!', 'Updated Wealth Tree asset!', '資産ツリーの情報を更新しました！'));
   };
 
   const activeTree = useMemo(
@@ -697,7 +752,16 @@ export function WealthTreeGarden({ compact: isCompactWidget = false }) {
                   {activeStatus.species.name[lang] || activeStatus.species.name.vi} · {activeStatus.species.region[lang] || activeStatus.species.region.vi}
                 </p>
               </div>
-              <div className="flex items-center gap-1.5">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="secondary"
+                  onClick={openEditActiveTree}
+                >
+                  <Pencil className="size-3.5 text-emerald-300" />
+                  {tx('Cập nhật cây', 'Update Tree', 'ツリー更新')}
+                </Button>
                 <Button
                   type="button"
                   size="sm"
@@ -1087,6 +1151,111 @@ export function WealthTreeGarden({ compact: isCompactWidget = false }) {
             </Button>
           </div>
         )}
+      </Modal>
+
+      {/* Edit / Update Tree Asset Modal */}
+      <Modal
+        open={editTreeOpen}
+        onClose={() => setEditTreeOpen(false)}
+        title={tx('Cập nhật thông số Cây Tài Sản', 'Update Wealth Tree Asset', '資産ツリーの情報を更新')}
+      >
+        <form onSubmit={handleSaveEditTree} className="space-y-3.5">
+          <div>
+            <label className="mb-1 block text-xs text-zinc-400">{tx('Tên cây / Mục tiêu', 'Tree / Goal Title', 'プラン名')}</label>
+            <input
+              type="text"
+              required
+              maxLength={100}
+              value={editTreeForm.title}
+              onChange={(e) => setEditTreeForm((f) => ({ ...f, title: e.target.value }))}
+              className="h-9 w-full rounded-xl border border-white/10 bg-canvas/80 px-3 text-xs text-white focus:border-emerald-400/60 focus:outline-none"
+            />
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div>
+              <label className="mb-1 block text-xs text-zinc-400">{tx('Vốn mục tiêu (₫)', 'Target Capital (₫)', '目標元本 (₫)')}</label>
+              <input
+                type="number"
+                min={1_000_000}
+                step={10_000_000}
+                value={editTreeForm.targetCapital}
+                onChange={(e) => setEditTreeForm((f) => ({ ...f, targetCapital: Number(e.target.value) }))}
+                className="h-9 w-full rounded-xl border border-white/10 bg-canvas/80 px-3 text-xs text-white tabular-nums"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs text-zinc-400">{tx('Vốn ban đầu (₫)', 'Initial Capital (₫)', '初期元本 (₫)')}</label>
+              <input
+                type="number"
+                min={0}
+                step={5_000_000}
+                value={editTreeForm.initialCapital}
+                onChange={(e) => setEditTreeForm((f) => ({ ...f, initialCapital: Number(e.target.value) }))}
+                className="h-9 w-full rounded-xl border border-white/10 bg-canvas/80 px-3 text-xs text-white tabular-nums"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs text-zinc-400">{tx('Mức đóng hàng tháng (₫)', 'Planned Monthly (₫)', '毎月積立額 (₫)')}</label>
+              <input
+                type="number"
+                min={100_000}
+                step={1_000_000}
+                value={editTreeForm.monthlyPlanned}
+                onChange={(e) => setEditTreeForm((f) => ({ ...f, monthlyPlanned: Number(e.target.value) }))}
+                className="h-9 w-full rounded-xl border border-white/10 bg-canvas/80 px-3 text-xs text-white tabular-nums"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs text-zinc-400">{tx('Số năm dự kiến', 'Expected Years', '想定年数')}</label>
+              <input
+                type="number"
+                min={0.25}
+                max={40}
+                step={0.25}
+                value={editTreeForm.expectedYears}
+                onChange={(e) => setEditTreeForm((f) => ({ ...f, expectedYears: Number(e.target.value) }))}
+                className="h-9 w-full rounded-xl border border-white/10 bg-canvas/80 px-3 text-xs text-white tabular-nums"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs text-zinc-400">{tx('Giống cây Việt Nam', 'Tree Species', '品種')}</label>
+              <select
+                value={editTreeForm.speciesId}
+                onChange={(e) => setEditTreeForm((f) => ({ ...f, speciesId: e.target.value }))}
+                className="select h-9 w-full rounded-xl border border-white/10 bg-canvas/80 px-2.5 text-xs text-white"
+              >
+                {VIETNAM_WEALTH_TREES.map((sp) => (
+                  <option key={sp.id} value={sp.id}>
+                    {sp.emoji} {sp.name[lang] || sp.name.vi}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="mb-1 block text-xs text-zinc-400">{tx('Ô đất trên Đảo Mây (1–12)', 'Island Plot (1–12)', '島区画 (1–12)')}</label>
+              <select
+                value={editTreeForm.plotIndex}
+                onChange={(e) => setEditTreeForm((f) => ({ ...f, plotIndex: Number(e.target.value) }))}
+                className="select h-9 w-full rounded-xl border border-white/10 bg-canvas/80 px-2.5 text-xs text-white"
+              >
+                {Array.from({ length: 12 }, (_, idx) => (
+                  <option key={idx} value={idx}>
+                    {tx(`Ô đất #${idx + 1}`, `Plot #${idx + 1}`, `区画 #${idx + 1}`)}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+          <div className="flex justify-end gap-2 border-t border-white/[0.08] pt-3">
+            <Button type="button" size="sm" variant="ghost" onClick={() => setEditTreeOpen(false)}>
+              {tx('Hủy', 'Cancel', 'キャンセル')}
+            </Button>
+            <Button type="submit" size="sm" variant="primary">
+              <Save className="size-3.5" />
+              {tx('Lưu cập nhật', 'Save Update', '更新を保存')}
+            </Button>
+          </div>
+        </form>
       </Modal>
     </div>
   );

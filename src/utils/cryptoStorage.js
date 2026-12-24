@@ -29,6 +29,7 @@ const ALLOWED_KEYS = new Set([
   'GOAL_BUCKETS_STATE',
   'STREAK_STATE',
   'QUEST_STATE',
+  'BANK_ASSETS_OVERRIDES_STATE',
 ]);
 
 const ALLOWED_BANKS = new Set(['cake', 'tnex', 'timo', 'liobank']);
@@ -721,6 +722,63 @@ export function validateBySchema(key, raw) {
         completedQuestIds: cleanIdList(raw.completedQuestIds),
         claimedRewardIds: cleanIdList(raw.claimedRewardIds),
         updatedAt: sanitizeText(raw.updatedAt || '', 40),
+      };
+    }
+
+    case 'BANK_ASSETS_OVERRIDES_STATE': {
+      if (!isPlainObject(raw)) return null;
+      const validBanks = new Set(['bamc', 'agribankamc', 'vietinbankamc', 'mbamc']);
+      const validTypes = new Set(['REAL_ESTATE', 'VEHICLE', 'DEBT', 'EQUIPMENT']);
+      const validStatuses = new Set(['ACTIVE', 'LIQUIDATED', 'REMOVED_AT_SOURCE']);
+      const validStages = new Set(['WATCHING', 'INSPECTED', 'BIDDING', 'SKIPPED']);
+      const bookmarkedIds = Array.isArray(raw.bookmarkedIds)
+        ? Array.from(new Set(raw.bookmarkedIds.slice(0, 100).map((id) => sanitizeText(id, 96)).filter(Boolean)))
+        : [];
+      const overrides = {};
+      if (isPlainObject(raw.overrides)) {
+        for (const [id, ov] of Object.entries(raw.overrides).slice(0, 100)) {
+          const cleanId = sanitizeText(id, 96);
+          if (!cleanId || !isPlainObject(ov)) continue;
+          const entry = { updatedAt: sanitizeText(ov.updatedAt || '', 40) };
+          if (ov.title !== undefined && String(ov.title).trim()) entry.title = sanitizeText(ov.title, 200);
+          if (ov.province !== undefined && String(ov.province).trim()) entry.province = sanitizeText(ov.province, 80);
+          if (ov.startingPriceVnd !== undefined && ov.startingPriceVnd !== null && ov.startingPriceVnd !== '') {
+            entry.startingPriceVnd = clampNum(ov.startingPriceVnd, 0, 0, 50_000_000_000_000);
+          }
+          if (validStatuses.has(ov.status)) entry.status = ov.status;
+          if (validStages.has(ov.userStage)) entry.userStage = ov.userStage;
+          if (ov.auctionDate !== undefined) entry.auctionDate = sanitizeText(ov.auctionDate, 20);
+          if (ov.note !== undefined) entry.note = sanitizeText(ov.note, 300);
+          overrides[cleanId] = entry;
+        }
+      }
+      const customAssets = Array.isArray(raw.customAssets)
+        ? raw.customAssets
+            .slice(0, 40)
+            .filter(isPlainObject)
+            .map((a) => ({
+              id: sanitizeText(a.id || `custom_${Date.now().toString(36)}`, 96),
+              bankId: validBanks.has(a.bankId) ? a.bankId : 'bamc',
+              assetType: validTypes.has(a.assetType) ? a.assetType : 'REAL_ESTATE',
+              title: sanitizeText(a.title || 'Tài sản theo dõi cá nhân', 200),
+              summary: sanitizeText(a.summary || '', 300),
+              province: sanitizeText(a.province || 'Toàn quốc', 80),
+              startingPriceVnd: a.startingPriceVnd ? clampNum(a.startingPriceVnd, 0, 0, 50_000_000_000_000) : null,
+              status: validStatuses.has(a.status) ? a.status : 'ACTIVE',
+              userStage: validStages.has(a.userStage) ? a.userStage : 'WATCHING',
+              auctionDate: sanitizeText(a.auctionDate || '', 20),
+              publishedDate: sanitizeText(a.publishedDate || new Date().toISOString().slice(0, 10), 20),
+              sourceUrl: safeExternalUrl(a.sourceUrl || ''),
+              note: sanitizeText(a.note || '', 300),
+              isCustom: true,
+              updatedAt: sanitizeText(a.updatedAt || new Date().toISOString(), 40),
+            }))
+        : [];
+      return {
+        bookmarkedIds,
+        overrides,
+        customAssets,
+        lastRefreshedAt: sanitizeText(raw.lastRefreshedAt || '', 40),
       };
     }
 

@@ -1,7 +1,8 @@
 import React, { useMemo, useState } from 'react';
-import { Calendar, CheckCircle2, Clock, Download, Plus, ShieldCheck, Sparkles, Trash2 } from 'lucide-react';
+import { Calendar, CheckCircle2, Clock, Download, Pencil, Plus, RefreshCw, RotateCw, Save, ShieldCheck, Sparkles, Trash2 } from 'lucide-react';
 import { AdaptiveGrid } from './AdaptiveLayout.jsx';
-import { Badge, BankMark, Button, Card, CardHeader, Progress, cx } from './ui.jsx';
+import { Badge, BankMark, Button, Card, CardHeader, Chip, Progress, cx } from './ui.jsx';
+import { emitAssetsUpdated } from './UnifiedNetWorthCard.jsx';
 import { useI18n } from '../i18n/index.jsx';
 import { useRates, useToast } from '../state.jsx';
 import {
@@ -67,6 +68,9 @@ export function ActivePassbooksTracker() {
 
   const [passbooks, setPassbooks] = useState(loadActivePassbooks);
   const [showForm, setShowForm] = useState(false);
+  const [editingId, setEditingId] = useState(null);
+  const [filterTag, setFilterTag] = useState('ALL');
+  const [sortBy, setSortBy] = useState('maturity');
 
   const [bankId, setBankId] = useState('tnex');
   const [label, setLabel] = useState('');
@@ -87,6 +91,20 @@ export function ActivePassbooksTracker() {
     [passbooks, today]
   );
 
+  const visiblePassbooks = useMemo(() => {
+    const filtered = enriched.filter((pb) => {
+      if (filterTag === 'EMERGENCY') return pb.fundTag === 'EMERGENCY';
+      if (filterTag === 'GOAL') return pb.fundTag !== 'EMERGENCY';
+      if (filterTag === 'SOON') return pb.status === 'maturing_soon' || pb.status === 'matured';
+      return true;
+    });
+    const list = [...filtered];
+    if (sortBy === 'principal_desc') list.sort((a, b) => b.principal - a.principal);
+    else if (sortBy === 'rate_desc') list.sort((a, b) => b.ratePct - a.ratePct);
+    else list.sort((a, b) => a.daysRemaining - b.daysRemaining);
+    return list;
+  }, [enriched, filterTag, sortBy]);
+
   const totals = useMemo(() => {
     const totalPrincipal = enriched.reduce((s, x) => s + x.principal, 0);
     const totalAccrued = enriched.reduce((s, x) => s + x.accruedInterestToday, 0);
@@ -103,6 +121,50 @@ export function ActivePassbooksTracker() {
   const persistPassbooks = (next) => {
     saveActivePassbooks(next);
     setPassbooks(loadActivePassbooks());
+    emitAssetsUpdated();
+  };
+
+  const resetForm = () => {
+    setEditingId(null);
+    setLabel('');
+    setShowForm(false);
+  };
+
+  const openEditPassbook = (pb) => {
+    setEditingId(pb.id);
+    setBankId(pb.bankId || 'tnex');
+    setLabel(pb.label || '');
+    setOwner(pb.owner || 'SELF');
+    setFundTag(pb.fundTag || 'GOAL');
+    setPrincipal(Number(pb.principal) || 100_000_000);
+    setTenureMonths(Number(pb.tenureMonths) || 12);
+    setRatePct(Number(pb.ratePct) || 6.9);
+    setOpenDate(pb.openDate || today);
+    setShowForm(true);
+  };
+
+  const handleRolloverPassbook = (pb) => {
+    const newPrincipal = Math.round(pb.principal + (pb.status === 'matured' ? pb.expectedMaturityInterest : pb.accruedInterestToday));
+    const bankObj = banks.find((b) => b.id === pb.bankId);
+    const liveRate = bankObj ? getRate(bankObj, `${pb.tenureMonths}M`) : pb.ratePct;
+    const next = passbooks.map((item) =>
+      item.id === pb.id
+        ? {
+            ...item,
+            principal: newPrincipal,
+            ratePct: liveRate > 0 ? liveRate : item.ratePct,
+            openDate: today,
+          }
+        : item
+    );
+    persistPassbooks(next);
+    notify(
+      tx(
+        `Đã tái tục sổ "${pb.label}" với gốc mới ${compact(newPrincipal, lang)} (lãi suất ${pct(liveRate > 0 ? liveRate : pb.ratePct, 2, lang)})`,
+        `Rolled over "${pb.label}" to ${compact(newPrincipal, lang)}`,
+        `「${pb.label}」を新元本 ${compact(newPrincipal, lang)} で継続更新しました`
+      )
+    );
   };
 
   const handleBankChange = (nextBankId) => {
@@ -126,8 +188,8 @@ export function ActivePassbooksTracker() {
 
   const handleAddPassbook = (e) => {
     e.preventDefault();
-    const newItem = {
-      id: `pb_${Date.now().toString(36)}`,
+    const payload = {
+      id: editingId || `pb_${Date.now().toString(36)}`,
       bankId,
       label: label.trim() || `${banks.find((b) => b.id === bankId)?.name || bankId} ${tenureMonths}M`,
       owner,
@@ -138,10 +200,15 @@ export function ActivePassbooksTracker() {
       openDate: openDate || today,
       renewMode: 'PRINCIPAL_AND_INTEREST',
     };
-    persistPassbooks([newItem, ...passbooks]);
-    setLabel('');
-    setShowForm(false);
-    notify(tx('Đã thêm sổ tiết kiệm thực tế vào Kệ theo dõi!', 'Added real passbook to tracker!', '定期預金帳簿を追加しました！'));
+    if (editingId) {
+      persistPassbooks(passbooks.map((p) => (p.id === editingId ? payload : p)));
+      resetForm();
+      notify(tx('Đã cập nhật thông tin sổ tiết kiệm!', 'Updated passbook asset!', '定期預金情報を更新しました！'));
+    } else {
+      persistPassbooks([payload, ...passbooks]);
+      resetForm();
+      notify(tx('Đã thêm sổ tiết kiệm thực tế vào Kệ theo dõi!', 'Added real passbook to tracker!', '定期預金帳簿を追加しました！'));
+    }
   };
 
   const handleSeedFromPlan = () => {
@@ -247,7 +314,19 @@ export function ActivePassbooksTracker() {
                 {tx('Xuất lịch .ics', 'Export .ics', '.ics出力')}
               </Button>
             )}
-            <Button type="button" size="sm" variant="primary" onClick={() => setShowForm((v) => !v)}>
+            <Button
+              type="button"
+              size="sm"
+              variant="primary"
+              onClick={() => {
+                if (showForm && editingId) {
+                  resetForm();
+                } else {
+                  setEditingId(null);
+                  setShowForm((v) => !v);
+                }
+              }}
+            >
               <Plus className="size-3.5" />
               {tx('Thêm sổ mới', 'Add Passbook', '預金を追加')}
             </Button>
@@ -353,13 +432,21 @@ export function ActivePassbooksTracker() {
               </div>
             </div>
           </div>
-          <div className="flex justify-end gap-2">
-            <Button type="button" size="sm" variant="ghost" onClick={() => setShowForm(false)}>
-              {tx('Huỷ', 'Cancel', 'キャンセル')}
-            </Button>
-            <Button type="submit" size="sm" variant="primary">
-              {tx('Lưu sổ vào Kệ', 'Save Passbook', '保存する')}
-            </Button>
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-indigo-200">
+              {editingId
+                ? tx('Đang chỉnh sửa / cập nhật sổ tiết kiệm', 'Editing Passbook Asset', '定期預金を編集中')
+                : tx('Thêm sổ tiết kiệm thực tế mới', 'Add New Passbook Asset', '新しい定期預金を追加')}
+            </span>
+            <div className="flex justify-end gap-2">
+              <Button type="button" size="sm" variant="ghost" onClick={resetForm}>
+                {tx('Huỷ', 'Cancel', 'キャンセル')}
+              </Button>
+              <Button type="submit" size="sm" variant="primary">
+                <Save className="size-3.5" />
+                {editingId ? tx('Lưu cập nhật', 'Update Passbook', '更新を保存') : tx('Lưu sổ vào Kệ', 'Save Passbook', '保存する')}
+              </Button>
+            </div>
           </div>
         </form>
       )}
@@ -385,8 +472,37 @@ export function ActivePassbooksTracker() {
             </div>
           </div>
 
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] pt-3">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <Chip active={filterTag === 'ALL'} onClick={() => setFilterTag('ALL')}>
+                {tx('Tất cả', 'All', 'すべて')} ({enriched.length})
+              </Chip>
+              <Chip active={filterTag === 'EMERGENCY'} onClick={() => setFilterTag('EMERGENCY')}>
+                {tx('Quỹ dự phòng', 'Emergency', '緊急資金')} ({enriched.filter((x) => x.fundTag === 'EMERGENCY').length})
+              </Chip>
+              <Chip active={filterTag === 'GOAL'} onClick={() => setFilterTag('GOAL')}>
+                {tx('Mục tiêu', 'Goal', '目標')} ({enriched.filter((x) => x.fundTag !== 'EMERGENCY').length})
+              </Chip>
+              {totals.maturingSoonCount > 0 && (
+                <Chip active={filterTag === 'SOON'} onClick={() => setFilterTag('SOON')}>
+                  {tx('Sắp đáo hạn', 'Maturing Soon', '満期接近')} ({totals.maturingSoonCount})
+                </Chip>
+              )}
+            </div>
+            <select
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value)}
+              aria-label={tx('Sắp xếp sổ', 'Sort passbooks', '並び替え')}
+              className="select h-8 rounded-lg border border-white/10 bg-canvas/80 px-2.5 text-xs text-white"
+            >
+              <option value="maturity">{tx('Đáo hạn gần nhất', 'Soonest Maturity', '満期が近い順')}</option>
+              <option value="principal_desc">{tx('Số tiền lớn nhất', 'Largest Principal', '元本が大きい順')}</option>
+              <option value="rate_desc">{tx('Lãi suất cao nhất', 'Highest Rate', '金利が高い順')}</option>
+            </select>
+          </div>
+
           <AdaptiveGrid cols={{ mobile: 1, tablet: 2, duo: 2, desktop: 2 }}>
-            {enriched.map((pb) => {
+            {visiblePassbooks.map((pb) => {
               const bankObj = banks.find((b) => b.id === pb.bankId) || { color: '#6366f1', logoText: pb.bankId.toUpperCase() };
               const isDummyPassbook =
                 String(pb.id).startsWith('pb_ef_') ||
@@ -422,13 +538,31 @@ export function ActivePassbooksTracker() {
                         </div>
                       </div>
                     </div>
-                    <div className="flex items-center gap-1.5 shrink-0">
+                    <div className="flex items-center gap-1 shrink-0">
                       <Badge tone={pb.status === 'matured' ? 'success' : pb.status === 'maturing_soon' ? 'warning' : 'brand'}>
                         <Clock className="size-3" />
                         {pb.status === 'matured'
                           ? tx('Đã đáo hạn', 'Matured', '満期到達')
                           : tx(`Còn ${pb.daysRemaining} ngày`, `${pb.daysRemaining}d left`, `残${pb.daysRemaining}日`)}
                       </Badge>
+                      <button
+                        type="button"
+                        onClick={() => openEditPassbook(pb)}
+                        className="rounded-lg p-1 text-emerald-300/80 hover:bg-emerald-500/15 hover:text-emerald-200"
+                        title={tx('Cập nhật sổ', 'Edit passbook', '預金を編集')}
+                        aria-label={tx('Cập nhật sổ', 'Edit passbook', '預金を編集')}
+                      >
+                        <Pencil className="size-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleRolloverPassbook(pb)}
+                        className="rounded-lg p-1 text-indigo-300/80 hover:bg-indigo-500/15 hover:text-indigo-200"
+                        title={tx('Tái tục gốc + lãi sang kỳ mới', 'Rollover principal + interest', '元利継続更新')}
+                        aria-label={tx('Tái tục sổ', 'Rollover passbook', '継続更新')}
+                      >
+                        <RotateCw className="size-3.5" />
+                      </button>
                       <button
                         type="button"
                         onClick={() => handleDelete(pb.id)}

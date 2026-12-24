@@ -24,6 +24,16 @@ export const APP_VERSION_LABEL = versionInfo.label;
 
 export const VERSION_HIGHLIGHTS = [
   {
+    version: 'v2.7.5.0',
+    date: '24/12/2026',
+    title: 'Redesign Quản Lý & Cập Nhật Tài Sản Toàn Diện (/assets · /profile · /fx · /garden)',
+    items: [
+      'Trang Tài sản Thanh lý (/assets): Nâng cấp nút Thêm / Cập nhật Asset, Làm mới dữ liệu, chuyển chế độ Thẻ / Danh sách gọn, lưu Watchlist (Bookmark), cập nhật giá/trạng thái/tiến độ khảo sát & ghi chú riêng mã hóa cục bộ (BANK_ASSETS_OVERRIDES_STATE — Zero UGC theo NĐ 147/2024).',
+      'Hồ sơ Tài sản 360° & Kệ Sổ (/profile): Bổ sung nút Cập nhật nhanh & Đồng bộ Cloud trên Bảng Cân Đối 360° (tự động tính lại theo sự kiện cập nhật), thêm Chỉnh sửa sổ, Tái tục gốc + lãi 1 chạm, lọc quỹ & sắp xếp trên Kệ Sổ Tiết Kiệm.',
+      'Ngoại tệ FX (/fx) & Đảo Mây (/garden): Hỗ trợ chỉnh sửa trực tiếp từng khoản nắm giữ FX, xóa nhanh dòng mẫu Bot, chọn nhanh tiền tệ từ bảng tỷ giá Vietcombank, xóa mốc cảnh báo và thêm hộp thoại Cập nhật Cây Tài Sản (mục tiêu, vốn, kỳ hạn, giống cây, ô đất 1–12).',
+    ],
+  },
+  {
     version: 'v2.7.4.9',
     date: '07/12/2026',
     title: 'Làm Mới Giao Diện, Responsive Đa Màn Hình & Trang Chủ Mới (Tài Sản AMC · Blog · Bản Tin)',

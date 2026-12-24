@@ -4,6 +4,21 @@ All notable architectural changes, reviews, and configuration updates are record
 
 ---
 
+## [2026-12-24] — Version 2.7.5.0: Multi-Page Asset Redesign & Full Asset Update Controls (`/assets`, `/profile`, `/fx`, `/garden`)
+
+- **Summary**: Redesigned asset views and added full asset update, quick-edit, and sync controls across all 4 asset-bearing surfaces (`/assets`, `/profile`, `/fx`, and `/garden`) while keeping `10/12` Vercel Functions and Zero UGC compliance.
+- **Changes Implemented**:
+  - **Encrypted Storage (`src/utils/cryptoStorage.js`)**: Added `BANK_ASSETS_OVERRIDES_STATE` to `ALLOWED_KEYS` with strict schema validation and XSS sanitization for private user bookmarks, overrides, and custom AMC tracked assets (client-side only; zero public UGC).
+  - **Bank Liquidated Assets (`/assets` — `src/pages/BankAssets.jsx`)**: Added `Add / Update Asset` modal (supports adding custom AMC assets with allowlisted HTTPS URLs, updating starting price/status/personal stage/auction date/due-diligence notes, and 1-click reset to official AMC data), `Refresh Data` action, `Watchlist` (bookmark) & `Updated` filter chips, and `Grid / Compact List` view switcher.
+  - **Profile 360° & Real Passbooks (`/profile` — `src/components/UnifiedNetWorthCard.jsx`, `src/components/ActivePassbooksTracker.jsx`)**: Added live cross-component `vnsaving:assets-updated` event synchronization, `Quick Update` modal & Cloud Sync button on 360° Net Worth card, plus full Passbook Edit/Update, 1-click Principal+Interest Rollover, category filter chips, and sorting on `ActivePassbooksTracker`.
+  - **FX Portfolio (`/fx` — `src/pages/FxManager.jsx`)**: Added inline Edit/Update for every FX holding, 1-click `Clear Dummy` bot samples, watchlist alert removal, and `+ Pick` quick-add buttons on the live Vietcombank FX table.
+  - **Sky Island Wealth Garden (`/garden` — `src/components/WealthTreeGarden.jsx`)**: Added `Update Tree` modal allowing edits to title, target/initial capital, planned monthly deposit, expected years, Vietnamese tree species, and island plot (`1–12`).
+- **Version Bump (`v2.7.5.0`)**: `node scripts/bump-version.js patch` → `src/version.json`, `package.json` (`releaseDate=24/12/2026`), `VERSION_HIGHLIGHTS` in `src/tools.js`.
+- **Files Touched**: `src/utils/cryptoStorage.js`, `src/pages/BankAssets.jsx`, `src/components/UnifiedNetWorthCard.jsx`, `src/components/ActivePassbooksTracker.jsx`, `src/pages/FxManager.jsx`, `src/components/WealthTreeGarden.jsx`, `src/tools.js`, `src/version.json`, `package.json`, `docs/knowledge-base/{INDEX,CHANGELOG_AND_DECISIONS}.md`.
+- **Verification**: `npm run audit:assets` (`AUDIT_BANK_ASSETS_PASSED`, `0` UGC violations after replacing `<textarea>` with `<input type="text">` for private local due-diligence notes), `npm run build` (✓ passed cleanly), `snapshot.ps1` (`0` unsynced).
+
+---
+
 ## [2026-12-07] — Version 2.7.4.9: UI Refresh, Multi-Screen Responsive Upgrade & New Homepage
 
 - **Summary**: Polished the visual system (glass cards, hero aura, fluid display type, swipeable chip strips, focus rings), widened the mobile shell for large phones, promoted `/assets` in desktop & mobile navigation, and rebuilt the Home page around the `v2.7.4.x` features (AMC spotlight, reasoning blog, email digest, legal trust).

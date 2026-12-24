@@ -1,9 +1,10 @@
-import React, { useMemo } from 'react';
-import { ArrowRight, Landmark, ShieldCheck, Sparkles, TrendingUp, Wallet } from 'lucide-react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ArrowRight, Cloud, Landmark, Pencil, RefreshCw, Save, Sparkles, Wallet } from 'lucide-react';
 import { AdaptiveGrid } from './AdaptiveLayout.jsx';
-import { Badge, Button, Card, CardHeader, Progress, cx } from './ui.jsx';
+import { Badge, Button, Card, CardHeader, Modal, Progress, cx } from './ui.jsx';
+import { useAuth } from '../contexts/AuthContext.jsx';
 import { useI18n } from '../i18n/index.jsx';
-import { href } from '../state.jsx';
+import { href, useToast } from '../state.jsx';
 import {
   loadActivePassbooks,
   loadSavedCicLoanState,
@@ -11,7 +12,17 @@ import {
   loadSavedPlannerState,
   loadSavedSalaryState,
 } from '../utils/apiClient.js';
-import { compact, vnd } from '../utils/format.js';
+import { cryptoStorage } from '../utils/cryptoStorage.js';
+import { WEALTH_CLOUD_HYDRATED_EVENT, pullWealthState, pushWealthState } from '../utils/wealthCloudSync.js';
+import { compact } from '../utils/format.js';
+
+export const ASSETS_UPDATED_EVENT = 'vnsaving:assets-updated';
+
+export function emitAssetsUpdated() {
+  if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
+    window.dispatchEvent(new CustomEvent(ASSETS_UPDATED_EVENT));
+  }
+}
 
 const REFERENCE_FX_TO_VND = {
   USD: 25_450,
@@ -28,6 +39,27 @@ const REFERENCE_FX_TO_VND = {
 
 export function UnifiedNetWorthCard({ compact: isCompact = false, className }) {
   const { lang, tx } = useI18n();
+  const { user, isDemoSession, getAccessToken } = useAuth();
+  const notify = useToast();
+
+  const [rev, setRev] = useState(0);
+  const [syncing, setSyncing] = useState(false);
+  const [editOpen, setEditOpen] = useState(false);
+  const [quickForm, setQuickForm] = useState({
+    capital: 0,
+    saving: 5_000_000,
+    monthlyFixedExpense: 12_000_000,
+  });
+
+  useEffect(() => {
+    const bump = () => setRev((r) => r + 1);
+    window.addEventListener(ASSETS_UPDATED_EVENT, bump);
+    window.addEventListener(WEALTH_CLOUD_HYDRATED_EVENT, bump);
+    return () => {
+      window.removeEventListener(ASSETS_UPDATED_EVENT, bump);
+      window.removeEventListener(WEALTH_CLOUD_HYDRATED_EVENT, bump);
+    };
+  }, []);
 
   const summary = useMemo(() => {
     const plan = loadSavedPlannerState() || {};
@@ -42,11 +74,14 @@ export function UnifiedNetWorthCard({ compact: isCompact = false, className }) {
 
     const fxHoldings = Array.isArray(fx.holdings) ? fx.holdings : [];
     const fxTotalVnd = fxHoldings.reduce((sum, h) => {
-      const rate = REFERENCE_FX_TO_VND[String(h.code || '').toUpperCase()] || 25_450;
+      const code = String(h.code || '').toUpperCase();
+      if (code === 'VND') return sum + Math.round(Number(h.amount) || 0);
+      const rate = REFERENCE_FX_TO_VND[code] || 25_450;
       return sum + Math.round((Number(h.amount) || 0) * rate);
     }, 0);
 
     const totalLiquidWealthVnd = vndSavingsCapital + fxTotalVnd;
+    const vndSharePct = totalLiquidWealthVnd > 0 ? Math.round((vndSavingsCapital / totalLiquidWealthVnd) * 100) : 100;
 
     const grossIncomeMonthly =
       Number(salary.amount) > 0
@@ -63,7 +98,6 @@ export function UnifiedNetWorthCard({ compact: isCompact = false, className }) {
     const existingDebt = Number(cic.existingMonthlyDebtPayment) || 0;
     const dtiPct = estNetMonthly > 0 ? Number(((existingDebt / estNetMonthly) * 100).toFixed(1)) : 0;
 
-    // 0-100 Wealth Health Score (4 equal 25-pt dimensions)
     const efScore = Math.min(25, Math.round((emergencyMonths / 6) * 25));
     const savScore = Math.min(25, Math.round((savingRatePct / 25) * 25));
     const divScore =
@@ -73,19 +107,66 @@ export function UnifiedNetWorthCard({ compact: isCompact = false, className }) {
 
     return {
       vndSavingsCapital,
+      planCapitalVnd,
       passbooksVnd,
       passbooksCount: passbooks.length,
       fxTotalVnd,
       fxCount: fxHoldings.length,
       totalLiquidWealthVnd,
+      vndSharePct,
       estNetMonthly,
       monthlySaving,
+      fixedExpense,
       savingRatePct,
       emergencyMonths,
       dtiPct,
       healthScore,
     };
-  }, []);
+  }, [rev]);
+
+  const handleRefreshAndSync = useCallback(async () => {
+    setSyncing(true);
+    try {
+      const token = user && !isDemoSession ? getAccessToken() : null;
+      if (token) {
+        await pullWealthState(token, { isDemo: isDemoSession });
+        await pushWealthState(token, { isDemo: isDemoSession });
+        notify(tx('Đã đồng bộ toàn bộ tài sản 360° với Cloud!', 'Synced 360° wealth assets with Cloud!', '360°資産をクラウド同期しました！'));
+      } else {
+        notify(tx('Đã làm mới số liệu tài sản 360° cục bộ!', 'Refreshed local 360° wealth metrics!', 'ローカル360°資産データを更新しました！'));
+      }
+      setRev((r) => r + 1);
+    } catch {
+      notify(tx('Đã làm mới dữ liệu cục bộ (Cloud tạm chưa phản hồi)', 'Refreshed local data (Cloud temporarily unavailable)', 'ローカルデータを更新しました'));
+      setRev((r) => r + 1);
+    } finally {
+      setSyncing(false);
+    }
+  }, [user, isDemoSession, getAccessToken, notify, tx]);
+
+  const openQuickUpdate = () => {
+    const plan = loadSavedPlannerState() || {};
+    setQuickForm({
+      capital: Number(plan.capital) || summary.vndSavingsCapital || 0,
+      saving: Number(plan.saving) || summary.monthlySaving || 5_000_000,
+      monthlyFixedExpense: Number(plan.monthlyFixedExpense) || summary.fixedExpense || 12_000_000,
+    });
+    setEditOpen(true);
+  };
+
+  const handleSaveQuickUpdate = (e) => {
+    e.preventDefault();
+    const existing = loadSavedPlannerState() || {};
+    cryptoStorage.save('PLANNER_STATE', {
+      ...existing,
+      capital: Math.max(0, Number(quickForm.capital) || 0),
+      saving: Math.max(0, Number(quickForm.saving) || 0),
+      monthlyFixedExpense: Math.max(500_000, Number(quickForm.monthlyFixedExpense) || 12_000_000),
+    });
+    setEditOpen(false);
+    emitAssetsUpdated();
+    notify(tx('Đã cập nhật vốn & dòng tiền tài sản 360°!', 'Updated 360° wealth capital & cashflow!', '360°資産とキャッシュフローを更新しました！'));
+  };
 
   return (
     <Card className={cx('border-indigo-400/25 bg-gradient-to-br from-indigo-500/[0.07] via-surface to-emerald-500/[0.04] p-5', className)}>
@@ -106,15 +187,41 @@ export function UnifiedNetWorthCard({ compact: isCompact = false, className }) {
             : undefined
         }
         right={
-          <Badge tone={summary.healthScore >= 75 ? 'success' : summary.healthScore >= 50 ? 'brand' : 'warning'}>
-            <Sparkles className="size-3" />
-            {tx(`Sức khỏe Tài sản: ${summary.healthScore}/100`, `Wealth Score: ${summary.healthScore}/100`, `資産健全度: ${summary.healthScore}/100`)}
-          </Badge>
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge tone={summary.healthScore >= 75 ? 'success' : summary.healthScore >= 50 ? 'brand' : 'warning'}>
+              <Sparkles className="size-3" />
+              {tx(`Sức khỏe: ${summary.healthScore}/100`, `Score: ${summary.healthScore}/100`, `健全度: ${summary.healthScore}/100`)}
+            </Badge>
+            <Button type="button" size="sm" variant="secondary" onClick={openQuickUpdate}>
+              <Pencil className="size-3.5 text-emerald-300" />
+              {tx('Cập nhật nhanh', 'Quick Update', 'クイック更新')}
+            </Button>
+            <Button type="button" size="sm" variant="ghost" className="ring-1 ring-inset ring-white/10" disabled={syncing} onClick={handleRefreshAndSync}>
+              {user && !isDemoSession ? (
+                <Cloud className={cx('size-3.5 text-indigo-300', syncing && 'animate-pulse')} />
+              ) : (
+                <RefreshCw className={cx('size-3.5 text-indigo-300', syncing && 'animate-spin')} />
+              )}
+              {tx('Đồng bộ', 'Sync', '同期')}
+            </Button>
+          </div>
         }
       />
 
-      <div className="mt-3">
+      <div className="mt-3 space-y-2">
         <Progress value={summary.healthScore} tone={summary.healthScore >= 75 ? 'emerald' : 'indigo'} />
+        {summary.totalLiquidWealthVnd > 0 && (
+          <div className="flex items-center justify-between text-[11px] tabular-nums text-zinc-400">
+            <span>
+              {tx('Cơ cấu thanh khoản:', 'Liquid Mix:', '流動資産構成:')}{' '}
+              <strong className="text-emerald-300">VND {summary.vndSharePct}%</strong> ·{' '}
+              <strong className="text-indigo-300">FX {100 - summary.vndSharePct}%</strong>
+            </span>
+            <span>
+              {summary.passbooksCount} {tx('sổ tiết kiệm', 'passbooks', '預金')} · {summary.fxCount} {tx('mã FX', 'FX items', '外貨')}
+            </span>
+          </div>
+        )}
       </div>
 
       <AdaptiveGrid cols={{ mobile: 2, tablet: 4, duo: 4, desktop: 4 }} className="mt-4">
@@ -174,6 +281,66 @@ export function UnifiedNetWorthCard({ compact: isCompact = false, className }) {
           </Button>
         </div>
       )}
+
+      <Modal
+        open={editOpen}
+        onClose={() => setEditOpen(false)}
+        title={tx('Cập nhật nhanh Tài sản 360°', 'Quick Update 360° Wealth Assets', '360°資産クイック更新')}
+      >
+        <form onSubmit={handleSaveQuickUpdate} className="space-y-3.5">
+          <p className="text-xs text-zinc-400">
+            {tx(
+              'Cập nhật nhanh vốn tiết kiệm gốc, mức tích lũy hàng tháng và chi phí cố định. Số liệu sẽ đồng bộ sang Kế hoạch (/plan) và Điểm Sức khỏe Tài sản.',
+              'Quickly update core savings capital, monthly contribution, and fixed expenses. Changes sync directly with Planner (/plan) and your Wealth Score.',
+              '基本元本・毎月の積立額・固定費を素早く更新します。プランナー(/plan)と資産健全度に即時反映されます。'
+            )}
+          </p>
+          <div>
+            <label className="mb-1 block text-xs text-zinc-400">{tx('Vốn tiết kiệm VND hiện có (₫)', 'Current VND Savings Capital (₫)', '現在のVND預金元本 (₫)')}</label>
+            <input
+              type="number"
+              min={0}
+              step={5_000_000}
+              value={quickForm.capital}
+              onChange={(e) => setQuickForm((f) => ({ ...f, capital: Number(e.target.value) }))}
+              className="h-10 w-full rounded-xl border border-white/10 bg-canvas/80 px-3 text-sm font-semibold text-white tabular-nums focus:border-indigo-400/60 focus:outline-none"
+            />
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div>
+              <label className="mb-1 block text-xs text-zinc-400">{tx('Tiết kiệm mỗi tháng (₫)', 'Monthly Saving (₫)', '毎月の積立 (₫)')}</label>
+              <input
+                type="number"
+                min={0}
+                step={500_000}
+                value={quickForm.saving}
+                onChange={(e) => setQuickForm((f) => ({ ...f, saving: Number(e.target.value) }))}
+                className="h-10 w-full rounded-xl border border-white/10 bg-canvas/80 px-3 text-sm font-semibold text-white tabular-nums focus:border-indigo-400/60 focus:outline-none"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs text-zinc-400">{tx('Chi phí cố định / tháng (₫)', 'Monthly Fixed Expense (₫)', '毎月の固定費 (₫)')}</label>
+              <input
+                type="number"
+                min={500_000}
+                step={500_000}
+                value={quickForm.monthlyFixedExpense}
+                onChange={(e) => setQuickForm((f) => ({ ...f, monthlyFixedExpense: Number(e.target.value) }))}
+                className="h-10 w-full rounded-xl border border-white/10 bg-canvas/80 px-3 text-sm font-semibold text-white tabular-nums focus:border-indigo-400/60 focus:outline-none"
+              />
+            </div>
+          </div>
+          <div className="flex justify-end gap-2 border-t border-white/[0.08] pt-3">
+            <Button type="button" size="sm" variant="ghost" onClick={() => setEditOpen(false)}>
+              {tx('Hủy', 'Cancel', 'キャンセル')}
+            </Button>
+            <Button type="submit" size="sm" variant="primary">
+              <Save className="size-3.5" />
+              {tx('Lưu cập nhật', 'Save Update', '更新を保存')}
+            </Button>
+          </div>
+        </form>
+      </Modal>
     </Card>
   );
 }

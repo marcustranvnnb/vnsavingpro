@@ -1,7 +1,7 @@
 # VnSavingPro — Living Brain Index
 
-> **Last Synced**: 2026-12-07 (Version 2.7.4.9: UI Refresh, Multi-Screen Responsive Upgrade & New Homepage with AMC Spotlight, Reasoning Blog Cards & Email Digest)
-> **Current Architecture Version**: v2.7.4.9 (Living Wealth OS · Legal L1–L4 Complete · Blog Frameworks & Subscribe Digest · Daily AMC Diff + PDF Reader + Portal Totals · Responsive 600px Mobile Shell + `/assets` Pinned Nav · `@supabase/server` Backend · Zero Direct Client DB Access · 10/12 Vercel Functions · Demo Account)
+> **Last Synced**: 2026-12-24 (Version 2.7.5.0: Multi-Page Asset Management Redesign & Live Update Controls across `/assets`, `/profile`, `/fx`, and `/garden`)
+> **Current Architecture Version**: v2.7.5.0 (Living Wealth OS · Full Asset Update/CRUD & Live Sync across `/assets`, `/profile`, `/fx`, `/garden` · Legal L1–L4 Complete · Zero UGC Client-Encrypted AMC Overrides · `@supabase/server` Backend · Zero Direct Client DB Access · 10/12 Vercel Functions · Demo Account)
 > **Deployment Status**: Clean URLs (`/`, `/plan`, `/fx`, `/salary`, `/ecosystem`, `/rates`, `/referral`, `/blog`, ...) live on `main` (`https://github.com/marcustranvnnb/vnsavingpro.git`).
 
 ---
