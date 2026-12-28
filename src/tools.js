@@ -24,6 +24,17 @@ export const APP_VERSION_LABEL = versionInfo.label;
 
 export const VERSION_HIGHLIGHTS = [
   {
+    version: 'v2.9.0.0',
+    date: '28/12/2026',
+    title: 'Nâng Cấp Giao Diện Mobile-First Toàn Diện ("Nhịp Thở Của Biển") · Workspace 2 Tab/Cuộn · Filter Drawer & Bảng Cố Định Cột',
+    items: [
+      'Khung Shell & Điều hướng Mobile mới: Header ngữ cảnh hiển thị nút quay về Trang chủ + tên trang hiện tại (touch target 40px), thanh tab nổi Floating Glass Dock chuẩn màu Sea Teal #4F7F78, Bottom Sheet "Thêm" chia lưới 3 nhóm công cụ 2 cột gọn gàng và Footer thu gọn danh mục công cụ.',
+      'WorkspaceSplit 2 chế độ trên Mobile (/plan, /fx, /salary, /cic, /calculator, /ladder, /career, /inflation): Mặc định chia 2 Tab dính đầu trang "Thiết lập | Kết quả" (bấm Chạy tự trượt sang Kết quả, 1 chạm Chỉnh thông số, tự resize biểu đồ Chart.js) kèm nút chuyển sang chế độ Cuộn dọc + thanh nhảy 2 chiều và sửa lỗi props trên /cic.',
+      'Tối ưu trải nghiệm chạm & dữ liệu di động: Chống tự zoom input trên iOS (16px), đồng bộ màu thanh trình duyệt (theme-color), đưa Toast lên đầu trang tránh đè thanh đáy, Modal/Drawer có header ghim cố định, bảng Table cố định cột đầu + gợi ý vuốt ngang.',
+      'Nâng cấp các trang trọng điểm trên Mobile: Trang chủ (3 thẻ KPI không cắt chữ, Spotlight 3 tab vừa 1 hàng, vuốt ngang snap-rail AMC/Blog, lưới công cụ 2×2 & dải tin cậy 2×2), /assets (dải 4 AMC ngang gọn + Filter Bottom Drawer), /rates (dải kỳ hạn vuốt ngang) và /garden (thanh gỗ 6 nút đặt gọn dưới Đảo Mây).',
+    ],
+  },
+  {
     version: 'v2.8.1.1',
     date: '24/12/2026',
     title: 'Đồng Bộ Màn Hình Khởi Động (Loading) & Metadata Theo Giao Diện "Nhịp Thở Của Biển"',
@@ -946,12 +957,32 @@ export function getLocalizedPageTitle(routeId, lang = 'vi') {
 }
 
 export function getLocalizedVersionLabel(lang = 'vi') {
-  if (lang === 'en') return 'Wealth OS v2.7 · 2.5D Sky Island Assets · 8 Growth Stages · Core-Linked Houses · FX';
-  if (lang === 'ja') return '資産管理OS v2.7・2.5D天空島アセット・8段階成長・プラン連動ハウス';
+  if (lang === 'en') return 'Wealth OS v2.9 · Mobile-First Sea-Breath Shell · Dual-Mode Workspace · Filter Drawer & Sticky Tables';
+  if (lang === 'ja') return '資産管理OS v2.9・モバイル最適化・2モード作業画面・絞込ドロワー＆固定列テーブル';
   return APP_VERSION_LABEL;
 }
 
 const HIGHLIGHTS_I18N = {
+  'v2.9.0.0': {
+    en: {
+      title: 'Comprehensive Mobile-First Layout Upgrade ("Ocean Breathing Wave") · Dual-Mode Workspace · Filter Drawer & Sticky Tables',
+      items: [
+        'New Mobile Navigation Shell: Contextual header with Back-to-Home button & active page title (40px touch targets), Sea-Breath Floating Glass Dock (#4F7F78 active pills), 3-Suite grouped "More" Bottom Sheet (2-col tiles), and collapsible Footer tool directory.',
+        'Dual-Mode Mobile WorkspaceSplit (/plan, /fx, /salary, /cic, /calculator, /ladder, /career, /inflation): Defaults to sticky 2-Tab ("Controls | Results") with auto-switch on Run, Chart.js resize dispatch, and 1-tap Edit Inputs header, plus toggleable continuous Scroll view with 2-way jump bar and /cic prop fix.',
+        'Mobile Touch & Data Ergonomics: 16px coarse-pointer input anti-zoom on iOS, theme-color browser bar sync, top-center mobile toasts avoiding dock overlap, sticky-header Modal/Drawer bottom sheets, and sticky-first-column Tables with swipe cue.',
+        'Mobile-Polished Key Pages: Home (non-truncating 3-KPI cards, 1-row Spotlight tabs, horizontal snap-rail carousels, 2×2 tools & trust grids), /assets (horizontal 4-AMC strip + Filter Bottom Drawer), /rates (swipeable tenure strip), and /garden (6-button horizontal wooden action bar below Sky Island).',
+      ],
+    },
+    ja: {
+      title: 'モバイル最適化レイアウト全面刷新（「海の呼吸」）・2モード作業画面・絞込ドロワー＆固定列テーブル',
+      items: [
+        '新しいモバイルナビ：サブページにホームへ戻るボタン＋ページ名を表示するヘッダー（40pxタッチ領域）、フローティングガラスドック（Sea Teal #4F7F78）、3群2列タイル構成の「その他」ボトムシート、折りたたみ式フッター一覧。',
+        'モバイル2モードWorkspaceSplit（/plan・/fx・/salary・/cic等）：既定で「設定｜結果」の2タブ切替（実行で結果へ自動移動・Chart.js自動リサイズ・1タップ条件変更バー）に加え、縦スクロール＋上下ジャンプ切替に対応し、/cicのprops不整合を修正。',
+        '操作性と視認性の向上：iOS入力自動ズーム防止（16px）、theme-color同期、下部ドックと重ならない上部トースト、ヘッダー固定ボトムシート、左端列固定＆スワイプ案内付きテーブル。',
+        '主要ページのモバイル改善：ホーム（KPI省略なし・注目3タブ1行化・横スナップカード・2×2ツール／信頼バー）、/assets（4行AMC横スクロール＋絞込ドロワー）、/rates（期間横スクロール）、/garden（天空島下部の6ボタン横バー）。',
+      ],
+    },
+  },
   'v2.8.1.1': {
     en: {
       title: 'Synced Splash Loading Screen & Metadata with Ocean Breathing Wave Theme',

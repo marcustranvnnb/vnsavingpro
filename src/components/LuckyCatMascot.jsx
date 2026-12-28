@@ -633,7 +633,7 @@ export function LuckyCatFortuneModal({ open, onClose }) {
 /**
  * Compact Lucky Cat pill trigger placed in TopNav & Footer.
  */
-export function LuckyCatHeaderButton({ compact = false, className }) {
+export function LuckyCatHeaderButton({ compact = false, touch = false, className }) {
   const { tx } = useI18n();
   const [open, setOpen] = useState(false);
 
@@ -649,7 +649,8 @@ export function LuckyCatHeaderButton({ compact = false, className }) {
         )}
         aria-label={tx('Mở Mèo Chiêu Tài Miu Vàng', 'Open Miu Vang Lucky Cat', '招き猫ミウちゃんを開く')}
         className={cx(
-          'inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border border-amber-400/30 bg-amber-500/[0.10] px-2.5 text-xs font-medium text-amber-200 transition hover:border-amber-300/60 hover:bg-amber-500/20 hover:text-white',
+          'inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full border border-amber-400/30 bg-amber-500/[0.10] text-xs font-medium text-amber-200 transition hover:border-amber-300/60 hover:bg-amber-500/20 hover:text-white',
+          touch ? 'size-10 px-0' : 'h-8 px-2.5',
           className
         )}
       >

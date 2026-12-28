@@ -20,6 +20,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { getBankCopy, useI18n } from '../i18n/index.jsx';
+import { useDisplayMode } from '../layout/DisplayModeContext.jsx';
 import { href, useRates, useRoute, useToast } from '../state.jsx';
 import { DIGITAL_BANKS } from '../data/bankPackagesData.js';
 import {
@@ -224,6 +225,8 @@ export default function Rates({ params: propParams }) {
   const { route, params: routeParams } = useRoute();
   const params = propParams || routeParams || {};
   const { lang, tx, formatTenure } = useI18n();
+  const { mode } = useDisplayMode();
+  const isMobileMode = mode === 'mobile';
   const notify = useToast();
 
   const resolveInitialSection = () => {
@@ -379,13 +382,22 @@ export default function Rates({ params: propParams }) {
         }
         actions={
           <Segmented
+            fullWidth={isMobileMode}
             value={section}
             onChange={setSection}
-            options={[
-              { value: 'matrix', label: tx('Bảng so sánh', 'Comparison Matrix', '金利比較表') },
-              { value: 'packages', label: tx('Chi tiết gói gửi', 'Product Packages', '商品詳細・特典') },
-              { value: 'security_perks', label: tx('Bảo mật & Ưu đãi mở TK', 'Security & Perks', '安全性・開設特典') },
-            ]}
+            options={
+              isMobileMode
+                ? [
+                    { value: 'matrix', label: tx('So sánh', 'Rates', '比較') },
+                    { value: 'packages', label: tx('Gói gửi', 'Packages', '商品') },
+                    { value: 'security_perks', label: tx('Bảo mật', 'Security', '安全') },
+                  ]
+                : [
+                    { value: 'matrix', label: tx('Bảng so sánh', 'Comparison Matrix', '金利比較表') },
+                    { value: 'packages', label: tx('Chi tiết gói gửi', 'Product Packages', '商品詳細・特典') },
+                    { value: 'security_perks', label: tx('Bảo mật & Ưu đãi mở TK', 'Security & Perks', '安全性・開設特典') },
+                  ]
+            }
           />
         }
       />
@@ -418,18 +430,25 @@ export default function Rates({ params: propParams }) {
                 {tx('Đơn vị: %/năm', 'Unit: % p.a.', '単位：年利 %')}
               </span>
             </div>
-            <div className="mt-3 flex flex-wrap gap-1.5">
+            <div
+              className={cx(
+                'mt-3 gap-1.5',
+                isMobileMode ? 'scroll-strip no-scrollbar flex pb-0.5' : 'flex flex-wrap'
+              )}
+            >
               {TENURES.map((t) => {
                 const active = tenure === t;
                 return (
                   <button
                     key={t}
                     type="button"
+                    data-on-dark={active ? 'true' : undefined}
                     onClick={() => setTenure(t)}
                     className={cx(
-                      'min-h-[34px] rounded-xl px-3 py-1.5 text-xs font-medium transition-all',
+                      'min-h-[38px] shrink-0 rounded-xl px-3.5 py-1.5 text-xs font-medium transition-all sm:min-h-[34px] sm:px-3',
+                      isMobileMode && 'scroll-strip-item',
                       active
-                        ? 'bg-indigo-500 text-white shadow-[0_4px_14px_-4px_rgba(99,102,241,0.7)]'
+                        ? 'bg-[#4F7F78] text-white shadow-sm'
                         : 'bg-white/[0.03] text-zinc-400 ring-1 ring-inset ring-white/[0.07] hover:bg-white/[0.06] hover:text-white'
                     )}
                   >

@@ -47,6 +47,10 @@ export function ThemeProvider({ children }) {
     root.setAttribute('data-theme', prefs.theme);
     root.setAttribute('data-motion', motionEnabled ? 'on' : 'off');
     root.style.colorScheme = prefs.theme === 'sea-light' ? 'light' : 'dark';
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute('content', prefs.theme === 'sea-dark' ? '#0A1618' : '#F4F7F6');
+    }
     cryptoStorage.save('UI_PREFS_STATE', prefs);
   }, [prefs, motionEnabled]);
 

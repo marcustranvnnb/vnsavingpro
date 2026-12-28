@@ -124,7 +124,7 @@ function Shell() {
       : mode === 'duo'
         ? 'pt-5 pb-10'
         : mode === 'mobile'
-          ? 'pt-5 pb-28'
+          ? 'pt-4 pb-36'
           : mode === 'tablet'
             ? isTabletSplit
               ? 'pt-7 pb-12'
@@ -133,7 +133,7 @@ function Shell() {
 
   const previewFrameClass = isPreviewConstrained
     ? mode === 'mobile'
-      ? 'mx-auto w-full max-w-[460px] border-x border-white/[0.07] bg-canvas shadow-[0_0_80px_-20px_rgba(0,0,0,0.9)]'
+      ? 'mx-auto w-full max-w-[430px] border-x border-white/[0.07] bg-canvas shadow-[0_0_80px_-20px_rgba(0,0,0,0.9)]'
       : mode === 'tablet'
         ? 'mx-auto w-full max-w-[940px] border-x border-white/[0.07] bg-canvas shadow-[0_0_80px_-20px_rgba(0,0,0,0.9)]'
         : ''

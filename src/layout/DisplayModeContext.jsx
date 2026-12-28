@@ -162,7 +162,7 @@ export function DisplayModeProvider({ children }) {
     root.dataset.forcedPreview = String(metrics.isPreviewConstrained);
 
     const maxWidthMap = {
-      mobile: '460px',
+      mobile: '600px',
       tablet: '940px',
       duo: '1360px',
       desktop: '1280px',

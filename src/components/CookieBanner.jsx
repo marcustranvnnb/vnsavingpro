@@ -85,9 +85,9 @@ export function CookieBanner({ settingsOpen, onCloseSettings, onOpenSettings }) 
         <div
           role="region"
           aria-label={tx('Cài đặt Cookie', 'Cookie Settings', 'Cookie設定')}
-          className="print-hidden fixed inset-x-3 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-50 mx-auto max-w-3xl animate-pop md:bottom-5"
+          className="print-hidden fixed inset-x-3 bottom-[var(--mobile-dock-offset,5.25rem)] z-50 mx-auto max-w-3xl animate-pop md:bottom-5"
         >
-          <div className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-elevated/95 p-4 shadow-2xl backdrop-blur-xl sm:flex-row sm:items-center sm:justify-between sm:gap-5 sm:p-5">
+          <div className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-elevated/95 p-3.5 shadow-2xl backdrop-blur-xl sm:flex-row sm:items-center sm:justify-between sm:gap-5 sm:p-5">
             <div className="flex items-start gap-3">
               <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-indigo-500/15 text-indigo-300 ring-1 ring-inset ring-indigo-400/25">
                 <Cookie className="size-4" />
@@ -105,13 +105,14 @@ export function CookieBanner({ settingsOpen, onCloseSettings, onOpenSettings }) 
                 </p>
               </div>
             </div>
-            <div className="flex shrink-0 flex-wrap items-center gap-2">
-              <Button size="sm" variant="ghost" onClick={() => onOpenSettings?.()}>
+            <div className="grid shrink-0 grid-cols-2 items-center gap-2 sm:flex sm:flex-wrap">
+              <Button size="sm" variant="ghost" className="w-full sm:w-auto" onClick={() => onOpenSettings?.()}>
                 <SlidersHorizontal className="size-3.5" /> {tx('Tuỳ chỉnh', 'Customize', '詳細設定')}
               </Button>
               <Button
                 size="sm"
                 variant="secondary"
+                className="w-full sm:w-auto"
                 onClick={() =>
                   applyConsent(
                     false,
@@ -125,6 +126,7 @@ export function CookieBanner({ settingsOpen, onCloseSettings, onOpenSettings }) 
               <Button
                 size="sm"
                 variant="primary"
+                className="col-span-2 w-full sm:col-span-1 sm:w-auto"
                 onClick={() =>
                   applyConsent(
                     true,

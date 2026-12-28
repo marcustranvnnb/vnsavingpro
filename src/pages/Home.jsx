@@ -364,6 +364,49 @@ function HeroWorkbenchCard() {
 
 function BankAssetsSpotlight() {
   const { lang, tx } = useI18n();
+  const { mode } = useDisplayMode();
+  const isMobileMode = mode === 'mobile';
+
+  const renderAssetCard = (item, extraClass = '') => {
+    const age = computeListingAge(item.publishedDate, item.firstSeenAt);
+    return (
+      <a
+        key={item.id}
+        href={href('assets')}
+        className={cx(
+          'card-interactive flex min-w-0 flex-col justify-between rounded-2xl border border-white/[0.07] bg-white/[0.02] p-4 hover:border-[#4F7F78]/40 hover:bg-elevated',
+          extraClass
+        )}
+      >
+        <div>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <Badge tone="neutral">{item.shortBankName || item.bankName}</Badge>
+            {hasPdf(item) && (
+              <Badge tone="brand">
+                <FileText className="size-3" /> PDF
+              </Badge>
+            )}
+          </div>
+          <h3 className="mt-2.5 line-clamp-2 text-sm font-semibold text-white">{item.title}</h3>
+        </div>
+        <div className="mt-4 flex flex-wrap items-end justify-between gap-2">
+          <div className="min-w-0">
+            <div className="text-base font-semibold text-[#4F7F78] tabular-nums">
+              {compact(item.startingPriceVnd, lang)}
+            </div>
+            {item.province && <div className="truncate text-[11px] text-zinc-500">{item.province}</div>}
+          </div>
+          {age && (
+            <span className="inline-flex items-center gap-1 text-[11px] text-zinc-400 tabular-nums">
+              <Clock className="size-3" />
+              {age.isEstimatedFromSync ? `${tx('Thấy từ', 'Seen', '確認')} ` : ''}
+              {age.ageLabel[lang] || age.ageLabel.vi}
+            </span>
+          )}
+        </div>
+      </a>
+    );
+  };
 
   return (
     <div className="space-y-4">
@@ -405,45 +448,20 @@ function BankAssetsSpotlight() {
       </div>
 
       {SPOTLIGHT_ASSETS.length > 0 && (
-        <AdaptiveGrid cols={{ mobile: 1, tablet: 2, duo: 2, desktop: 3 }} hingeAligned>
-          {SPOTLIGHT_ASSETS.map((item) => {
-            const age = computeListingAge(item.publishedDate, item.firstSeenAt);
-            return (
-              <a
-                key={item.id}
-                href={href('assets')}
-                className="card-interactive flex min-w-0 flex-col justify-between rounded-2xl border border-white/[0.07] bg-white/[0.02] p-4 hover:border-[#4F7F78]/40 hover:bg-elevated"
-              >
-                <div>
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <Badge tone="neutral">{item.shortBankName || item.bankName}</Badge>
-                    {hasPdf(item) && (
-                      <Badge tone="brand">
-                        <FileText className="size-3" /> PDF
-                      </Badge>
-                    )}
-                  </div>
-                  <h3 className="mt-2.5 line-clamp-2 text-sm font-semibold text-white">{item.title}</h3>
-                </div>
-                <div className="mt-4 flex flex-wrap items-end justify-between gap-2">
-                  <div className="min-w-0">
-                    <div className="text-base font-semibold text-[#4F7F78] tabular-nums">
-                      {compact(item.startingPriceVnd, lang)}
-                    </div>
-                    {item.province && <div className="truncate text-[11px] text-zinc-500">{item.province}</div>}
-                  </div>
-                  {age && (
-                    <span className="inline-flex items-center gap-1 text-[11px] text-zinc-400 tabular-nums">
-                      <Clock className="size-3" />
-                      {age.isEstimatedFromSync ? `${tx('Thấy từ', 'Seen', '確認')} ` : ''}
-                      {age.ageLabel[lang] || age.ageLabel.vi}
-                    </span>
-                  )}
-                </div>
-              </a>
-            );
-          })}
-        </AdaptiveGrid>
+        isMobileMode ? (
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-end text-[11px] font-medium text-zinc-500">
+              <span>{tx('Vuốt ngang →', 'Swipe →', '横スワイプ →')}</span>
+            </div>
+            <div className="mobile-snap-rail no-scrollbar -mx-1 px-1">
+              {SPOTLIGHT_ASSETS.map((item) => renderAssetCard(item, 'mobile-snap-card'))}
+            </div>
+          </div>
+        ) : (
+          <AdaptiveGrid cols={{ mobile: 1, tablet: 2, duo: 2, desktop: 3 }} hingeAligned>
+            {SPOTLIGHT_ASSETS.map((item) => renderAssetCard(item))}
+          </AdaptiveGrid>
+        )
       )}
     </div>
   );
@@ -558,7 +576,7 @@ export default function Home({ onOpenAuth, onOpenData, onOpenOnboarding }) {
         <PageContainer
           className={cx(
             'relative',
-            compactFold ? 'pb-8 pt-5' : isMobileMode ? 'pb-9 pt-5' : 'pb-12 pt-8 sm:pb-14 sm:pt-11 lg:pb-16 lg:pt-14'
+            compactFold ? 'pb-8 pt-5' : isMobileMode ? 'pb-7 pt-3' : 'pb-12 pt-8 sm:pb-14 sm:pt-11 lg:pb-16 lg:pt-14'
           )}
         >
           <DualPaneSection
@@ -614,29 +632,37 @@ export default function Home({ onOpenAuth, onOpenData, onOpenOnboarding }) {
                   )}
                 </div>
 
-                <dl className="mt-7 grid max-w-xl grid-cols-3 gap-3 border-t border-white/[0.07] pt-5 sm:gap-6">
+                <dl className="mt-6 grid max-w-xl grid-cols-3 gap-2 border-t border-white/[0.07] pt-4 sm:mt-7 sm:gap-6 sm:pt-5">
                   {[
                     {
                       k: pct(top.rate, 2, lang),
+                      shortV: tx('Lãi 12T', '12M Top', '12ヶ月'),
                       v: tx(`Lãi 12T · ${top.bank.name}`, `12M top · ${top.bank.name}`, `12ヶ月 · ${top.bank.name}`),
                       to: href('rates'),
                     },
                     {
                       k: `~${fmt(AMC_PORTAL_TOTAL, lang)}`,
+                      shortV: tx('Tin 4 AMC', '4 AMCs', 'AMC 4行'),
                       v: tx('Tin 4 AMC hằng ngày', '4-AMC daily listings', 'AMC 4行 毎日同期'),
                       to: href('assets'),
                     },
                     {
                       k: `${fmt(BLOG_POSTS.length, lang)} ${tx('bài', 'posts', '記事')}`,
+                      shortV: tx('Blog 3 bước', 'Blog', 'ブログ'),
                       v: tx('Blog lập luận & #tags', 'Reasoning & #tags', '金融思考・#タグ'),
                       to: href('blog'),
                     },
                   ].map((s) => (
-                    <a key={s.v} href={s.to} className="group min-w-0">
-                      <dt className="truncate text-lg font-semibold tracking-tight text-white tabular-nums transition-colors group-hover:text-[#4F7F78] sm:text-2xl">
+                    <a
+                      key={s.v}
+                      href={s.to}
+                      className="group min-w-0 rounded-xl border border-white/[0.07] bg-white/[0.02] p-2.5 transition-colors hover:border-[#4F7F78]/35 sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0"
+                    >
+                      <dt className="text-base font-semibold tracking-tight text-white tabular-nums transition-colors group-hover:text-[#4F7F78] sm:truncate sm:text-2xl">
                         {s.k}
                       </dt>
-                      <dd className="mt-0.5 truncate text-[11px] text-zinc-500 sm:text-xs">{s.v}</dd>
+                      <dd className="mt-0.5 text-[11px] leading-tight text-zinc-500 sm:hidden">{s.shortV}</dd>
+                      <dd className="mt-0.5 hidden truncate text-xs text-zinc-500 sm:block">{s.v}</dd>
                     </a>
                   ))}
                 </dl>
@@ -652,9 +678,9 @@ export default function Home({ onOpenAuth, onOpenData, onOpenOnboarding }) {
       </section>
 
       {/* TIER 2 — Spotlight "Hôm nay có gì mới?" (3 Interactive Tabs: 4 AMC · Lãi suất · Blog Lập luận) */}
-      <PageContainer as="section" className="pt-10 sm:pt-14">
-        <Card className="glass-panel p-5 sm:p-7">
-          <div className="flex flex-col gap-4 border-b border-white/[0.06] pb-5 md:flex-row md:items-end md:justify-between">
+      <PageContainer as="section" className="pt-8 sm:pt-14">
+        <Card className="glass-panel p-4 sm:p-7">
+          <div className="flex flex-col gap-3.5 border-b border-white/[0.06] pb-4 sm:gap-4 sm:pb-5 md:flex-row md:items-end md:justify-between">
             <div>
               <div className="flex items-center gap-2 text-xs font-medium text-[#4F7F78]">
                 <Sparkles className="size-3.5" />
@@ -666,13 +692,22 @@ export default function Home({ onOpenAuth, onOpenData, onOpenOnboarding }) {
             </div>
 
             <Segmented
+              fullWidth={isMobileMode}
               value={spotlightTab}
               onChange={setSpotlightTab}
-              options={[
-                { value: 'assets', label: tx(`Tài sản 4 AMC (~${fmt(AMC_PORTAL_TOTAL, lang)})`, `4 AMC (~${fmt(AMC_PORTAL_TOTAL, lang)})`, `AMC資産`) },
-                { value: 'rates', label: tx(`Lãi suất (${pct(top.rate, 1, lang)})`, `Rates (${pct(top.rate, 1, lang)})`, `金利 (${pct(top.rate, 1, lang)})`) },
-                { value: 'blog', label: tx(`Blog (${BLOG_POSTS.length})`, `Blog (${BLOG_POSTS.length})`, `ブログ (${BLOG_POSTS.length})`) },
-              ]}
+              options={
+                isMobileMode
+                  ? [
+                      { value: 'assets', label: tx('4 AMC', '4 AMC', 'AMC') },
+                      { value: 'rates', label: tx('Lãi suất', 'Rates', '金利') },
+                      { value: 'blog', label: tx('Blog', 'Blog', 'ブログ') },
+                    ]
+                  : [
+                      { value: 'assets', label: tx(`Tài sản 4 AMC (~${fmt(AMC_PORTAL_TOTAL, lang)})`, `4 AMC (~${fmt(AMC_PORTAL_TOTAL, lang)})`, `AMC資産`) },
+                      { value: 'rates', label: tx(`Lãi suất (${pct(top.rate, 1, lang)})`, `Rates (${pct(top.rate, 1, lang)})`, `金利 (${pct(top.rate, 1, lang)})`) },
+                      { value: 'blog', label: tx(`Blog (${BLOG_POSTS.length})`, `Blog (${BLOG_POSTS.length})`, `ブログ (${BLOG_POSTS.length})`) },
+                    ]
+              }
             />
           </div>
 
@@ -695,12 +730,15 @@ export default function Home({ onOpenAuth, onOpenData, onOpenOnboarding }) {
                   </Button>
                 </div>
 
-                <AdaptiveGrid cols={{ mobile: 1, tablet: 3, duo: 3, desktop: 3 }} hingeAligned>
-                  {HOME_BLOG_POSTS.map((post) => (
+                {(() => {
+                  const renderBlogCard = (post, extraClass = '') => (
                     <a
                       key={post.slug}
                       href={href('blog', { post: post.slug })}
-                      className="card-interactive flex flex-col justify-between rounded-2xl border border-white/[0.07] bg-white/[0.02] p-4 hover:border-[#4F7F78]/40 hover:bg-elevated"
+                      className={cx(
+                        'card-interactive flex flex-col justify-between rounded-2xl border border-white/[0.07] bg-white/[0.02] p-4 hover:border-[#4F7F78]/40 hover:bg-elevated',
+                        extraClass
+                      )}
                     >
                       <div>
                         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -738,8 +776,23 @@ export default function Home({ onOpenAuth, onOpenData, onOpenOnboarding }) {
                         {tx('Đọc bài phân tích', 'Read article', '記事を読む')} <ArrowRight className="size-3" />
                       </span>
                     </a>
-                  ))}
-                </AdaptiveGrid>
+                  );
+
+                  return isMobileMode ? (
+                    <div className="space-y-1.5">
+                      <div className="flex items-center justify-end text-[11px] font-medium text-zinc-500">
+                        <span>{tx('Vuốt ngang →', 'Swipe →', '横スワイプ →')}</span>
+                      </div>
+                      <div className="mobile-snap-rail no-scrollbar -mx-1 px-1">
+                        {HOME_BLOG_POSTS.map((post) => renderBlogCard(post, 'mobile-snap-card'))}
+                      </div>
+                    </div>
+                  ) : (
+                    <AdaptiveGrid cols={{ mobile: 1, tablet: 3, duo: 3, desktop: 3 }} hingeAligned>
+                      {HOME_BLOG_POSTS.map((post) => renderBlogCard(post))}
+                    </AdaptiveGrid>
+                  );
+                })()}
               </div>
             )}
           </div>
@@ -747,7 +800,7 @@ export default function Home({ onOpenAuth, onOpenData, onOpenOnboarding }) {
       </PageContainer>
 
       {/* TIER 3 — Lộ trình theo Hộ gia đình & Bộ công cụ (Unified Interactive Hub) */}
-      <PageContainer as="section" className="pt-10 sm:pt-14">
+      <PageContainer as="section" className="pt-8 sm:pt-14">
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div>
             <div className="flex items-center gap-2 text-xs font-medium text-[#4F7F78]">
@@ -796,25 +849,25 @@ export default function Home({ onOpenAuth, onOpenData, onOpenOnboarding }) {
         </Card>
 
         {/* 4 Curated Tools for Selected Household */}
-        <AdaptiveGrid cols={{ mobile: 1, tablet: 2, duo: 2, desktop: 4 }} hingeAligned className="mt-4">
+        <AdaptiveGrid cols={{ mobile: 2, tablet: 2, duo: 2, desktop: 4 }} hingeAligned className="mt-4">
           {recommendedTools.map((t) => (
             <a
               key={t.id}
               href={href(t.id)}
-              className="card-interactive group flex flex-col rounded-2xl border border-white/[0.07] bg-surface p-5 hover:border-[#4F7F78]/40 hover:bg-elevated"
+              className="card-interactive group flex min-w-0 flex-col rounded-2xl border border-white/[0.07] bg-surface p-3.5 hover:border-[#4F7F78]/40 hover:bg-elevated sm:p-5"
             >
-              <div className="flex items-center justify-between gap-2">
-                <span className="flex size-10 items-center justify-center rounded-xl bg-[#4F7F78]/12 ring-1 ring-inset ring-[#4F7F78]/25">
-                  <t.icon className="size-5 text-[#4F7F78]" />
+              <div className="flex flex-wrap items-center justify-between gap-1.5">
+                <span className="flex size-9 items-center justify-center rounded-xl bg-[#4F7F78]/12 ring-1 ring-inset ring-[#4F7F78]/25 sm:size-10">
+                  <t.icon className="size-4 text-[#4F7F78] sm:size-5" />
                 </span>
                 {t.id === 'assets' && <Badge tone="warning">{tx('Mới · PDF', 'New · PDF', '新・PDF')}</Badge>}
                 {t.id === 'salary' && <Badge tone="success">{tx('Luật 2026', '2026 Law', '2026法')}</Badge>}
                 {t.id === 'fx' && <Badge tone="neutral">Live VCB</Badge>}
                 {t.id === 'cic' && <Badge tone="brand">CIC 403–706</Badge>}
               </div>
-              <span className="mt-4 text-[15px] font-semibold text-white">{t.label}</span>
-              <span className="mt-1.5 flex-1 line-clamp-2 text-xs leading-relaxed text-zinc-400">{t.desc}</span>
-              <span className="mt-4 inline-flex items-center gap-1 text-xs font-medium text-[#4F7F78] transition-colors group-hover:text-white">
+              <span className="mt-3 text-sm font-semibold text-white sm:mt-4 sm:text-[15px]">{t.label}</span>
+              <span className="mt-1 flex-1 line-clamp-2 text-[11px] leading-relaxed text-zinc-400 sm:mt-1.5 sm:text-xs">{t.desc}</span>
+              <span className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-[#4F7F78] transition-colors group-hover:text-white sm:mt-4">
                 {tx('Mở công cụ', 'Open tool', '開く')} <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
               </span>
             </a>
@@ -826,7 +879,7 @@ export default function Home({ onOpenAuth, onOpenData, onOpenOnboarding }) {
           <button
             type="button"
             onClick={() => setShowAllTools((v) => !v)}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-white/[0.08] bg-white/[0.03] px-3.5 py-2 text-xs font-medium text-zinc-300 transition hover:bg-white/[0.06] hover:text-white"
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-white/[0.08] bg-white/[0.03] px-3.5 py-2 text-xs font-medium text-zinc-300 transition hover:bg-white/[0.06] hover:text-white"
           >
             <span>
               {showAllTools
@@ -860,13 +913,13 @@ export default function Home({ onOpenAuth, onOpenData, onOpenOnboarding }) {
       </PageContainer>
 
       {/* TIER 4 — Bản tin Email & Góc Cộng đồng (Balanced 2-Column Row) */}
-      <PageContainer as="section" className="pt-10 sm:pt-14">
+      <PageContainer as="section" className="pt-8 sm:pt-14">
         <DualPaneSection
           ratio="equal"
           align="stretch"
           left={<NewsletterSubscribeCard source="home" className="h-full" />}
           right={
-            <Card className="glass-panel flex h-full flex-col justify-between gap-5 p-5 sm:p-6">
+            <Card className="glass-panel flex h-full flex-col justify-between gap-5 p-4 sm:p-6">
               <div className="space-y-3.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-2">
@@ -942,10 +995,10 @@ export default function Home({ onOpenAuth, onOpenData, onOpenOnboarding }) {
       </PageContainer>
 
       {/* TIER 5 — Dải Tin Cậy, Bảo mật & Pháp lý (Compact 1-Row Trust Strip) */}
-      <PageContainer as="section" className="py-10 sm:py-14">
+      <PageContainer as="section" className="py-8 sm:py-14">
         <Card className="p-4 sm:p-6">
           <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-            <div className="grid flex-1 grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            <div className="grid flex-1 grid-cols-2 gap-3 xl:grid-cols-4">
               {[
                 {
                   icon: Lock,

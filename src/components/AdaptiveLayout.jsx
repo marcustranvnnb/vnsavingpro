@@ -1,8 +1,20 @@
-import React from 'react';
-import { ArrowDown, Columns2, Loader2, Play, Rows2 } from 'lucide-react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  ArrowDown,
+  ArrowUp,
+  BarChart3,
+  Columns2,
+  List,
+  Loader2,
+  Play,
+  Rows2,
+  SlidersHorizontal,
+} from 'lucide-react';
 import { useI18n } from '../i18n/index.jsx';
 import { useDisplayMode } from '../layout/DisplayModeContext.jsx';
 import { Badge, Button, Card, cx } from './ui.jsx';
+
+const MOBILE_WS_STYLE_KEY = 'vnsaving_mobile_ws_style';
 
 const CONTAINER_CLASSES = {
   mobile: 'max-w-[600px]',
@@ -17,6 +29,16 @@ const COL_CLASS = {
   3: 'grid-cols-3',
   4: 'grid-cols-4',
 };
+
+function readInitialMobileWsStyle() {
+  if (typeof window === 'undefined') return 'tabs';
+  try {
+    const v = window.sessionStorage?.getItem(MOBILE_WS_STYLE_KEY);
+    return v === 'stack' ? 'stack' : 'tabs';
+  } catch {
+    return 'tabs';
+  }
+}
 
 /**
  * Shared container tuned to active layout mode (`mobile`, `tablet`, `duo`, `desktop`).
@@ -44,7 +66,16 @@ export function PageContainer({ as: Comp = 'div', children, className }) {
 /**
  * Floating live result jump bar shown only in stacked touch layouts (Mobile & Portrait Tablet).
  */
-export function StickyResultBar({ targetId, eyebrow, value, ctaLabel, runAction }) {
+export function StickyResultBar({
+  targetId,
+  eyebrow,
+  value,
+  ctaLabel,
+  runAction,
+  modeLabel,
+  direction = 'down',
+  onAction,
+}) {
   const { mode, isTabletSplit, isCoverScreen } = useDisplayMode();
   const { tx } = useI18n();
 
@@ -58,17 +89,27 @@ export function StickyResultBar({ targetId, eyebrow, value, ctaLabel, runAction 
   const wrapperClass =
     mode === 'mobile'
       ? cx(
-          'print-hidden fixed inset-x-0 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-30 mx-auto max-w-[560px]',
-          isCoverScreen ? 'px-2' : 'px-3'
+          'print-hidden fixed inset-x-0 bottom-[var(--mobile-dock-offset,5.25rem)] z-30 mx-auto max-w-[540px]',
+          isCoverScreen ? 'px-2.5' : 'px-3'
         )
       : 'print-hidden fixed inset-x-0 bottom-4 z-30 mx-auto max-w-lg px-4';
 
   const handleClick = () => {
+    if (onAction) {
+      onAction();
+      return;
+    }
     if (hasRunnable && !isLoading) {
       runAction.onRun();
     }
     document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth' });
   };
+
+  const buttonText =
+    modeLabel ||
+    (direction === 'up'
+      ? tx('Thiết lập', 'Controls', '設定へ')
+      : ctaLabel || tx('Kết quả', 'Results', '結果'));
 
   return (
     <div className={wrapperClass}>
@@ -76,10 +117,10 @@ export function StickyResultBar({ targetId, eyebrow, value, ctaLabel, runAction 
         type="button"
         onClick={handleClick}
         className={cx(
-          'flex w-full items-center justify-between gap-3 rounded-2xl border px-4 py-2.5 text-left shadow-2xl backdrop-blur transition active:scale-[0.99]',
+          'flex w-full items-center justify-between gap-3 rounded-2xl border px-3.5 py-2.5 text-left shadow-xl backdrop-blur-xl transition active:scale-[0.99]',
           hasRunnable
             ? 'border-amber-400/45 bg-elevated/95 ring-1 ring-amber-400/20'
-            : 'border-indigo-400/25 bg-elevated/95'
+            : 'border-[#4F7F78]/30 bg-elevated/95'
         )}
       >
         <div className="min-w-0">
@@ -93,18 +134,15 @@ export function StickyResultBar({ targetId, eyebrow, value, ctaLabel, runAction 
           <div className="truncate text-sm font-semibold tabular-nums text-white">{value}</div>
         </div>
         <span
+          data-on-dark="true"
           className={cx(
-            'inline-flex shrink-0 items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium',
-            isLoading
-              ? 'bg-indigo-500/25 text-indigo-200'
-              : isDirty
-                ? 'bg-indigo-500 text-white shadow-sm'
-                : 'bg-indigo-500/20 text-indigo-200'
+            'inline-flex min-h-[34px] shrink-0 items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold text-white shadow-sm',
+            isLoading ? 'bg-[#4F7F78]/80' : isDirty ? 'bg-[#4F7F78]' : 'bg-[#4F7F78]'
           )}
         >
           {isLoading ? (
             <>
-              <Loader2 className="size-3 animate-spin" />
+              <Loader2 className="size-3.5 animate-spin" />
               {tx('Đang chạy', 'Running', '実行中')}
             </>
           ) : isDirty ? (
@@ -112,9 +150,13 @@ export function StickyResultBar({ targetId, eyebrow, value, ctaLabel, runAction 
               <Play className="size-3 fill-current" />
               {runAction?.label || tx('Chạy lại', 'Run', '実行')}
             </>
+          ) : direction === 'up' ? (
+            <>
+              <ArrowUp className="size-3.5" /> {buttonText}
+            </>
           ) : (
             <>
-              {ctaLabel || tx('Kết quả', 'Results', '結果')} <ArrowDown className="size-3" />
+              {buttonText} <ArrowDown className="size-3.5" />
             </>
           )}
         </span>
@@ -123,7 +165,7 @@ export function StickyResultBar({ targetId, eyebrow, value, ctaLabel, runAction 
   );
 }
 
-function RunActionFooter({ runAction, scrollTargetId }) {
+function RunActionFooter({ runAction, scrollTargetId, sticky = true, onAfterRun }) {
   const { tx } = useI18n();
   if (!runAction?.onRun) return null;
 
@@ -142,6 +184,10 @@ function RunActionFooter({ runAction, scrollTargetId }) {
   const handleTrigger = () => {
     if (isLoading) return;
     runAction.onRun();
+    if (onAfterRun) {
+      onAfterRun();
+      return;
+    }
     if (scrollTargetId) {
       setTimeout(() => {
         document.getElementById(scrollTargetId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -152,8 +198,16 @@ function RunActionFooter({ runAction, scrollTargetId }) {
   return (
     <div
       className={cx(
-        'sticky bottom-0 z-10 -mx-1 mt-2 border-t px-1 pt-3.5 pb-1 backdrop-blur transition-colors',
-        isDirty ? 'border-amber-400/35 bg-surface/95' : 'border-white/[0.08] bg-surface/90'
+        sticky
+          ? 'sticky bottom-0 z-10 -mx-1 mt-2 border-t px-1 pt-3.5 pb-1 backdrop-blur transition-colors'
+          : 'mt-3 border-t pt-3.5 transition-colors',
+        isDirty
+          ? sticky
+            ? 'border-amber-400/35 bg-surface/95'
+            : 'border-amber-400/35'
+          : sticky
+            ? 'border-white/[0.08] bg-surface/90'
+            : 'border-white/[0.08]'
       )}
     >
       {isDirty && !isLoading && (
@@ -214,27 +268,92 @@ function DirtyResultsBanner({ runAction }) {
 
 /**
  * Unified adaptive workspace for all calculation tools:
- * - Mobile: clean single-column stack + floating summary bar
+ * - Mobile: Dual-mode 2-Tab ("Thiết lập" | "Kết quả", default) OR continuous vertical stack + 2-way jump bar
  * - Tablet: portrait stack + sticky bar OR landscape side-by-side (`>=768px`)
  * - Duo / Fold: Book (2 independent hinge-safe screens) OR Flex/Tabletop (top results / bottom inputs)
  * - Desktop: widescreen sticky sidebar + flowing results pane
  */
 export function WorkspaceSplit({
-  controls,
-  results,
-  resultsId = 'tool-results',
-  mobileSummary,
+  controls: controlsProp,
+  left,
+  results: resultsProp,
+  right,
+  resultsId: resultsIdProp,
+  resultId,
+  mobileSummary: mobileSummaryProp,
+  stickySummary,
   runAction,
   controlsClassName,
   resultsClassName,
 }) {
-  const { mode, duoPosture, width, isTabletSplit, setDuoPosture } = useDisplayMode();
+  const controls = controlsProp ?? left;
+  const results = resultsProp ?? right;
+  const resultsId = resultsIdProp ?? resultId ?? 'tool-results';
+  const mobileSummary = mobileSummaryProp ?? stickySummary;
+
+  const { mode, duoPosture, width, isTabletSplit, isCoverScreen, setDuoPosture } = useDisplayMode();
   const { tx } = useI18n();
 
-  const renderControls = (cardClass, scrollOnRun = false) => (
+  const workspaceTopRef = useRef(null);
+  const [mobileViewStyle, setMobileViewStyle] = useState(readInitialMobileWsStyle);
+  const [activePane, setActivePane] = useState('controls');
+  const [resultsInView, setResultsInView] = useState(false);
+
+  const toggleMobileViewStyle = useCallback(() => {
+    setMobileViewStyle((prev) => {
+      const next = prev === 'tabs' ? 'stack' : 'tabs';
+      try {
+        window.sessionStorage?.setItem(MOBILE_WS_STYLE_KEY, next);
+      } catch {
+        // Ignore storage errors
+      }
+      return next;
+    });
+  }, []);
+
+  const switchToPane = useCallback((nextPane) => {
+    setActivePane(nextPane);
+    if (workspaceTopRef.current) {
+      const rect = workspaceTopRef.current.getBoundingClientRect();
+      if (rect.top < 56 || rect.top > window.innerHeight * 0.6) {
+        const y = Math.max(0, window.scrollY + rect.top - 64);
+        window.scrollTo({ top: y, behavior: 'smooth' });
+      }
+    }
+    if (nextPane === 'results') {
+      requestAnimationFrame(() => {
+        window.dispatchEvent(new Event('resize'));
+        setTimeout(() => window.dispatchEvent(new Event('resize')), 180);
+      });
+    }
+  }, []);
+
+  useEffect(() => {
+    if (mode !== 'mobile' || mobileViewStyle !== 'stack' || typeof IntersectionObserver === 'undefined') {
+      setResultsInView(false);
+      return undefined;
+    }
+    const el = document.getElementById(resultsId);
+    if (!el) return undefined;
+    const obs = new IntersectionObserver(
+      ([entry]) => {
+        setResultsInView(Boolean(entry?.isIntersecting && entry.intersectionRatio > 0.12));
+      },
+      { threshold: [0, 0.12, 0.3], rootMargin: '-96px 0px -120px 0px' }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, [mode, mobileViewStyle, resultsId]);
+
+  const renderControls = (cardClass, { scrollOnRun = false, stickyFooter = true, onAfterRun } = {}) => (
     <Card className={cardClass}>
       {controls}
-      <RunActionFooter runAction={runAction} scrollTargetId={scrollOnRun ? resultsId : undefined} />
+      <RunActionFooter
+        runAction={runAction}
+        scrollTargetId={scrollOnRun ? resultsId : undefined}
+        sticky={stickyFooter}
+        onAfterRun={onAfterRun}
+      />
     </Card>
   );
 
@@ -276,7 +395,7 @@ export function WorkspaceSplit({
           <div className="duo-book-grid">
             {renderControls(
               cx('duo-pane-scroll max-h-[calc(100dvh-7.75rem)] space-y-5 overflow-y-auto p-4 sm:p-5', controlsClassName),
-              false
+              { scrollOnRun: false, stickyFooter: true }
             )}
             <div className="duo-hinge-vertical print-hidden" aria-hidden="true" />
             <div
@@ -335,7 +454,7 @@ export function WorkspaceSplit({
           </div>
           {renderControls(
             cx('duo-pane-scroll max-h-[42dvh] space-y-4 overflow-y-auto p-4 sm:p-5', controlsClassName),
-            false
+            { scrollOnRun: false, stickyFooter: true }
           )}
         </div>
       </div>
@@ -347,7 +466,7 @@ export function WorkspaceSplit({
       <div className="grid grid-cols-[380px_minmax(0,1fr)] items-start gap-6 xl:grid-cols-[400px_minmax(0,1fr)]">
         {renderControls(
           cx('sticky top-20 max-h-[calc(100dvh-6rem)] space-y-5 overflow-y-auto p-6', controlsClassName),
-          false
+          { scrollOnRun: false, stickyFooter: true }
         )}
         <div id={resultsId} className={cx('min-w-0', resultsClassName)}>
           {renderResultsPane()}
@@ -361,7 +480,7 @@ export function WorkspaceSplit({
       <div className="grid grid-cols-[336px_minmax(0,1fr)] items-start gap-5">
         {renderControls(
           cx('sticky top-28 max-h-[calc(100dvh-8rem)] space-y-5 overflow-y-auto p-5', controlsClassName),
-          false
+          { scrollOnRun: false, stickyFooter: true }
         )}
         <div id={resultsId} className={cx('min-w-0', resultsClassName)}>
           {renderResultsPane()}
@@ -370,10 +489,201 @@ export function WorkspaceSplit({
     );
   }
 
+  if (mode === 'mobile') {
+    const isTabs = mobileViewStyle === 'tabs';
+    const isDirty = Boolean(runAction?.isDirty);
+    const isLoading = Boolean(runAction?.loading);
+    const controlsTopId = `${resultsId}-controls`;
+
+    const showStickyBar =
+      Boolean(mobileSummary) &&
+      (isTabs ? activePane === 'controls' || isDirty : true);
+
+    const handleStickyAction = () => {
+      if (isTabs) {
+        if ((isDirty || isLoading) && runAction?.onRun && !isLoading) {
+          runAction.onRun();
+        }
+        switchToPane('results');
+        return;
+      }
+      if (isDirty && runAction?.onRun && !isLoading) {
+        runAction.onRun();
+        document.getElementById(resultsId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
+      }
+      if (resultsInView) {
+        document.getElementById(controlsTopId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else {
+        document.getElementById(resultsId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    };
+
+    return (
+      <div ref={workspaceTopRef}>
+        <div
+          className={cx(
+            'print-hidden sticky top-14 z-30 mb-4 border-b border-white/[0.07] bg-canvas/92 py-2 backdrop-blur-xl',
+            isCoverScreen ? '-mx-2.5 px-2.5' : '-mx-3.5 px-3.5'
+          )}
+        >
+          <div className="flex items-center justify-between gap-2">
+            {isTabs ? (
+              <div className="flex min-w-0 flex-1 items-center gap-1 rounded-xl bg-white/[0.04] p-1 ring-1 ring-inset ring-white/[0.07]">
+                <button
+                  type="button"
+                  data-on-dark={activePane === 'controls' ? 'true' : undefined}
+                  onClick={() => switchToPane('controls')}
+                  className={cx(
+                    'inline-flex min-h-[38px] flex-1 items-center justify-center gap-1.5 rounded-lg px-2 text-xs font-semibold transition',
+                    activePane === 'controls'
+                      ? 'bg-[#4F7F78] text-white shadow-sm'
+                      : 'text-zinc-400 hover:text-zinc-200'
+                  )}
+                >
+                  <SlidersHorizontal className="size-3.5 shrink-0" />
+                  <span className="truncate">{tx('Thiết lập', 'Controls', '設定')}</span>
+                </button>
+                <button
+                  type="button"
+                  data-on-dark={activePane === 'results' ? 'true' : undefined}
+                  onClick={() => switchToPane('results')}
+                  className={cx(
+                    'inline-flex min-h-[38px] flex-1 items-center justify-center gap-1.5 rounded-lg px-2 text-xs font-semibold transition',
+                    activePane === 'results'
+                      ? 'bg-[#4F7F78] text-white shadow-sm'
+                      : 'text-zinc-400 hover:text-zinc-200'
+                  )}
+                >
+                  {isLoading ? (
+                    <Loader2 className="size-3.5 shrink-0 animate-spin" />
+                  ) : (
+                    <BarChart3 className="size-3.5 shrink-0" />
+                  )}
+                  <span className="truncate">{tx('Kết quả', 'Results', '結果')}</span>
+                  {isDirty && !isLoading && (
+                    <span className="size-2 shrink-0 rounded-full bg-amber-400" aria-hidden="true" />
+                  )}
+                </button>
+              </div>
+            ) : (
+              <div className="flex min-w-0 flex-1 items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() =>
+                    document.getElementById(controlsTopId)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                  }
+                  className="inline-flex min-h-[38px] items-center gap-1 rounded-xl border border-white/[0.08] bg-white/[0.03] px-2.5 text-xs font-medium text-zinc-300"
+                >
+                  <SlidersHorizontal className="size-3.5 text-[#4F7F78]" />
+                  {tx('Thiết lập', 'Controls', '設定')}
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    document.getElementById(resultsId)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                  }
+                  className="inline-flex min-h-[38px] items-center gap-1 rounded-xl border border-white/[0.08] bg-white/[0.03] px-2.5 text-xs font-medium text-zinc-300"
+                >
+                  <BarChart3 className="size-3.5 text-[#4F7F78]" />
+                  {tx('Kết quả', 'Results', '結果')}
+                  {isDirty && !isLoading && (
+                    <span className="size-2 shrink-0 rounded-full bg-amber-400" aria-hidden="true" />
+                  )}
+                </button>
+              </div>
+            )}
+
+            <button
+              type="button"
+              onClick={toggleMobileViewStyle}
+              title={
+                isTabs
+                  ? tx('Chuyển sang chế độ cuộn dọc liền mạch', 'Switch to continuous scroll view', '縦スクロール表示へ切替')
+                  : tx('Chuyển sang chế độ 2 Tab gọn gàng', 'Switch to compact 2-tab view', '2タブ表示へ切替')
+              }
+              className="inline-flex min-h-[38px] shrink-0 items-center gap-1 rounded-xl border border-white/10 bg-white/[0.04] px-2.5 text-[11px] font-medium text-zinc-300 transition hover:bg-white/[0.08] hover:text-white"
+            >
+              {isTabs ? (
+                <>
+                  <List className="size-3.5 text-[#4F7F78]" />
+                  <span>{tx('Cuộn dọc', 'Scroll', '縦並び')}</span>
+                </>
+              ) : (
+                <>
+                  <Columns2 className="size-3.5 text-[#4F7F78]" />
+                  <span>{tx('2 Tab', '2 Tabs', '2タブ')}</span>
+                </>
+              )}
+            </button>
+          </div>
+        </div>
+
+        {isTabs ? (
+          <div>
+            <div id={controlsTopId} className={activePane === 'controls' ? '' : 'hidden'}>
+              {renderControls(cx('space-y-4 p-4', controlsClassName), {
+                scrollOnRun: false,
+                stickyFooter: false,
+                onAfterRun: () => switchToPane('results'),
+              })}
+            </div>
+            <div id={resultsId} className={activePane === 'results' ? 'min-w-0 space-y-3' : 'hidden'}>
+              <div className="print-hidden flex items-center justify-between gap-2 rounded-2xl border border-[#4F7F78]/25 bg-surface px-3.5 py-2.5">
+                <div className="min-w-0">
+                  {mobileSummary?.eyebrow && (
+                    <div className="truncate text-[11px] text-zinc-400">{mobileSummary.eyebrow}</div>
+                  )}
+                  <div className="truncate text-sm font-semibold tabular-nums text-white">
+                    {mobileSummary?.value || tx('Kết quả phân tích hiện tại', 'Current model results', '現在の試算結果')}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  data-on-dark="true"
+                  onClick={() => switchToPane('controls')}
+                  className="inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-xl bg-[#4F7F78] px-3 text-xs font-semibold text-white shadow-sm transition hover:bg-[#3D6660] active:scale-95"
+                >
+                  <SlidersHorizontal className="size-3.5" />
+                  {tx('Chỉnh thông số', 'Edit Inputs', '条件変更')}
+                </button>
+              </div>
+              {renderResultsPane()}
+            </div>
+          </div>
+        ) : (
+          <div className="space-y-4">
+            <div id={controlsTopId}>
+              {renderControls(cx('space-y-4 p-4', controlsClassName), {
+                scrollOnRun: true,
+                stickyFooter: false,
+              })}
+            </div>
+            <div id={resultsId} className={cx('min-w-0 scroll-mt-28', resultsClassName)}>
+              {renderResultsPane()}
+            </div>
+          </div>
+        )}
+
+        {showStickyBar && (
+          <StickyResultBar
+            targetId={resultsId}
+            eyebrow={mobileSummary.eyebrow}
+            value={mobileSummary.value}
+            ctaLabel={mobileSummary.ctaLabel}
+            runAction={runAction}
+            direction={!isTabs && resultsInView ? 'up' : 'down'}
+            onAction={handleStickyAction}
+          />
+        )}
+      </div>
+    );
+  }
+
   return (
     <>
-      <div className={mode === 'mobile' ? 'space-y-4' : 'space-y-5'}>
-        {renderControls(cx(mode === 'mobile' ? 'space-y-4 p-4' : 'space-y-5 p-5', controlsClassName), true)}
+      <div className="space-y-5">
+        {renderControls(cx('space-y-5 p-5', controlsClassName), { scrollOnRun: true, stickyFooter: true })}
         <div id={resultsId} className={cx('min-w-0', resultsClassName)}>
           {renderResultsPane()}
         </div>

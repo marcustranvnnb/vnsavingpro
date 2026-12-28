@@ -4,6 +4,14 @@ Use this document whenever reviewing the codebase, auditing financial calculatio
 
 ---
 
+## 0ad. Completed in Version 2.9.0.0 (2026-12-28 — Comprehensive Mobile-First Layout Upgrade)
+
+- [x] Mobile browser chrome & touch ergonomics (`index.html`, `ThemeContext.jsx`, `index.css`): dynamic `<meta name="theme-color">`, `--mobile-dock-offset`, `.mobile-dock-glass`, `.mobile-snap-rail`, `.table-sticky-first`, `.animate-sheet-up`, coarse-pointer `16px` input anti-zoom & `24px` range thumbs, and `sea-light` white-text guard on `#4F7F78`.
+- [x] Viewport sync & zero bottom-layer collisions (`DisplayModeContext.jsx`, `App.jsx`, `state.jsx`, `CookieBanner.jsx`): `mobile` `--app-max-width` aligned to `600px`, QA preview frame `430px`, `pb-36` mobile clearance, top-center mobile toast below sticky header, and `CookieBanner` positioned above floating dock with 2-col button grid.
+- [x] Shared UI primitives & Mobile Shell (`ui.jsx`, `Layout.jsx`, `LuckyCatMascot.jsx`): `40px`/`44px` mobile touch targets, `Segmented fullWidth`, `Table stickyFirstCol` + swipe hint, sticky-header mobile `Modal`/`Drawer` bottom sheets, contextual mobile `TopNav`, Sea-Breath Floating Glass Dock, 3-Suite grouped `Drawer` sheet, and collapsible mobile `Footer`.
+- [x] Dual-Mode Mobile `WorkspaceSplit` & `/cic` fix (`AdaptiveLayout.jsx`, `CicLoanSimulator.jsx`): fixed broken `CicLoanSimulator` prop names, added sticky mobile workspace bar switching between 2-Tab mode (`Thiết lập | Kết quả`) and Scroll mode (`Cuộn dọc`) with Chart.js resize dispatch, inline non-sticky mobile `RunActionFooter`, and 2-way `IntersectionObserver` jump bar.
+- [x] Page-level mobile polish (`Home.jsx`, `BankAssets.jsx`, `Rates.jsx`, `IsometricSkyIsland.jsx`): non-truncating 3-KPI hero cards, 1-row Spotlight tabs, snap-rail cards, 2×2 tools & trust grids on Home; horizontal AMC strip + Filter Bottom Drawer on `/assets`; full-width tabs & horizontal tenure strip on `/rates`; horizontal 6-button wooden dock below Sky Island on `/garden`.
+
 ## 0ac. Completed in Version 2.8.1.0 (2026-12-24 — Option 1 Bento Command Hub Header & 5-Tier Home)
 
 - [x] Desktop Header decluttered from 13 to 7 touchpoints (`h-16`, `DisplayPrefsPopover` consolidating Theme + Wave Motion + Language + Version, 3-column `MoreMenu` Mega-Menu).

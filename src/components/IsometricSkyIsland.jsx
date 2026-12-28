@@ -16,6 +16,7 @@ import {
   ZoomOut,
 } from 'lucide-react';
 import { useI18n } from '../i18n/index.jsx';
+import { useDisplayMode } from '../layout/DisplayModeContext.jsx';
 import { href, useToast } from '../state.jsx';
 import { ORCHARD_THEMES, computeTreeStatus } from '../data/wealthTreesData.js';
 import { HOUSE_LEVELS, computeIslandProgression } from '../data/islandProgressionData.js';
@@ -97,6 +98,8 @@ export function IsometricSkyIsland({
   onSeedDemo,
 }) {
   const { lang, tx } = useI18n();
+  const { mode } = useDisplayMode();
+  const isMobileMode = mode === 'mobile';
   const notify = useToast();
 
   const [themeId, setThemeId] = useState('SUNNY_MORNING');
@@ -227,6 +230,76 @@ export function IsometricSkyIsland({
     }
   };
 
+  const actionButtons = [
+    {
+      id: 'almanac',
+      icon: BookOpen,
+      shortLabel: tx('14 Cây', 'Almanac', '図鑑'),
+      label: tx('14 Giống Cây (8 Chu kỳ)', '14 Species (8 Stages)', '14種図鑑（8段階）'),
+      onClick: onOpenAlmanac,
+      tone: 'text-amber-950',
+    },
+    {
+      id: 'plant',
+      icon: Plus,
+      shortLabel: tx('Gieo', 'Plant', '植える'),
+      label: tx('Gieo Cây Mới', 'Sow Seed', '新しく植える'),
+      onClick: () => {
+        const freePlot = SKY_ISLAND_PLOTS.find(
+          (p) => p.plotIndex < unlockedPlotsCount && !plotToTree.has(p.plotIndex)
+        )?.plotIndex;
+        if (freePlot === undefined) {
+          setHouseModalOpen(true);
+          notify(tx('Các ô đất đã mở đều đã trồng cây! Nâng cấp Ngôi Nhà để mở thêm ô đất nhé.', 'All unlocked plots are full! Upgrade your House to unlock more plots.', '開放済み区画がいっぱいです！家を増築して区画を増やしましょう。'));
+        } else {
+          onPlantAtPlot?.(freePlot);
+        }
+      },
+      tone: 'text-emerald-900',
+    },
+    {
+      id: 'water',
+      icon: Droplets,
+      shortLabel: tx('Tưới', 'Water', '水やり'),
+      label: tx('Tưới Cây Đang Chọn', 'Water Tree', '水やり'),
+      onClick: () => selectedTree && onWaterSelected?.(selectedTree),
+      disabled: !selectedTree,
+      tone: 'text-sky-900',
+    },
+    {
+      id: 'harvest',
+      icon: Gift,
+      shortLabel: tx('Hái quả', 'Harvest', '収穫'),
+      label: tx('Thu Hoạch Quả Bí Ẩn', 'Harvest Mystery Fruit', '神秘の実'),
+      badge: harvestReadyCount > 0 ? harvestReadyCount : null,
+      onClick: () => {
+        if (harvestReadyTrees.length > 0) {
+          onHarvestSelected?.(harvestReadyTrees[0]);
+        } else {
+          notify(tx('Chăm cây tới Chu kỳ 8 (100%) để mở khóa Quả Bí Ẩn nhé!', 'Grow any tree to Stage 8 (100%) to unlock a Mystery Fruit!', '第8段階（100%）で神秘の実を収穫できます！'));
+        }
+      },
+      tone: 'text-rose-900',
+    },
+    {
+      id: 'house',
+      icon: Home,
+      shortLabel: tx('Nhà', 'Home', '家'),
+      label: tx('Xây Nhà & Mở Khóa Đảo', 'Upgrade Home & Island', '家の増築・開放'),
+      badge: canUpgradeHouse ? '!' : null,
+      onClick: () => setHouseModalOpen(true),
+      tone: 'text-amber-900',
+    },
+    {
+      id: 'cat',
+      icon: Sparkles,
+      shortLabel: tx('Quẻ Lộc', 'Cat', '招き猫'),
+      label: tx('Mèo Miu Vàng · Quẻ Lộc', 'Miu Cat Fortune', '招き猫ミウちゃん'),
+      onClick: () => setFortuneOpen(true),
+      tone: 'text-indigo-950',
+    },
+  ];
+
   return (
     <Card className="overflow-hidden border-amber-400/40 p-0 shadow-[0_24px_60px_-20px_rgba(14,165,233,0.35)]">
       {/* Top Wooden & Gold Game HUD Bar */}
@@ -339,97 +412,37 @@ export function IsometricSkyIsland({
 
       {/* Interactive Painted 2.5D Isometric Sky Island Stage */}
       <div className="relative overflow-hidden bg-[#1e3a5f]">
-        {/* Left Floating Wooden Action Dock */}
-        <div className="absolute left-2.5 top-3 z-30 flex flex-col gap-1.5 sm:left-3.5 sm:top-4">
-          {[
-            {
-              id: 'almanac',
-              icon: BookOpen,
-              label: tx('14 Giống Cây (8 Chu kỳ)', '14 Species (8 Stages)', '14種図鑑（8段階）'),
-              onClick: onOpenAlmanac,
-              tone: 'text-amber-950',
-            },
-            {
-              id: 'plant',
-              icon: Plus,
-              label: tx('Gieo Cây Mới', 'Sow Seed', '新しく植える'),
-              onClick: () => {
-                const freePlot = SKY_ISLAND_PLOTS.find(
-                  (p) => p.plotIndex < unlockedPlotsCount && !plotToTree.has(p.plotIndex)
-                )?.plotIndex;
-                if (freePlot === undefined) {
-                  setHouseModalOpen(true);
-                  notify(tx('Các ô đất đã mở đều đã trồng cây! Nâng cấp Ngôi Nhà để mở thêm ô đất nhé.', 'All unlocked plots are full! Upgrade your House to unlock more plots.', '開放済み区画がいっぱいです！家を増築して区画を増やしましょう。'));
-                } else {
-                  onPlantAtPlot?.(freePlot);
-                }
-              },
-              tone: 'text-emerald-900',
-            },
-            {
-              id: 'water',
-              icon: Droplets,
-              label: tx('Tưới Cây Đang Chọn', 'Water Tree', '水やり'),
-              onClick: () => selectedTree && onWaterSelected?.(selectedTree),
-              disabled: !selectedTree,
-              tone: 'text-sky-900',
-            },
-            {
-              id: 'harvest',
-              icon: Gift,
-              label: tx('Thu Hoạch Quả Bí Ẩn', 'Harvest Mystery Fruit', '神秘の実'),
-              badge: harvestReadyCount > 0 ? harvestReadyCount : null,
-              onClick: () => {
-                if (harvestReadyTrees.length > 0) {
-                  onHarvestSelected?.(harvestReadyTrees[0]);
-                } else {
-                  notify(tx('Chăm cây tới Chu kỳ 8 (100%) để mở khóa Quả Bí Ẩn nhé!', 'Grow any tree to Stage 8 (100%) to unlock a Mystery Fruit!', '第8段階（100%）で神秘の実を収穫できます！'));
-                }
-              },
-              tone: 'text-rose-900',
-            },
-            {
-              id: 'house',
-              icon: Home,
-              label: tx('Xây Nhà & Mở Khóa Đảo', 'Upgrade Home & Island', '家の増築・開放'),
-              badge: canUpgradeHouse ? '!' : null,
-              onClick: () => setHouseModalOpen(true),
-              tone: 'text-amber-900',
-            },
-            {
-              id: 'cat',
-              icon: Sparkles,
-              label: tx('Mèo Miu Vàng · Quẻ Lộc', 'Miu Cat Fortune', '招き猫ミウちゃん'),
-              onClick: () => setFortuneOpen(true),
-              tone: 'text-indigo-950',
-            },
-          ].map((btn) => {
-            const Icon = btn.icon;
-            return (
-              <button
-                key={btn.id}
-                type="button"
-                disabled={btn.disabled}
-                onClick={btn.onClick}
-                title={btn.label}
-                className={cx(
-                  'group relative flex size-9 items-center justify-center rounded-xl border-2 border-[#784b26] bg-gradient-to-b from-[#fef3c7] to-[#e6c28b] shadow-[0_4px_10px_rgba(0,0,0,0.4)] transition hover:scale-105 active:scale-95 disabled:opacity-45 sm:size-11',
-                  btn.tone
-                )}
-              >
-                <Icon className="size-4 sm:size-5" />
-                {btn.badge !== null && btn.badge !== undefined && (
-                  <span className="absolute -right-1.5 -top-1.5 flex size-4 items-center justify-center rounded-full bg-rose-600 text-[9px] font-bold text-white shadow">
-                    {btn.badge}
+        {/* Left Floating Wooden Action Dock (Desktop/Tablet/Duo only — moved below canvas on Mobile) */}
+        {!isMobileMode && (
+          <div className="absolute left-2.5 top-3 z-30 flex flex-col gap-1.5 sm:left-3.5 sm:top-4">
+            {actionButtons.map((btn) => {
+              const Icon = btn.icon;
+              return (
+                <button
+                  key={btn.id}
+                  type="button"
+                  disabled={btn.disabled}
+                  onClick={btn.onClick}
+                  title={btn.label}
+                  className={cx(
+                    'group relative flex size-9 items-center justify-center rounded-xl border-2 border-[#784b26] bg-gradient-to-b from-[#fef3c7] to-[#e6c28b] shadow-[0_4px_10px_rgba(0,0,0,0.4)] transition hover:scale-105 active:scale-95 disabled:opacity-45 sm:size-11',
+                    btn.tone
+                  )}
+                >
+                  <Icon className="size-4 sm:size-5" />
+                  {btn.badge !== null && btn.badge !== undefined && (
+                    <span className="absolute -right-1.5 -top-1.5 flex size-4 items-center justify-center rounded-full bg-rose-600 text-[9px] font-bold text-white shadow">
+                      {btn.badge}
+                    </span>
+                  )}
+                  <span className="pointer-events-none absolute left-full ml-2 hidden whitespace-nowrap rounded-lg bg-black/85 px-2 py-1 text-[11px] font-medium text-white shadow group-hover:block">
+                    {btn.label}
                   </span>
-                )}
-                <span className="pointer-events-none absolute left-full ml-2 hidden whitespace-nowrap rounded-lg bg-black/85 px-2 py-1 text-[11px] font-medium text-white shadow group-hover:block">
-                  {btn.label}
-                </span>
-              </button>
-            );
-          })}
-        </div>
+                </button>
+              );
+            })}
+          </div>
+        )}
 
         {/* Move Mode Floating Prompt */}
         {moveSourceId && (
@@ -657,13 +670,47 @@ export function IsometricSkyIsland({
           </div>
         </div>
 
+        {isMobileMode && (
+          <div className="border-t border-amber-300/20 bg-[#10253a]/90 px-2.5 pt-2 pb-2.5 backdrop-blur-sm">
+            <div data-on-dark="true" className="mb-1.5 text-center text-[11px] font-medium text-amber-100">
+              {tx('← Vuốt ngang khám phá Đảo Mây →', '← Swipe to explore Sky Island →', '← 横スワイプで島を探索 →')}
+            </div>
+            <div className="grid grid-cols-6 gap-1.5">
+              {actionButtons.map((btn) => {
+                const Icon = btn.icon;
+                return (
+                  <button
+                    key={btn.id}
+                    type="button"
+                    disabled={btn.disabled}
+                    onClick={btn.onClick}
+                    aria-label={btn.label}
+                    className={cx(
+                      'relative flex min-h-[50px] flex-col items-center justify-center gap-0.5 rounded-xl border border-[#784b26] bg-gradient-to-b from-[#fef3c7] to-[#e6c28b] px-0.5 py-1 shadow transition active:scale-95 disabled:opacity-45',
+                      btn.tone
+                    )}
+                  >
+                    <Icon className="size-4 shrink-0" />
+                    <span className="max-w-full truncate text-[9px] font-bold leading-tight">{btn.shortLabel}</span>
+                    {btn.badge !== null && btn.badge !== undefined && (
+                      <span className="absolute -right-1 -top-1 flex size-4 items-center justify-center rounded-full bg-rose-600 text-[9px] font-bold text-white shadow">
+                        {btn.badge}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
         {/* Bottom Selected-Plot Control Strip */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 bg-black/65 px-4 py-2.5 text-xs backdrop-blur-md">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/15 bg-[#0c1d2e]/95 px-4 py-3 text-xs backdrop-blur-md">
           {selectedTree && selectedStatus ? (
             <>
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-base">{selectedStatus.species.emoji}</span>
-                <span className="font-semibold text-white">{selectedTree.title}</span>
+                <span data-on-dark="true" className="font-semibold text-white">{selectedTree.title}</span>
                 <Badge tone="brand">
                   {tx(`Chu kỳ ${selectedStatus.stage.index}/8`, `Stage ${selectedStatus.stage.index}/8`, `段階 ${selectedStatus.stage.index}/8`)}
                 </Badge>
@@ -671,7 +718,7 @@ export function IsometricSkyIsland({
                 {selectedStatus.growthMultiplier > 1 && (
                   <Badge tone="warning">⚡ {selectedStatus.growthMultiplier}x</Badge>
                 )}
-                <span className="hidden text-zinc-300 sm:inline">
+                <span data-on-dark="true" className="hidden text-zinc-200 sm:inline">
                   · {compact(selectedStatus.currentCapital, lang)} / {compact(selectedStatus.targetCapital, lang)}
                 </span>
               </div>
@@ -682,7 +729,9 @@ export function IsometricSkyIsland({
                 <Button
                   type="button"
                   size="sm"
+                  data-on-dark="true"
                   variant={moveSourceId === selectedTree.id ? 'primary' : 'secondary'}
+                  className={moveSourceId === selectedTree.id ? undefined : 'bg-white/15 text-white ring-white/25 hover:bg-white/25'}
                   onClick={() => setMoveSourceId((prev) => (prev === selectedTree.id ? '' : selectedTree.id))}
                 >
                   <Move className="size-3.5" />
@@ -691,26 +740,40 @@ export function IsometricSkyIsland({
                     : tx('Dời vị trí cây', 'Move Plot', '区画を移動')}
                 </Button>
                 {selectedStatus.canHarvestMystery && (
-                  <Button type="button" size="sm" variant="secondary" onClick={() => onHarvestSelected?.(selectedTree)}>
+                  <Button
+                    type="button"
+                    size="sm"
+                    data-on-dark="true"
+                    variant="secondary"
+                    className="bg-amber-500/25 text-white ring-amber-300/40 hover:bg-amber-500/35"
+                    onClick={() => onHarvestSelected?.(selectedTree)}
+                  >
                     ✨ {tx('Mở Quả Bí Ẩn', 'Harvest Fruit', '神秘の実を開く')}
                   </Button>
                 )}
               </div>
             </>
           ) : (
-            <div className="flex w-full flex-wrap items-center justify-between gap-2">
-              <span className="text-zinc-300">
+            <div className="flex w-full flex-wrap items-center justify-between gap-2.5">
+              <span data-on-dark="true" className="leading-relaxed text-white">
                 {tx(
                   'Chạm vào bất kỳ dấu (+) trên Đảo Mây để trồng hạt giống đầu tiên của bạn!',
                   'Tap any (+) plot on the Sky Island to plant your first seed!',
                   '天空島の (+) 区画をタップして最初の種を植えましょう！'
                 )}
               </span>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <Button type="button" size="sm" variant="primary" onClick={() => onPlantAtPlot?.(0)}>
                   🌱 {tx('Gieo hạt ngay', 'Plant Seed', '今すぐ植える')}
                 </Button>
-                <Button type="button" size="sm" variant="secondary" onClick={onSeedDemo}>
+                <Button
+                  type="button"
+                  size="sm"
+                  data-on-dark="true"
+                  variant="secondary"
+                  className="bg-white/15 text-white ring-white/25 hover:bg-white/25"
+                  onClick={onSeedDemo}
+                >
                   🤖 {tx('Thử Đảo Mẫu Bot', 'Demo Island', '見本を見る')}
                 </Button>
               </div>

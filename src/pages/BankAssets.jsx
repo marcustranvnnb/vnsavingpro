@@ -25,6 +25,7 @@ import {
   Scale,
   Search,
   ShieldAlert,
+  SlidersHorizontal,
   Sparkles,
   StickyNote,
   Target,
@@ -34,6 +35,7 @@ import {
 import { NewsletterSubscribeCard } from '../components/NewsletterSubscribeCard.jsx';
 import { WaveCrestProgress } from '../components/WaveCrestProgress.jsx';
 import { useI18n } from '../i18n/index.jsx';
+import { useDisplayMode } from '../layout/DisplayModeContext.jsx';
 import { navigate, useToast } from '../state.jsx';
 import { saveToolRestoreState } from '../utils/apiClient.js';
 import {
@@ -145,6 +147,9 @@ export default function BankAssets() {
   const [priceBracket, setPriceBracket] = useState('ALL');
   const [sortBy, setSortBy] = useState('newest');
   const [viewMode, setViewMode] = useState('grid');
+  const { mode } = useDisplayMode();
+  const isMobileMode = mode === 'mobile';
+  const [filterDrawerOpen, setFilterDrawerOpen] = useState(false);
   const [visibleCount, setVisibleCount] = useState(12);
   const [checkedIds, setCheckedIds] = useState({});
   const [checklistModalOpen, setChecklistModalOpen] = useState(false);
@@ -541,6 +546,17 @@ export default function BankAssets() {
     selectedProvince !== 'ALL' ||
     priceBracket !== 'ALL';
 
+  const activeFilterCount =
+    (selectedBank !== 'ALL' ? 1 : 0) +
+    (selectedType !== 'ALL' ? 1 : 0) +
+    (statusFilter !== 'ALL' ? 1 : 0) +
+    (onlyWithPdf ? 1 : 0) +
+    (onlyBookmarked ? 1 : 0) +
+    (onlyUpdated ? 1 : 0) +
+    (selectedProvince !== 'ALL' ? 1 : 0) +
+    (priceBracket !== 'ALL' ? 1 : 0) +
+    (sortBy !== 'newest' ? 1 : 0);
+
   const resetFilters = () => {
     setQuery('');
     setSelectedBank('ALL');
@@ -632,7 +648,7 @@ export default function BankAssets() {
         <Stat
           icon={Building2}
           tone="indigo"
-          label={tx('Tin tổng hợp sạch PII', 'Verified Listings', '登録済み公開案件')}
+          label={isMobileMode ? tx('Tin sạch PII', 'Verified', '公開案件') : tx('Tin tổng hợp sạch PII', 'Verified Listings', '登録済み公開案件')}
           value={fmt(safeItems.length)}
           hint={
             bankAssetsData?.portalCoverage?.estimatedPortalTotal
@@ -647,20 +663,20 @@ export default function BankAssets() {
         <Stat
           icon={Landmark}
           tone="emerald"
-          label={tx('Bất động sản (Nhà/Đất)', 'Real Estate Lots', '不動産案件')}
+          label={isMobileMode ? tx('Bất động sản', 'Real Estate', '不動産') : tx('Bất động sản (Nhà/Đất)', 'Real Estate Lots', '不動産案件')}
           value={fmt(countsByType.REAL_ESTATE)}
           hint={tx('Quyền sử dụng đất, nhà xưởng', 'Land rights, homes & plants', '土地使用権・住宅・工場')}
         />
         <Stat
           icon={Car}
           tone="amber"
-          label={tx('Xe · Máy móc · Khoản nợ', 'Vehicles · Equip · Debt', '車両・設備・債権')}
+          label={isMobileMode ? tx('Xe · Máy · Nợ', 'Veh · Eq · Debt', '車両・債権') : tx('Xe · Máy móc · Khoản nợ', 'Vehicles · Equip · Debt', '車両・設備・債権')}
           value={fmt(countsByType.VEHICLE + countsByType.EQUIPMENT + countsByType.DEBT)}
           hint={`${fmt(countsByType.VEHICLE)} ${tx('xe', 'veh', '車')} · ${fmt(countsByType.DEBT)} ${tx('nợ', 'debt', '債権')}`}
         />
         <Stat
           icon={Calendar}
-          label={tx('Cập nhật & Biên độ giá', 'Sync Date & Price Span', '更新日・価格帯')}
+          label={isMobileMode ? tx('Cập nhật', 'Synced', '更新日') : tx('Cập nhật & Biên độ giá', 'Sync Date & Price Span', '更新日・価格帯')}
           value={bankAssetsData?.updatedDate || '01/12/2026'}
           hint={
             minPrice && maxPrice
@@ -671,7 +687,13 @@ export default function BankAssets() {
       </div>
 
       {/* 4 Official AMC Source Portals */}
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div
+        className={cx(
+          isMobileMode
+            ? 'scroll-strip no-scrollbar -mx-1 flex gap-2.5 px-1 pb-1'
+            : 'grid gap-3 sm:grid-cols-2 lg:grid-cols-4'
+        )}
+      >
         {Object.values(AMC_BANK_META).map((bank) => {
           const active = selectedBank === bank.id;
           const count = countsByBank[bank.id] || 0;
@@ -681,9 +703,11 @@ export default function BankAssets() {
           return (
             <Card
               key={bank.id}
-              className={`p-4 transition ${
-                active ? 'border-indigo-400/50 bg-indigo-500/[0.06]' : 'hover:border-white/15'
-              }`}
+              className={cx(
+                'transition',
+                isMobileMode ? 'scroll-strip-item w-[228px] p-3' : 'p-4',
+                active ? 'border-[#4F7F78]/50 bg-[#4F7F78]/[0.08]' : 'hover:border-white/15'
+              )}
             >
               <div className="flex items-start justify-between gap-2">
                 <button
@@ -694,7 +718,7 @@ export default function BankAssets() {
                   }}
                   className="flex min-w-0 items-center gap-2.5 text-left"
                 >
-                  <BankMark bank={bank} size="md" />
+                  <BankMark bank={bank} size={isMobileMode ? 'sm' : 'md'} />
                   <div className="min-w-0">
                     <div className="truncate text-sm font-semibold text-white">{bank.name}</div>
                     <div className="text-xs tabular-nums text-zinc-300">
@@ -703,7 +727,8 @@ export default function BankAssets() {
                         <span className="text-zinc-500">
                           {' '}
                           · {isEst ? '~' : ''}
-                          {fmt(portalTotal)} {tx('trên trang gốc', 'on portal', '掲載総数')}
+                          {fmt(portalTotal)}
+                          {!isMobileMode && ` ${tx('trên trang gốc', 'on portal', '掲載総数')}`}
                         </span>
                       ) : null}
                     </div>
@@ -725,27 +750,10 @@ export default function BankAssets() {
       </div>
 
       {/* Filter Bar */}
-      <Card className="p-4 sm:p-5">
-        <CardHeader
-          title={tx('Bộ lọc Tài sản Thanh lý', 'Filter Liquidated Assets', '売却資産フィルター')}
-          description={tx(
-            'Lọc theo ngân hàng, phân loại, tỉnh thành hoặc khoảng giá khởi điểm.',
-            'Filter by bank AMC, category, province, or starting price range.',
-            '銀行・種別・省都市・最低価格帯で絞り込みます。'
-          )}
-          right={
-            hasActiveFilter && (
-              <Button type="button" size="sm" variant="ghost" onClick={resetFilters}>
-                <RotateCcw className="size-3.5" />
-                {tx('Đặt lại bộ lọc', 'Reset filters', 'リセット')}
-              </Button>
-            )
-          }
-        />
-
-        <div className="mt-4 space-y-3">
-          <div className="grid gap-3 md:grid-cols-3">
-            <div className="relative">
+      {isMobileMode ? (
+        <div className="space-y-2.5">
+          <div className="flex items-center gap-2">
+            <div className="relative min-w-0 flex-1">
               <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-500" />
               <input
                 type="text"
@@ -754,135 +762,428 @@ export default function BankAssets() {
                   setQuery(e.target.value);
                   setVisibleCount(12);
                 }}
-                placeholder={tx('Tìm theo địa chỉ, loại tài sản, KCN...', 'Search address, asset, region...', 'キーワード検索（住所・種別など）...')}
-                className="h-10 w-full rounded-xl border border-white/10 bg-canvas/80 pl-9 pr-3 text-sm text-white placeholder:text-zinc-500 focus:border-indigo-400/60 focus:outline-none"
+                placeholder={tx('Tìm tài sản, khu vực...', 'Search assets...', '資産・地域を検索...')}
+                className="h-11 w-full rounded-xl border border-white/10 bg-surface pl-9 pr-3 text-base text-white placeholder:text-zinc-500 focus:border-[#4F7F78]/60 focus:outline-none"
               />
             </div>
-
-            <select
-              value={selectedProvince}
-              onChange={(e) => {
-                setSelectedProvince(e.target.value);
-                setVisibleCount(12);
-              }}
-              aria-label={tx('Tỉnh / Thành phố', 'Province / City', '省・都市')}
-              className="select h-10 w-full rounded-xl border border-white/10 bg-canvas/80 px-3 text-sm text-white focus:border-indigo-400/60 focus:outline-none"
+            <button
+              type="button"
+              onClick={() => setFilterDrawerOpen(true)}
+              className={cx(
+                'inline-flex h-11 shrink-0 items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition active:scale-95',
+                activeFilterCount > 0
+                  ? 'border-[#4F7F78]/45 bg-[#4F7F78]/14 text-[#3D6660]'
+                  : 'border-white/10 bg-surface text-zinc-200'
+              )}
             >
-              <option value="ALL">{tx('Tất cả tỉnh / thành phố', 'All provinces / cities', 'すべての省・都市')}</option>
-              {provinces.map((p) => (
-                <option key={p} value={p}>
-                  {p}
-                </option>
-              ))}
-            </select>
-
-            <div className="grid grid-cols-2 gap-2">
-              <select
-                value={priceBracket}
-                onChange={(e) => {
-                  setPriceBracket(e.target.value);
-                  setVisibleCount(12);
-                }}
-                aria-label={tx('Khoảng giá khởi điểm', 'Starting price range', '価格帯')}
-                className="select h-10 w-full rounded-xl border border-white/10 bg-canvas/80 px-2.5 text-xs text-white focus:border-indigo-400/60 focus:outline-none"
+              <SlidersHorizontal className="size-4 text-[#4F7F78]" />
+              <span>{tx('Bộ lọc', 'Filter', '絞込')}</span>
+              {activeFilterCount > 0 && (
+                <span
+                  data-on-dark="true"
+                  className="flex min-w-[18px] items-center justify-center rounded-full bg-[#4F7F78] px-1 text-[10px] font-bold text-white"
+                >
+                  {activeFilterCount}
+                </span>
+              )}
+            </button>
+            <div className="inline-flex h-11 shrink-0 items-center rounded-xl border border-white/10 bg-surface p-1">
+              <button
+                type="button"
+                aria-label={tx('Chế độ thẻ', 'Grid view', 'カード表示')}
+                onClick={() => setViewMode('grid')}
+                className={cx(
+                  'flex size-9 items-center justify-center rounded-lg transition',
+                  viewMode === 'grid' ? 'bg-[#4F7F78] text-white' : 'text-zinc-400'
+                )}
+                data-on-dark={viewMode === 'grid' ? 'true' : undefined}
               >
-                <option value="ALL">{tx('Mọi mức giá', 'All prices', 'すべての価格')}</option>
-                <option value="UNDER_1B">{tx('Dưới 1 tỷ', '< 1B VND', '10億VND未満')}</option>
-                <option value="1B_3B">{tx('1 – 3 tỷ', '1B – 3B VND', '10億〜30億VND')}</option>
-                <option value="3B_10B">{tx('3 – 10 tỷ', '3B – 10B VND', '30億〜100億VND')}</option>
-                <option value="OVER_10B">{tx('Trên 10 tỷ', '> 10B VND', '100億VND超')}</option>
-                <option value="UNDISCLOSED">{tx('Chưa công bố giá', 'Undisclosed price', '価格非公開')}</option>
-              </select>
-
-              <select
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value)}
-                aria-label={tx('Sắp xếp', 'Sort', '並び替え')}
-                className="select h-10 w-full rounded-xl border border-white/10 bg-canvas/80 px-2.5 text-xs text-white focus:border-indigo-400/60 focus:outline-none"
+                <LayoutGrid className="size-4" />
+              </button>
+              <button
+                type="button"
+                aria-label={tx('Chế độ danh sách gọn', 'List view', '一覧表示')}
+                onClick={() => setViewMode('list')}
+                className={cx(
+                  'flex size-9 items-center justify-center rounded-lg transition',
+                  viewMode === 'list' ? 'bg-[#4F7F78] text-white' : 'text-zinc-400'
+                )}
+                data-on-dark={viewMode === 'list' ? 'true' : undefined}
               >
-                <option value="newest">{tx('Mới nhất', 'Newest', '新着順')}</option>
-                <option value="price_asc">{tx('Giá thấp → cao', 'Price: Low → High', '価格の安い順')}</option>
-                <option value="price_desc">{tx('Giá cao → thấp', 'Price: High → Low', '価格の高い順')}</option>
-              </select>
+                <List className="size-4" />
+              </button>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 pt-1">
-            <span className="inline-flex items-center gap-1 text-xs text-zinc-500">
-              <Filter className="size-3.5" /> {tx('Loại:', 'Category:', '種別：')}
-            </span>
-            <Chip active={selectedType === 'ALL'} onClick={() => { setSelectedType('ALL'); setVisibleCount(12); }}>
+          <div className="scroll-strip no-scrollbar -mx-1 flex items-center gap-1.5 px-1 pb-0.5">
+            <Chip
+              className="scroll-strip-item"
+              active={selectedType === 'ALL' && statusFilter === 'ALL' && !onlyWithPdf && !onlyBookmarked}
+              onClick={resetFilters}
+            >
               {tx('Tất cả', 'All', 'すべて')} ({safeItems.length})
             </Chip>
-            {Object.entries(ASSET_TYPE_LABELS).map(([typeKey, meta]) => (
+            <Chip
+              className="scroll-strip-item"
+              active={statusFilter === 'ACTIVE'}
+              onClick={() => {
+                setStatusFilter((s) => (s === 'ACTIVE' ? 'ALL' : 'ACTIVE'));
+                setVisibleCount(12);
+              }}
+            >
+              {tx('Đang mở bán', 'Active', '公開中')} ({countsByStatus.active})
+            </Chip>
+            {countsByStatus.withPdf > 0 && (
               <Chip
-                key={typeKey}
-                active={selectedType === typeKey}
+                className="scroll-strip-item"
+                active={onlyWithPdf}
                 onClick={() => {
-                  setSelectedType(typeKey);
+                  setOnlyWithPdf((v) => !v);
                   setVisibleCount(12);
                 }}
               >
-                {meta[lang] || meta.vi} ({countsByType[typeKey] || 0})
+                <FileText className="mr-1 inline size-3" /> PDF ({countsByStatus.withPdf})
               </Chip>
-            ))}
+            )}
+            <Chip
+              className="scroll-strip-item"
+              active={onlyBookmarked}
+              onClick={() => {
+                setOnlyBookmarked((v) => !v);
+                setVisibleCount(12);
+              }}
+            >
+              <Bookmark className="mr-1 inline size-3 text-amber-300" /> {tx('Đã lưu', 'Saved', '保存済')} ({countsByStatus.bookmarked})
+            </Chip>
+            <Chip
+              className="scroll-strip-item"
+              active={selectedType === 'REAL_ESTATE'}
+              onClick={() => {
+                setSelectedType((t) => (t === 'REAL_ESTATE' ? 'ALL' : 'REAL_ESTATE'));
+                setVisibleCount(12);
+              }}
+            >
+              {tx('Nhà/Đất', 'Real Estate', '不動産')} ({countsByType.REAL_ESTATE})
+            </Chip>
+            <Chip
+              className="scroll-strip-item"
+              active={selectedType === 'VEHICLE'}
+              onClick={() => {
+                setSelectedType((t) => (t === 'VEHICLE' ? 'ALL' : 'VEHICLE'));
+                setVisibleCount(12);
+              }}
+            >
+              {tx('Xe/Máy', 'Vehicles', '車両')} ({countsByType.VEHICLE})
+            </Chip>
+            {hasActiveFilter && (
+              <button
+                type="button"
+                onClick={resetFilters}
+                className="scroll-strip-item inline-flex min-h-[38px] items-center gap-1 rounded-lg border border-rose-400/30 bg-rose-500/10 px-2.5 text-xs font-medium text-rose-300"
+              >
+                <RotateCcw className="size-3" /> {tx('Đặt lại', 'Reset', '解除')}
+              </button>
+            )}
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] pt-3">
-            <div className="flex flex-wrap items-center gap-1.5">
+          <Drawer
+            open={filterDrawerOpen}
+            onClose={() => setFilterDrawerOpen(false)}
+            title={tx('Bộ lọc Tài sản Thanh lý', 'Filter Liquidated Assets', '売却資産フィルター')}
+            subtitle={tx(
+              `${filteredItems.length} tài sản phù hợp bộ lọc`,
+              `${filteredItems.length} matching listings`,
+              `${filteredItems.length}件が該当`
+            )}
+          >
+            <div className="space-y-4">
+              <div className="space-y-2">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-400">
+                  {tx('Tỉnh / Thành phố', 'Province / City', '省・都市')}
+                </label>
+                <select
+                  value={selectedProvince}
+                  onChange={(e) => {
+                    setSelectedProvince(e.target.value);
+                    setVisibleCount(12);
+                  }}
+                  aria-label={tx('Tỉnh / Thành phố', 'Province / City', '省・都市')}
+                  className="select h-11 w-full rounded-xl border border-white/10 bg-canvas/80 px-3 text-base text-white focus:border-[#4F7F78]/60 focus:outline-none"
+                >
+                  <option value="ALL">{tx('Tất cả tỉnh / thành phố', 'All provinces / cities', 'すべての省・都市')}</option>
+                  {provinces.map((p) => (
+                    <option key={p} value={p}>
+                      {p}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2.5">
+                <div className="space-y-1.5">
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-400">
+                    {tx('Khoảng giá', 'Price', '価格帯')}
+                  </label>
+                  <select
+                    value={priceBracket}
+                    onChange={(e) => {
+                      setPriceBracket(e.target.value);
+                      setVisibleCount(12);
+                    }}
+                    aria-label={tx('Khoảng giá khởi điểm', 'Starting price range', '価格帯')}
+                    className="select h-11 w-full rounded-xl border border-white/10 bg-canvas/80 px-2.5 text-sm text-white focus:border-[#4F7F78]/60 focus:outline-none"
+                  >
+                    <option value="ALL">{tx('Mọi mức giá', 'All prices', 'すべて')}</option>
+                    <option value="UNDER_1B">{tx('Dưới 1 tỷ', '< 1B', '10億未満')}</option>
+                    <option value="1B_3B">{tx('1 – 3 tỷ', '1B – 3B', '10〜30億')}</option>
+                    <option value="3B_10B">{tx('3 – 10 tỷ', '3B – 10B', '30〜100億')}</option>
+                    <option value="OVER_10B">{tx('Trên 10 tỷ', '> 10B', '100億超')}</option>
+                    <option value="UNDISCLOSED">{tx('Chưa công bố', 'Undisclosed', '非公開')}</option>
+                  </select>
+                </div>
+                <div className="space-y-1.5">
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-400">
+                    {tx('Sắp xếp', 'Sort', '並び替え')}
+                  </label>
+                  <select
+                    value={sortBy}
+                    onChange={(e) => setSortBy(e.target.value)}
+                    aria-label={tx('Sắp xếp', 'Sort', '並び替え')}
+                    className="select h-11 w-full rounded-xl border border-white/10 bg-canvas/80 px-2.5 text-sm text-white focus:border-[#4F7F78]/60 focus:outline-none"
+                  >
+                    <option value="newest">{tx('Mới nhất', 'Newest', '新着順')}</option>
+                    <option value="price_asc">{tx('Giá thấp → cao', 'Low → High', '安い順')}</option>
+                    <option value="price_desc">{tx('Giá cao → thấp', 'High → Low', '高い順')}</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="space-y-2 border-t border-white/[0.06] pt-3">
+                <div className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
+                  {tx('Loại tài sản', 'Category', '種別')}
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  <Chip active={selectedType === 'ALL'} onClick={() => { setSelectedType('ALL'); setVisibleCount(12); }}>
+                    {tx('Tất cả', 'All', 'すべて')} ({safeItems.length})
+                  </Chip>
+                  {Object.entries(ASSET_TYPE_LABELS).map(([typeKey, meta]) => (
+                    <Chip
+                      key={typeKey}
+                      active={selectedType === typeKey}
+                      onClick={() => {
+                        setSelectedType(typeKey);
+                        setVisibleCount(12);
+                      }}
+                    >
+                      {meta[lang] || meta.vi} ({countsByType[typeKey] || 0})
+                    </Chip>
+                  ))}
+                </div>
+              </div>
+
+              <div className="space-y-2 border-t border-white/[0.06] pt-3">
+                <div className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
+                  {tx('Trạng thái & Đính kèm', 'Status & Attachments', '状態・添付')}
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  <Chip active={statusFilter === 'ALL'} onClick={() => { setStatusFilter('ALL'); setVisibleCount(12); }}>
+                    {tx('Tất cả', 'All', 'すべて')} ({safeItems.length})
+                  </Chip>
+                  <Chip active={statusFilter === 'ACTIVE'} onClick={() => { setStatusFilter('ACTIVE'); setVisibleCount(12); }}>
+                    {tx('Đang mở bán', 'Active', '公開中')} ({countsByStatus.active})
+                  </Chip>
+                  <Chip active={statusFilter === 'NEW'} onClick={() => { setStatusFilter('NEW'); setVisibleCount(12); }}>
+                    {tx('Mới hôm nay', 'New', '新着')} ({countsByStatus.newlyAdded})
+                  </Chip>
+                  <Chip active={statusFilter === 'CLOSED'} onClick={() => { setStatusFilter('CLOSED'); setVisibleCount(12); }}>
+                    {tx('Đã đóng / Gỡ', 'Closed', '終了')} ({countsByStatus.closed})
+                  </Chip>
+                  {countsByStatus.withPdf > 0 && (
+                    <Chip active={onlyWithPdf} onClick={() => { setOnlyWithPdf((v) => !v); setVisibleCount(12); }}>
+                      <FileText className="mr-1 inline size-3" /> {tx('Có PDF', 'With PDF', 'PDF')} ({countsByStatus.withPdf})
+                    </Chip>
+                  )}
+                  <Chip active={onlyBookmarked} onClick={() => { setOnlyBookmarked((v) => !v); setVisibleCount(12); }}>
+                    <Bookmark className="mr-1 inline size-3 text-amber-300" /> {tx('Đã lưu', 'Watchlist', '保存済')} ({countsByStatus.bookmarked})
+                  </Chip>
+                  <Chip active={onlyUpdated} onClick={() => { setOnlyUpdated((v) => !v); setVisibleCount(12); }}>
+                    <Pencil className="mr-1 inline size-3 text-emerald-300" /> {tx('Đã cập nhật', 'Updated', '更新済')} ({countsByStatus.updated})
+                  </Chip>
+                </div>
+              </div>
+
+              <div className="flex gap-2 border-t border-white/[0.06] pt-3">
+                <Button type="button" variant="secondary" className="shrink-0" onClick={resetFilters}>
+                  <RotateCcw className="size-4" />
+                  {tx('Đặt lại', 'Reset', 'リセット')}
+                </Button>
+                <Button type="button" variant="primary" className="flex-1" onClick={() => setFilterDrawerOpen(false)}>
+                  {tx(`Xem ${filteredItems.length} tài sản phù hợp`, `View ${filteredItems.length} listings`, `${filteredItems.length}件を表示`)}
+                </Button>
+              </div>
+            </div>
+          </Drawer>
+        </div>
+      ) : (
+        <Card className="p-4 sm:p-5">
+          <CardHeader
+            title={tx('Bộ lọc Tài sản Thanh lý', 'Filter Liquidated Assets', '売却資産フィルター')}
+            description={tx(
+              'Lọc theo ngân hàng, phân loại, tỉnh thành hoặc khoảng giá khởi điểm.',
+              'Filter by bank AMC, category, province, or starting price range.',
+              '銀行・種別・省都市・最低価格帯で絞り込みます。'
+            )}
+            right={
+              hasActiveFilter && (
+                <Button type="button" size="sm" variant="ghost" onClick={resetFilters}>
+                  <RotateCcw className="size-3.5" />
+                  {tx('Đặt lại bộ lọc', 'Reset filters', 'リセット')}
+                </Button>
+              )
+            }
+          />
+
+          <div className="mt-4 space-y-3">
+            <div className="grid gap-3 md:grid-cols-3">
+              <div className="relative">
+                <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-500" />
+                <input
+                  type="text"
+                  value={query}
+                  onChange={(e) => {
+                    setQuery(e.target.value);
+                    setVisibleCount(12);
+                  }}
+                  placeholder={tx('Tìm theo địa chỉ, loại tài sản, KCN...', 'Search address, asset, region...', 'キーワード検索（住所・種別など）...')}
+                  className="h-10 w-full rounded-xl border border-white/10 bg-canvas/80 pl-9 pr-3 text-sm text-white placeholder:text-zinc-500 focus:border-indigo-400/60 focus:outline-none"
+                />
+              </div>
+
+              <select
+                value={selectedProvince}
+                onChange={(e) => {
+                  setSelectedProvince(e.target.value);
+                  setVisibleCount(12);
+                }}
+                aria-label={tx('Tỉnh / Thành phố', 'Province / City', '省・都市')}
+                className="select h-10 w-full rounded-xl border border-white/10 bg-canvas/80 px-3 text-sm text-white focus:border-indigo-400/60 focus:outline-none"
+              >
+                <option value="ALL">{tx('Tất cả tỉnh / thành phố', 'All provinces / cities', 'すべての省・都市')}</option>
+                {provinces.map((p) => (
+                  <option key={p} value={p}>
+                    {p}
+                  </option>
+                ))}
+              </select>
+
+              <div className="grid grid-cols-2 gap-2">
+                <select
+                  value={priceBracket}
+                  onChange={(e) => {
+                    setPriceBracket(e.target.value);
+                    setVisibleCount(12);
+                  }}
+                  aria-label={tx('Khoảng giá khởi điểm', 'Starting price range', '価格帯')}
+                  className="select h-10 w-full rounded-xl border border-white/10 bg-canvas/80 px-2.5 text-xs text-white focus:border-indigo-400/60 focus:outline-none"
+                >
+                  <option value="ALL">{tx('Mọi mức giá', 'All prices', 'すべての価格')}</option>
+                  <option value="UNDER_1B">{tx('Dưới 1 tỷ', '< 1B VND', '10億VND未満')}</option>
+                  <option value="1B_3B">{tx('1 – 3 tỷ', '1B – 3B VND', '10億〜30億VND')}</option>
+                  <option value="3B_10B">{tx('3 – 10 tỷ', '3B – 10B VND', '30億〜100億VND')}</option>
+                  <option value="OVER_10B">{tx('Trên 10 tỷ', '> 10B VND', '100億VND超')}</option>
+                  <option value="UNDISCLOSED">{tx('Chưa công bố giá', 'Undisclosed price', '価格非公開')}</option>
+                </select>
+
+                <select
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value)}
+                  aria-label={tx('Sắp xếp', 'Sort', '並び替え')}
+                  className="select h-10 w-full rounded-xl border border-white/10 bg-canvas/80 px-2.5 text-xs text-white focus:border-indigo-400/60 focus:outline-none"
+                >
+                  <option value="newest">{tx('Mới nhất', 'Newest', '新着順')}</option>
+                  <option value="price_asc">{tx('Giá thấp → cao', 'Price: Low → High', '価格の安い順')}</option>
+                  <option value="price_desc">{tx('Giá cao → thấp', 'Price: High → Low', '価格の高い順')}</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 pt-1">
               <span className="inline-flex items-center gap-1 text-xs text-zinc-500">
-                <Sparkles className="size-3.5 text-emerald-300" /> {tx('Trạng thái:', 'Status:', '状態:')}
+                <Filter className="size-3.5" /> {tx('Loại:', 'Category:', '種別：')}
               </span>
-              <Chip active={statusFilter === 'ALL'} onClick={() => { setStatusFilter('ALL'); setVisibleCount(12); }}>
+              <Chip active={selectedType === 'ALL'} onClick={() => { setSelectedType('ALL'); setVisibleCount(12); }}>
                 {tx('Tất cả', 'All', 'すべて')} ({safeItems.length})
               </Chip>
-              <Chip active={statusFilter === 'ACTIVE'} onClick={() => { setStatusFilter('ACTIVE'); setVisibleCount(12); }}>
-                {tx('Đang mở bán', 'Active', '公開中')} ({countsByStatus.active})
-              </Chip>
-              <Chip active={statusFilter === 'NEW'} onClick={() => { setStatusFilter('NEW'); setVisibleCount(12); }}>
-                {tx('Mới đăng hôm nay', 'Newly Listed', '新着')} ({countsByStatus.newlyAdded})
-              </Chip>
-              <Chip active={statusFilter === 'CLOSED'} onClick={() => { setStatusFilter('CLOSED'); setVisibleCount(12); }}>
-                {tx('Đã thanh lý / Gỡ nguồn', 'Liquidated / Removed', '売却済・削除済')} ({countsByStatus.closed})
-              </Chip>
-              {countsByStatus.withPdf > 0 && (
-                <Chip active={onlyWithPdf} onClick={() => { setOnlyWithPdf((v) => !v); setVisibleCount(12); }}>
-                  <FileText className="mr-1 inline size-3 text-indigo-300" />
-                  {tx('Có file PDF', 'With PDF', 'PDF添付')} ({countsByStatus.withPdf})
+              {Object.entries(ASSET_TYPE_LABELS).map(([typeKey, meta]) => (
+                <Chip
+                  key={typeKey}
+                  active={selectedType === typeKey}
+                  onClick={() => {
+                    setSelectedType(typeKey);
+                    setVisibleCount(12);
+                  }}
+                >
+                  {meta[lang] || meta.vi} ({countsByType[typeKey] || 0})
                 </Chip>
-              )}
-              <Chip active={onlyBookmarked} onClick={() => { setOnlyBookmarked((v) => !v); setVisibleCount(12); }}>
-                <Bookmark className="mr-1 inline size-3 text-amber-300" />
-                {tx('Đã lưu', 'Watchlist', '保存済')} ({countsByStatus.bookmarked})
-              </Chip>
-              <Chip active={onlyUpdated} onClick={() => { setOnlyUpdated((v) => !v); setVisibleCount(12); }}>
-                <Pencil className="mr-1 inline size-3 text-emerald-300" />
-                {tx('Đã cập nhật', 'Updated', '更新済')} ({countsByStatus.updated})
-              </Chip>
+              ))}
             </div>
 
-            <div className="flex flex-wrap items-center gap-2.5">
-              {bankAssetsData?.dailyDiff && (
-                <div className="text-[11px] tabular-nums text-zinc-400">
-                  {tx('Đồng bộ ngày', 'Daily sync', '日次同期')}{' '}
-                  <strong className="text-zinc-200">{bankAssetsData.dailyDiff.syncedDate}</strong> ·{' '}
-                  <span className="text-emerald-300">+{bankAssetsData.dailyDiff.addedCount || 0} {tx('mới', 'new', '新着')}</span> ·{' '}
-                  <span className="text-rose-300">{countsByStatus.closed} {tx('đã thanh lý/gỡ', 'closed/removed', '終了')}</span>
-                </div>
-              )}
-              <Segmented
-                size="sm"
-                value={viewMode}
-                onChange={setViewMode}
-                options={[
-                  { value: 'grid', label: <span className="inline-flex items-center gap-1"><LayoutGrid className="size-3" /> {tx('Thẻ', 'Grid', 'カード')}</span> },
-                  { value: 'list', label: <span className="inline-flex items-center gap-1"><List className="size-3" /> {tx('Gọn', 'List', '一覧')}</span> },
-                ]}
-              />
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] pt-3">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="inline-flex items-center gap-1 text-xs text-zinc-500">
+                  <Sparkles className="size-3.5 text-emerald-300" /> {tx('Trạng thái:', 'Status:', '状態:')}
+                </span>
+                <Chip active={statusFilter === 'ALL'} onClick={() => { setStatusFilter('ALL'); setVisibleCount(12); }}>
+                  {tx('Tất cả', 'All', 'すべて')} ({safeItems.length})
+                </Chip>
+                <Chip active={statusFilter === 'ACTIVE'} onClick={() => { setStatusFilter('ACTIVE'); setVisibleCount(12); }}>
+                  {tx('Đang mở bán', 'Active', '公開中')} ({countsByStatus.active})
+                </Chip>
+                <Chip active={statusFilter === 'NEW'} onClick={() => { setStatusFilter('NEW'); setVisibleCount(12); }}>
+                  {tx('Mới đăng hôm nay', 'Newly Listed', '新着')} ({countsByStatus.newlyAdded})
+                </Chip>
+                <Chip active={statusFilter === 'CLOSED'} onClick={() => { setStatusFilter('CLOSED'); setVisibleCount(12); }}>
+                  {tx('Đã thanh lý / Gỡ nguồn', 'Liquidated / Removed', '売却済・削除済')} ({countsByStatus.closed})
+                </Chip>
+                {countsByStatus.withPdf > 0 && (
+                  <Chip active={onlyWithPdf} onClick={() => { setOnlyWithPdf((v) => !v); setVisibleCount(12); }}>
+                    <FileText className="mr-1 inline size-3 text-indigo-300" />
+                    {tx('Có file PDF', 'With PDF', 'PDF添付')} ({countsByStatus.withPdf})
+                  </Chip>
+                )}
+                <Chip active={onlyBookmarked} onClick={() => { setOnlyBookmarked((v) => !v); setVisibleCount(12); }}>
+                  <Bookmark className="mr-1 inline size-3 text-amber-300" />
+                  {tx('Đã lưu', 'Watchlist', '保存済')} ({countsByStatus.bookmarked})
+                </Chip>
+                <Chip active={onlyUpdated} onClick={() => { setOnlyUpdated((v) => !v); setVisibleCount(12); }}>
+                  <Pencil className="mr-1 inline size-3 text-emerald-300" />
+                  {tx('Đã cập nhật', 'Updated', '更新済')} ({countsByStatus.updated})
+                </Chip>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2.5">
+                {bankAssetsData?.dailyDiff && (
+                  <div className="text-[11px] tabular-nums text-zinc-400">
+                    {tx('Đồng bộ ngày', 'Daily sync', '日次同期')}{' '}
+                    <strong className="text-zinc-200">{bankAssetsData.dailyDiff.syncedDate}</strong> ·{' '}
+                    <span className="text-emerald-300">+{bankAssetsData.dailyDiff.addedCount || 0} {tx('mới', 'new', '新着')}</span> ·{' '}
+                    <span className="text-rose-300">{countsByStatus.closed} {tx('đã thanh lý/gỡ', 'closed/removed', '終了')}</span>
+                  </div>
+                )}
+                <Segmented
+                  size="sm"
+                  value={viewMode}
+                  onChange={setViewMode}
+                  options={[
+                    { value: 'grid', label: <span className="inline-flex items-center gap-1"><LayoutGrid className="size-3" /> {tx('Thẻ', 'Grid', 'カード')}</span> },
+                    { value: 'list', label: <span className="inline-flex items-center gap-1"><List className="size-3" /> {tx('Gọn', 'List', '一覧')}</span> },
+                  ]}
+                />
+              </div>
             </div>
           </div>
-        </div>
-      </Card>
+        </Card>
+      )}
 
       {/* Results Grid or Empty State */}
       {filteredItems.length === 0 ? (

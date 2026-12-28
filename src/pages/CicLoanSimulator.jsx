@@ -307,8 +307,8 @@ export default function CicLoanSimulator() {
       )}
 
       <WorkspaceSplit
-        resultId="cic-results"
-        stickySummary={{
+        resultsId="cic-results"
+        mobileSummary={{
           eyebrow: tab === 'home_loan' ? tx('Trả góp sau ưu đãi', 'Post-Promo Payment', '優遇後返済額') : tx('Sức khỏe CIC ước tính', 'Estimated CIC', '推定CICスコア'),
           value: tab === 'home_loan' ? `${vnd(hl.phase2FirstPayment, lang)}/th` : `${res.score} · Hạng ${res.rank}`,
         }}
@@ -318,7 +318,7 @@ export default function CicLoanSimulator() {
           loading,
           label: tx('Chạy mô phỏng CIC & Khoản vay', 'Run CIC & Loan Model', 'シミュレーション実行'),
         }}
-        left={
+        controls={
           <div className="space-y-5">
             {tab === 'cic_pledge' ? (
               <>
@@ -538,7 +538,7 @@ export default function CicLoanSimulator() {
             )}
           </div>
         }
-        right={
+        results={
           <div id="cic-results" className="space-y-5">
             {loading && <CalculationLoader />}
 

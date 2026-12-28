@@ -124,7 +124,7 @@ function ToastViewport({ toast }) {
   const isDuoBook = mode === 'duo' && duoPosture === 'book' && width >= 560;
   const posClass =
     mode === 'mobile'
-      ? 'inset-x-0 bottom-36 justify-center px-4'
+      ? 'inset-x-0 top-[calc(3.85rem+env(safe-area-inset-top))] justify-center px-3.5'
       : isDuoBook
         ? 'inset-x-0 bottom-6 justify-end pr-6 pl-4'
         : 'inset-x-0 bottom-6 justify-center px-4';

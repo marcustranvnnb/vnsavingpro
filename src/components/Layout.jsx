@@ -5,6 +5,7 @@ import {
   Check,
   CheckCircle2,
   ChevronDown,
+  ChevronLeft,
   Cookie,
   Database,
   Globe,
@@ -39,7 +40,7 @@ import { href, navigate, useRates, useToast } from '../state.jsx';
 import { pct } from '../utils/format.js';
 import { PageContainer } from './AdaptiveLayout.jsx';
 import { LuckyCatHeaderButton } from './LuckyCatMascot.jsx';
-import { Badge, Button, Modal, cx } from './ui.jsx';
+import { Badge, Button, Drawer, Modal, cx } from './ui.jsx';
 
 export function SeaThemeControls({ compact = false }) {
   const { theme, toggleTheme, motionEnabled, toggleMotion } = useTheme();
@@ -88,7 +89,7 @@ export function SeaThemeControls({ compact = false }) {
   );
 }
 
-export function DisplayPrefsPopover({ compact = false, className }) {
+export function DisplayPrefsPopover({ compact = false, touch = false, className }) {
   const { theme, toggleTheme, motionEnabled, toggleMotion } = useTheme();
   const { lang, setLang, tx } = useI18n();
   const [open, setOpen] = useState(false);
@@ -102,7 +103,10 @@ export function DisplayPrefsPopover({ compact = false, className }) {
         onClick={() => setOpen((v) => !v)}
         aria-label={tx('Cài đặt giao diện & ngôn ngữ', 'Display & language settings', '表示・言語設定')}
         title={tx('Giao diện · Nhịp sóng · Ngôn ngữ', 'Theme · Wave motion · Language', 'テーマ・波・言語')}
-        className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] px-2.5 text-xs font-medium text-zinc-200 transition hover:bg-white/[0.08] hover:text-white"
+        className={cx(
+          'inline-flex items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] text-xs font-medium text-zinc-200 transition hover:bg-white/[0.08] hover:text-white',
+          touch ? 'h-10 px-2.5' : 'h-9 px-2.5'
+        )}
       >
         {isLight ? <Sun className="size-3.5 text-[#4F7F78]" /> : <Moon className="size-3.5 text-amber-300" />}
         {!compact && <span className="font-mono text-[11px]">{currentLang.short}</span>}
@@ -536,7 +540,7 @@ function MoreMenu({ route, extraTools = [], topRateLabel = '', onOpenData, onOpe
   );
 }
 
-function UserMenu({ onOpenAuth, onOpenData, onOpenOnboarding, compact = false }) {
+function UserMenu({ onOpenAuth, onOpenData, onOpenOnboarding, compact = false, touch = false }) {
   const { user, profile, isDemoSession, signOut } = useAuth();
   const { tx } = useI18n();
   const notify = useToast();
@@ -544,7 +548,13 @@ function UserMenu({ onOpenAuth, onOpenData, onOpenOnboarding, compact = false })
 
   if (!user) {
     return (
-      <Button variant="secondary" size="sm" onClick={onOpenAuth} aria-label={tx('Đăng nhập & Demo', 'Sign in & Demo', 'ログイン・Demo')}>
+      <Button
+        variant="secondary"
+        size="sm"
+        className={touch ? 'size-10 px-0 sm:h-10 sm:w-auto sm:px-3' : undefined}
+        onClick={onOpenAuth}
+        aria-label={tx('Đăng nhập & Demo', 'Sign in & Demo', 'ログイン・Demo')}
+      >
         <LogIn className="size-4" />
         {!compact && <span className="hidden sm:inline">{tx('Đăng nhập', 'Sign in', 'ログイン')}</span>}
       </Button>
@@ -560,7 +570,10 @@ function UserMenu({ onOpenAuth, onOpenData, onOpenOnboarding, compact = false })
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="flex h-8 items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] pl-1.5 pr-2 text-xs font-medium text-white transition hover:bg-white/[0.08]"
+        className={cx(
+          'flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] pl-1.5 pr-2 text-xs font-medium text-white transition hover:bg-white/[0.08]',
+          touch ? 'h-10' : 'h-8'
+        )}
       >
         {avatarUrl ? (
           <img src={avatarUrl} alt="" referrerPolicy="no-referrer" className="size-5 rounded-lg object-cover" />
@@ -721,7 +734,7 @@ function TabletToolBar({ route, topRateLabel }) {
 }
 
 export function TopNav({ route, onOpenData, onOpenAuth, onOpenOnboarding }) {
-  const { lang } = useI18n();
+  const { lang, tx } = useI18n();
   const { mode, duoPosture, width, isCoverScreen } = useDisplayMode();
   const { banks, getRate } = useRates();
   const allTools = getLocalizedTools(lang);
@@ -736,16 +749,44 @@ export function TopNav({ route, onOpenData, onOpenAuth, onOpenOnboarding }) {
   const topRateLabel = top12m > 0 ? pct(top12m, 1, lang) : '';
 
   if (mode === 'mobile') {
+    const extraRouteMeta = {
+      profile: { short: tx('Hồ sơ', 'Profile', 'プロフィール'), icon: User },
+      legal: { short: tx('Pháp lý', 'Legal', '法務'), icon: Scale },
+      auth: { short: tx('Đăng nhập', 'Sign in', 'ログイン'), icon: LogIn },
+    };
+    const activeMeta = allTools.find((t) => t.id === route) || extraRouteMeta[route] || null;
+    const ActiveIcon = activeMeta?.icon || null;
+
     return (
-      <header className="sticky top-0 z-40 border-b border-white/[0.06] bg-canvas/85 backdrop-blur-xl">
+      <header className="sticky top-0 z-40 border-b border-white/[0.06] bg-canvas/90 backdrop-blur-xl">
         <PageContainer className="flex h-14 items-center justify-between gap-2">
           <div className="flex min-w-0 items-center gap-2">
-            <Logo />
+            {route === 'home' || !activeMeta ? (
+              <Logo />
+            ) : (
+              <>
+                <a
+                  href={href('home')}
+                  aria-label={tx('Về Trang chủ', 'Back to Home', 'ホームへ戻る')}
+                  className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-zinc-200 transition hover:bg-white/[0.08] active:scale-95"
+                >
+                  <ChevronLeft className="size-4" />
+                </a>
+                <div className="flex min-w-0 items-center gap-2">
+                  {ActiveIcon && (
+                    <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-[#4F7F78]/14 ring-1 ring-inset ring-[#4F7F78]/30">
+                      <ActiveIcon className="size-3.5 text-[#4F7F78]" />
+                    </span>
+                  )}
+                  <span className="truncate text-sm font-semibold text-white">{activeMeta.short}</span>
+                </div>
+              </>
+            )}
           </div>
           <div className="flex shrink-0 items-center gap-1.5">
-            <DisplayPrefsPopover compact />
-            <LuckyCatHeaderButton compact />
-            <UserMenu onOpenAuth={onOpenAuth} onOpenData={onOpenData} onOpenOnboarding={onOpenOnboarding} compact />
+            <DisplayPrefsPopover compact touch />
+            <LuckyCatHeaderButton compact touch />
+            <UserMenu onOpenAuth={onOpenAuth} onOpenData={onOpenData} onOpenOnboarding={onOpenOnboarding} compact touch />
           </div>
         </PageContainer>
       </header>
@@ -873,6 +914,7 @@ export function MobileTabBar({ route, onOpenData, onOpenAuth, onOpenOnboarding }
   const [sheet, setSheet] = useState(false);
   const { user, authConfigured } = useAuth();
   const { lang, setLang, tx } = useI18n();
+  const { banks, getRate } = useRates();
   const { mode, duoPosture, width } = useDisplayMode();
   useEffect(() => setSheet(false), [route]);
 
@@ -881,99 +923,109 @@ export function MobileTabBar({ route, onOpenData, onOpenAuth, onOpenOnboarding }
 
   const localizedTools = getLocalizedTools(lang);
   const pinnedToolIds = ['plan', 'assets', 'salary'];
-  const pinnedTools = pinnedToolIds.map((id) => localizedTools.find((t) => t.id === id)).filter(Boolean);
-  const items = [{ id: 'home', short: tx('Trang chủ', 'Home', 'ホーム'), icon: Home }, ...pinnedTools];
-  const pinnedIds = new Set(items.map((i) => i.id));
-  const sheetTools = localizedTools.filter((t) => !pinnedIds.has(t.id));
+  const dockShortMap = {
+    plan: tx('Kế hoạch', 'Plan', '計画'),
+    assets: tx('Tài sản', 'Assets', '資産'),
+    salary: tx('Lương', 'Salary', '給与'),
+  };
+  const pinnedTools = pinnedToolIds
+    .map((id) => localizedTools.find((t) => t.id === id))
+    .filter(Boolean)
+    .map((t) => ({ ...t, dockShort: dockShortMap[t.id] || t.short }));
+  const items = [
+    { id: 'home', short: tx('Trang chủ', 'Home', 'ホーム'), dockShort: tx('Trang chủ', 'Home', 'ホーム'), icon: Home },
+    ...pinnedTools,
+  ];
   const moreActive = !items.some((i) => i.id === route);
-  const quickLinks = [
-    { key: 'blog', href: href('blog'), label: tx('Blog lập luận', 'Reasoning Blog', '金融ブログ'), icon: BookOpen },
-    { key: 'legal', href: '/legal', label: tx('Pháp lý 91/2025', 'Legal 91/2025', '法務 91/2025'), icon: Scale },
-    { key: 'contributors', href: href('contributors'), label: tx('Vinh danh', 'Hall of Fame', '表彰'), icon: Award },
+
+  const top12m = banks.reduce((best, b) => {
+    const r = getRate(b, '12M');
+    return r > best ? r : best;
+  }, 0);
+  const topRateLabel = top12m > 0 ? pct(top12m, 1, lang) : '';
+
+  const byIds = (ids) => ids.map((id) => localizedTools.find((t) => t.id === id)).filter(Boolean);
+  const sheetGroups = [
+    {
+      title: tx('Tiết kiệm & Hoạch định', 'Savings & Planning', '貯蓄・計画'),
+      tiles: byIds(['rates', 'calculator', 'ladder', 'garden', 'cic', 'inflation']),
+    },
+    {
+      title: tx('Ngoại tệ, Sự nghiệp & Hệ sinh thái', 'FX, Career & Ecosystem', '外貨・キャリア・連携'),
+      tiles: byIds(['fx', 'career', 'ecosystem', 'referral']),
+    },
+    {
+      title: tx('Kiến thức, Cộng đồng & Pháp lý', 'Knowledge, Community & Legal', '知識・コミュニティ・法務'),
+      tiles: [
+        ...byIds(['blog', 'contributors']),
+        {
+          id: 'legal',
+          hrefOverride: '/legal',
+          short: tx('Pháp lý 91/2025', 'Legal 91/2025', '法務 91/2025'),
+          label: tx('Pháp lý 91/2025', 'Legal 91/2025', '法務 91/2025'),
+          desc: tx('Bảo mật, điều khoản & gỡ bỏ 24–48h', 'Privacy, terms & 24–48h takedown', 'プライバシー・規約・削除窓口'),
+          icon: Scale,
+        },
+      ],
+    },
   ];
 
   return (
     <>
-      <nav className="print-hidden fixed inset-x-0 bottom-0 z-40 border-t border-white/[0.07] bg-canvas/85 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl">
-        <div className="mx-auto grid max-w-[560px] grid-cols-5">
+      <nav
+        aria-label={tx('Điều hướng chính di động', 'Mobile primary navigation', 'モバイルナビゲーション')}
+        className="print-hidden pointer-events-none fixed inset-x-0 bottom-0 z-40 px-2.5 pb-[calc(0.5rem+env(safe-area-inset-bottom))]"
+      >
+        <div className="mobile-dock-glass pointer-events-auto mx-auto grid max-w-[540px] grid-cols-5 items-center gap-0.5 rounded-2xl border p-1.5 backdrop-blur-xl">
           {items.map((t) => {
             const active = route === t.id;
-            const highlight = t.id === 'plan' || t.id === 'rates';
             return (
               <a
                 key={t.id}
                 href={href(t.id)}
+                data-on-dark={active ? 'true' : undefined}
+                aria-current={active ? 'page' : undefined}
                 className={cx(
-                  'relative flex min-h-[52px] flex-col items-center justify-center gap-1 py-2 text-[10px] font-medium transition active:scale-95',
-                  active ? 'text-white' : highlight ? 'text-indigo-200/90' : 'text-zinc-500'
+                  'relative flex min-h-[50px] flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1.5 text-[10px] font-medium transition active:scale-95',
+                  active
+                    ? 'bg-[#4F7F78] text-white shadow-sm'
+                    : 'text-zinc-500 hover:bg-white/[0.05] hover:text-zinc-200'
                 )}
               >
-                {active && (
-                  <span className="absolute top-0 h-0.5 w-8 rounded-full bg-indigo-400" aria-hidden="true" />
-                )}
-                <t.icon className={cx('size-5', active ? 'text-indigo-300' : highlight && 'text-indigo-400/90')} />
-                <span className="truncate">{t.short}</span>
+                <t.icon className="size-[19px] shrink-0" />
+                <span className="max-w-full truncate leading-tight">{t.dockShort || t.short}</span>
               </a>
             );
           })}
           <button
             type="button"
             onClick={() => setSheet(true)}
+            data-on-dark={moreActive ? 'true' : undefined}
+            aria-expanded={sheet}
             className={cx(
-              'flex min-h-[52px] flex-col items-center justify-center gap-1 py-2 text-[10px] font-medium transition active:scale-95',
-              moreActive ? 'text-white' : 'text-zinc-500'
+              'flex min-h-[50px] flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1.5 text-[10px] font-medium transition active:scale-95',
+              moreActive
+                ? 'bg-[#4F7F78] text-white shadow-sm'
+                : 'text-zinc-500 hover:bg-white/[0.05] hover:text-zinc-200'
             )}
           >
-            <LayoutGrid className={cx('size-5', moreActive && 'text-indigo-300')} />
-            {tx('Thêm', 'More', 'その他')}
+            <LayoutGrid className="size-[19px] shrink-0" />
+            <span className="max-w-full truncate leading-tight">{tx('Thêm', 'More', 'その他')}</span>
           </button>
         </div>
       </nav>
-      <Modal open={sheet} onClose={() => setSheet(false)} title={tx('Công cụ & Tài khoản', 'Tools & Account', 'ツール・アカウント')}>
-        <div className="space-y-4">
-          <div className="flex items-center justify-between gap-2 rounded-xl border border-white/[0.06] bg-white/[0.02] px-3 py-2">
-            <span className="text-xs font-medium text-zinc-400">
-              {tx('Giao diện & Nhịp sóng', 'Theme & Wave Motion', 'テーマ・波アニメーション')}
-            </span>
-            <SeaThemeControls />
-          </div>
-          <div className="grid grid-cols-3 gap-2">
-            {quickLinks.map((q) => (
-              <a
-                key={q.key}
-                href={q.href}
-                className="flex min-h-[44px] flex-col items-center justify-center gap-1 rounded-xl bg-white/[0.03] px-2 py-2 text-center text-[11px] font-medium text-zinc-300 ring-1 ring-inset ring-white/[0.07] transition hover:bg-white/[0.06] hover:text-white"
-              >
-                <q.icon className="size-4 text-indigo-300" />
-                <span className="leading-tight">{q.label}</span>
-              </a>
-            ))}
-          </div>
-          <div className="grid gap-1.5">
-            {sheetTools.map((t) => (
-              <a
-                key={t.id}
-                href={href(t.id)}
-                className={cx(
-                  'flex items-center gap-3 rounded-xl p-3 ring-1 ring-inset transition-colors',
-                  route === t.id ? 'bg-indigo-500/10 ring-indigo-400/20' : 'ring-white/[0.06] hover:bg-white/[0.04]'
-                )}
-              >
-                <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-white/[0.04]">
-                  <t.icon className="size-4 text-indigo-300" />
-                </span>
-                <span className="min-w-0">
-                  <span className="block text-sm font-medium text-white">{t.label}</span>
-                  <span className="block truncate text-xs text-zinc-500">{t.desc}</span>
-                </span>
-              </a>
-            ))}
-          </div>
 
-          <div className="grid grid-cols-2 gap-2 border-t border-white/[0.06] pt-3">
+      <Drawer
+        open={sheet}
+        onClose={() => setSheet(false)}
+        title={tx('Khám phá công cụ & Tài khoản', 'Explore Tools & Account', 'ツール・アカウント')}
+        subtitle={tx('Điều hướng nhanh 3 bộ công cụ VnSavingPro', 'Quick hub for all 3 tool suites', '3ツール群クイックナビ')}
+      >
+        <div className="space-y-4">
+          <div className="grid grid-cols-2 gap-2">
             {user ? (
               <Button as="a" href={href('profile')} variant="secondary" size="sm" onClick={() => setSheet(false)}>
-                <User className="size-3.5 text-indigo-300" /> {tx('Hồ sơ & Kế hoạch', 'Profile & Plans', 'プロフィール')}
+                <User className="size-3.5 text-[#4F7F78]" /> {tx('Hồ sơ & Kế hoạch', 'Profile & Plans', 'プロフィール')}
               </Button>
             ) : (
               authConfigured &&
@@ -1009,48 +1061,107 @@ export function MobileTabBar({ route, onOpenData, onOpenAuth, onOpenOnboarding }
                 type="button"
                 variant="ghost"
                 size="sm"
-                className="col-span-2 ring-1 ring-inset ring-indigo-400/25"
+                className="col-span-2 ring-1 ring-inset ring-[#4F7F78]/30 bg-[#4F7F78]/[0.08]"
                 onClick={() => {
                   setSheet(false);
                   onOpenOnboarding();
                 }}
               >
-                <Sparkles className="size-3.5 text-indigo-300" />
+                <Sparkles className="size-3.5 text-[#4F7F78]" />
                 {tx('Thiết lập nhanh trong 30 giây', '30-Second Quick Setup', '30秒クイック初期設定')}
               </Button>
             )}
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] pt-3 text-xs text-zinc-400">
-            <span className="flex items-center gap-1.5">
-              <Globe className="size-3.5 text-indigo-300" />
-              {tx('Ngôn ngữ:', 'Language:', '言語：')}
-            </span>
-            <div className="flex gap-1.5">
-              {SUPPORTED_LANGS.map((item) => (
-                <button
-                  key={item.code}
-                  type="button"
-                  onClick={() => setLang(item.code)}
-                  className={cx(
-                    'rounded-lg px-2.5 py-1 text-xs font-medium ring-1 ring-inset transition',
-                    lang === item.code
-                      ? 'bg-indigo-500/20 text-white ring-indigo-400/40'
-                      : 'bg-white/[0.03] text-zinc-400 ring-white/[0.08] hover:text-white'
-                  )}
-                >
-                  {item.short} · {item.nativeLabel}
-                </button>
-              ))}
+          {sheetGroups.map((group) => (
+            <div key={group.title} className="space-y-2">
+              <div className="px-0.5 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+                {group.title}
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                {group.tiles.map((t) => {
+                  const active = route === t.id;
+                  const targetHref = t.hrefOverride || href(t.id);
+                  return (
+                    <a
+                      key={t.id}
+                      href={targetHref}
+                      onClick={() => setSheet(false)}
+                      className={cx(
+                        'flex min-h-[58px] items-start gap-2.5 rounded-xl border p-2.5 transition-colors active:scale-[0.98]',
+                        active
+                          ? 'border-[#4F7F78]/45 bg-[#4F7F78]/12'
+                          : 'border-white/[0.07] bg-white/[0.02] hover:bg-white/[0.05]'
+                      )}
+                    >
+                      <span
+                        className={cx(
+                          'mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg ring-1 ring-inset',
+                          active
+                            ? 'bg-[#4F7F78]/20 ring-[#4F7F78]/40'
+                            : 'bg-white/[0.04] ring-white/[0.07]'
+                        )}
+                      >
+                        <t.icon className="size-4 text-[#4F7F78]" />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="flex items-center justify-between gap-1 text-xs font-semibold text-white">
+                          <span className="truncate">{t.short || t.label}</span>
+                          {t.id === 'rates' && topRateLabel && (
+                            <span className="shrink-0 rounded bg-emerald-500/15 px-1 py-0.5 font-mono text-[9px] font-semibold text-emerald-300">
+                              {topRateLabel}
+                            </span>
+                          )}
+                        </span>
+                        <span className="mt-0.5 block line-clamp-1 text-[10px] leading-snug text-zinc-500">
+                          {t.desc}
+                        </span>
+                      </span>
+                    </a>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+
+          <div className="space-y-3 rounded-2xl border border-white/[0.07] bg-white/[0.02] p-3">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-medium text-zinc-400">
+                {tx('Giao diện & Nhịp sóng', 'Theme & Motion', 'テーマ・波')}
+              </span>
+              <SeaThemeControls />
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] pt-2.5 text-xs text-zinc-400">
+              <span className="flex items-center gap-1.5">
+                <Globe className="size-3.5 text-[#4F7F78]" />
+                {tx('Ngôn ngữ:', 'Language:', '言語：')}
+              </span>
+              <div className="flex gap-1">
+                {SUPPORTED_LANGS.map((item) => (
+                  <button
+                    key={item.code}
+                    type="button"
+                    data-on-dark={lang === item.code ? 'true' : undefined}
+                    onClick={() => setLang(item.code)}
+                    className={cx(
+                      'min-h-[32px] rounded-lg px-2.5 py-1 text-xs font-medium ring-1 ring-inset transition',
+                      lang === item.code
+                        ? 'bg-[#4F7F78] text-white ring-[#4F7F78]'
+                        : 'bg-white/[0.03] text-zinc-400 ring-white/[0.08] hover:text-white'
+                    )}
+                  >
+                    {item.short}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="flex items-center justify-between border-t border-white/[0.06] pt-2.5 text-xs text-zinc-400">
+              <span>{tx('Phiên bản hiện tại', 'Current version', 'バージョン')}</span>
+              <VersionBadge compact />
             </div>
           </div>
-
-          <div className="flex items-center justify-between border-t border-white/[0.06] pt-3 text-xs text-zinc-400">
-            <span>{tx('Phiên bản hiện tại', 'Current version', '現在のバージョン')}</span>
-            <VersionBadge />
-          </div>
         </div>
-      </Modal>
+      </Drawer>
     </>
   );
 }
@@ -1058,11 +1169,12 @@ export function MobileTabBar({ route, onOpenData, onOpenAuth, onOpenOnboarding }
 export function Footer({ onOpenCookies }) {
   const { lang, setLang, tx } = useI18n();
   const { mode, isTabletSplit } = useDisplayMode();
+  const [mobileLinksOpen, setMobileLinksOpen] = useState(false);
   const localizedTools = getLocalizedTools(lang);
 
   const bottomPadClass =
     mode === 'mobile'
-      ? 'pb-36'
+      ? 'pb-32'
       : mode === 'tablet' && !isTabletSplit
         ? 'pb-20'
         : 'pb-6';
@@ -1071,7 +1183,7 @@ export function Footer({ onOpenCookies }) {
     <footer className={cx('border-t border-white/[0.06]', bottomPadClass)}>
       <PageContainer
         className={cx(
-          'flex flex-col gap-6 py-10',
+          'flex flex-col gap-6 py-8 sm:py-10',
           (mode === 'desktop' || mode === 'tablet' || mode === 'duo') && 'sm:flex-row sm:items-start sm:justify-between'
         )}
       >
@@ -1110,13 +1222,43 @@ export function Footer({ onOpenCookies }) {
             />
           </a>
         </div>
-        <div className="grid grid-cols-2 gap-x-6 gap-y-2.5 text-sm sm:grid-cols-3 sm:gap-x-10 lg:grid-cols-2">
-          {localizedTools.map((t) => (
-            <a key={t.id} href={href(t.id)} className="py-0.5 text-zinc-500 transition-colors hover:text-white">
-              {t.label}
-            </a>
-          ))}
-        </div>
+
+        {mode === 'mobile' ? (
+          <div className="rounded-2xl border border-white/[0.07] bg-white/[0.02]">
+            <button
+              type="button"
+              onClick={() => setMobileLinksOpen((v) => !v)}
+              aria-expanded={mobileLinksOpen}
+              className="flex min-h-[44px] w-full items-center justify-between gap-2 px-3.5 py-2.5 text-left text-xs font-semibold text-zinc-200"
+            >
+              <span>
+                {tx(
+                  `Danh mục ${localizedTools.length} công cụ & Lối tắt`,
+                  `${localizedTools.length} Tools & Quick Links`,
+                  `全${localizedTools.length}ツール・リンク`
+                )}
+              </span>
+              <ChevronDown className={cx('size-4 text-zinc-400 transition-transform', mobileLinksOpen && 'rotate-180')} />
+            </button>
+            {mobileLinksOpen && (
+              <div className="grid grid-cols-2 gap-x-4 gap-y-2 border-t border-white/[0.06] px-3.5 py-3 text-xs">
+                {localizedTools.map((t) => (
+                  <a key={t.id} href={href(t.id)} className="truncate py-1 text-zinc-400 transition-colors hover:text-white">
+                    {t.label}
+                  </a>
+                ))}
+              </div>
+            )}
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 gap-x-6 gap-y-2.5 text-sm sm:grid-cols-3 sm:gap-x-10 lg:grid-cols-2">
+            {localizedTools.map((t) => (
+              <a key={t.id} href={href(t.id)} className="py-0.5 text-zinc-500 transition-colors hover:text-white">
+                {t.label}
+              </a>
+            ))}
+          </div>
+        )}
       </PageContainer>
       <div className="border-t border-white/[0.04]">
         <PageContainer className="flex flex-wrap items-center justify-between gap-3 py-5 text-xs text-zinc-600">

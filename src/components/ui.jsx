@@ -47,7 +47,7 @@ export function PageHeader({ icon: Icon, eyebrow, title, description, actions })
         compactFlex
           ? 'mb-4 gap-2 sm:flex-row sm:items-center'
           : isMobileMode
-            ? 'mb-5 gap-3'
+            ? 'mb-4 gap-2.5'
             : 'mb-6 gap-4 sm:mb-8 sm:flex-row sm:items-end'
       )}
     >
@@ -64,7 +64,7 @@ export function PageHeader({ icon: Icon, eyebrow, title, description, actions })
             compactFlex
               ? 'text-xl sm:text-2xl'
               : isMobileMode
-                ? 'text-2xl leading-tight'
+                ? 'text-[22px] leading-snug'
                 : 'text-2xl sm:text-[32px] sm:leading-tight'
           )}
         >
@@ -96,8 +96,8 @@ export function Button({ variant = 'secondary', size = 'md', as: Comp = 'button'
     danger: 'bg-red-500/10 text-red-300 ring-1 ring-inset ring-red-500/20 hover:bg-red-500/15',
   };
   const sizes = {
-    sm: 'h-8 gap-1.5 px-3 text-xs',
-    md: 'h-10 gap-2 px-4 text-sm',
+    sm: 'h-9 sm:h-8 gap-1.5 px-3 text-xs',
+    md: 'h-11 sm:h-10 gap-2 px-4 text-sm',
     lg: 'h-12 gap-2 px-5 text-[15px]',
   };
   return (
@@ -135,11 +135,12 @@ export function Badge({ tone = 'neutral', className, children }) {
   );
 }
 
-export function Segmented({ value, onChange, options, size = 'md', className }) {
+export function Segmented({ value, onChange, options, size = 'md', fullWidth = false, className }) {
   return (
     <div
       className={cx(
-        'no-scrollbar inline-flex max-w-full overflow-x-auto rounded-xl bg-white/[0.03] p-1 ring-1 ring-inset ring-white/[0.07]',
+        'scroll-strip no-scrollbar max-w-full rounded-xl bg-white/[0.03] p-1 ring-1 ring-inset ring-white/[0.07]',
+        fullWidth ? 'flex w-full' : 'inline-flex',
         className
       )}
     >
@@ -151,7 +152,8 @@ export function Segmented({ value, onChange, options, size = 'md', className }) 
             type="button"
             onClick={() => onChange(o.value)}
             className={cx(
-              'shrink-0 whitespace-nowrap rounded-lg font-medium transition-all',
+              'min-h-[36px] shrink-0 whitespace-nowrap rounded-lg font-medium transition-all sm:min-h-0',
+              fullWidth && 'flex-1 text-center',
               size === 'sm' ? 'px-2.5 py-1 text-xs' : 'px-3.5 py-1.5 text-sm',
               active
                 ? 'bg-white/[0.09] text-white shadow-sm ring-1 ring-inset ring-white/10'
@@ -171,7 +173,7 @@ export function Chip({ active, className, ...props }) {
     <button
       type="button"
       className={cx(
-        'min-h-[32px] rounded-lg px-2.5 py-1.5 text-xs font-medium ring-1 ring-inset transition-colors sm:min-h-0 sm:py-1',
+        'min-h-[38px] rounded-lg px-3 py-1.5 text-xs font-medium ring-1 ring-inset transition-colors sm:min-h-0 sm:px-2.5 sm:py-1',
         active
           ? 'bg-[#4F7F78]/15 text-[#3D6660] ring-[#4F7F78]/35'
           : 'bg-white/[0.03] text-zinc-400 ring-white/[0.07] hover:bg-white/[0.06] hover:text-zinc-200',
@@ -221,7 +223,7 @@ export function NumberInput({ value, onChange, suffix, max, className, ariaLabel
   return (
     <div
       className={cx(
-        'flex h-10 items-center rounded-xl bg-black/30 px-3 ring-1 ring-inset ring-white/10 transition focus-within:ring-indigo-400/60',
+        'flex h-11 sm:h-10 items-center rounded-xl bg-black/30 px-3 ring-1 ring-inset ring-white/10 transition focus-within:ring-indigo-400/60',
         className
       )}
     >
@@ -243,7 +245,7 @@ export function DecimalInput({ value, onChange, suffix, min = 0, max = 100, step
   return (
     <div
       className={cx(
-        'flex h-10 items-center rounded-xl bg-black/30 px-3 ring-1 ring-inset ring-white/10 transition focus-within:ring-indigo-400/60',
+        'flex h-11 sm:h-10 items-center rounded-xl bg-black/30 px-3 ring-1 ring-inset ring-white/10 transition focus-within:ring-indigo-400/60',
         className
       )}
     >
@@ -323,7 +325,7 @@ const TONES = {
 
 export function Stat({ label, value, hint, tone, icon: Icon, className }) {
   return (
-    <div className={cx('min-w-0 rounded-xl bg-white/[0.02] p-3.5 ring-1 ring-inset ring-white/[0.06] sm:p-4', className)}>
+    <div className={cx('min-w-0 rounded-xl bg-white/[0.02] p-3 ring-1 ring-inset ring-white/[0.06] sm:p-4', className)}>
       <div className="flex items-center gap-1.5 text-xs text-zinc-500">
         {Icon && <Icon className="size-3.5 shrink-0" />}
         <span className="truncate">{label}</span>
@@ -348,27 +350,33 @@ export function Progress({ value, className, tone = 'indigo' }) {
   );
 }
 
-export function Table({ head, children, className }) {
+export function Table({ head, children, className, stickyFirstCol = true }) {
+  const { tx } = useI18n();
   return (
-    <div className={cx('overflow-auto overscroll-x-contain rounded-xl ring-1 ring-inset ring-white/[0.06]', className)}>
-      <table className="w-full min-w-[560px] text-left text-[13px]">
-        <thead className="sticky top-0 z-10 bg-elevated/95 backdrop-blur">
-          <tr>
-            {head.map((h, i) => (
-              <th
-                key={i}
-                className={cx(
-                  'whitespace-nowrap px-3 py-2.5 text-[11px] font-medium uppercase tracking-wider text-zinc-500 sm:px-4 sm:py-3',
-                  i > 0 && 'text-right'
-                )}
-              >
-                {h}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-white/[0.04] tabular-nums">{children}</tbody>
-      </table>
+    <div className={className}>
+      <div className="mb-1.5 flex items-center justify-end text-[11px] font-medium text-zinc-500 sm:hidden">
+        <span>{tx('← Vuốt ngang →', '← Swipe →', '← 横スクロール →')}</span>
+      </div>
+      <div className="overflow-auto overscroll-x-contain rounded-xl ring-1 ring-inset ring-white/[0.06]">
+        <table className={cx('w-full min-w-[560px] text-left text-[13px]', stickyFirstCol && 'table-sticky-first')}>
+          <thead className="sticky top-0 z-10 bg-elevated/95 backdrop-blur">
+            <tr>
+              {head.map((h, i) => (
+                <th
+                  key={i}
+                  className={cx(
+                    'whitespace-nowrap px-3 py-2.5 text-[11px] font-medium uppercase tracking-wider text-zinc-500 sm:px-4 sm:py-3',
+                    i > 0 && 'text-right'
+                  )}
+                >
+                  {h}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-white/[0.04] tabular-nums">{children}</tbody>
+        </table>
+      </div>
     </div>
   );
 }
@@ -442,27 +450,51 @@ export function Modal({ open, onClose, title, children, className }) {
         role="dialog"
         aria-modal="true"
         className={cx(
-          'relative max-h-[90dvh] w-full animate-pop overflow-y-auto border border-white/10 bg-elevated p-5 shadow-2xl',
+          'relative w-full border border-white/10 bg-elevated shadow-2xl',
           isMobileSheet
-            ? 'max-w-[540px] rounded-t-2xl pb-[calc(1.25rem+env(safe-area-inset-bottom))]'
+            ? 'flex max-h-[90dvh] max-w-[540px] flex-col overflow-hidden rounded-t-2xl p-0 animate-sheet-up'
             : isDuoBook
-              ? 'max-w-[min(460px,calc(50vw-28px))] rounded-2xl'
-              : 'max-w-md rounded-2xl',
+              ? 'max-h-[90dvh] max-w-[min(460px,calc(50vw-28px))] animate-pop overflow-y-auto rounded-2xl p-5'
+              : 'max-h-[90dvh] max-w-md animate-pop overflow-y-auto rounded-2xl p-5',
           className
         )}
       >
-        {isMobileSheet && <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-white/15" aria-hidden="true" />}
-        <div className="mb-4 flex items-center justify-between gap-4">
-          <h3 className="text-base font-semibold text-white">{title}</h3>
-          <button
-            onClick={onClose}
-            aria-label={tx('Đóng', 'Close', '閉じる')}
-            className="rounded-lg p-1.5 text-zinc-500 transition hover:bg-white/5 hover:text-white"
-          >
-            <X className="size-4" />
-          </button>
-        </div>
-        {children}
+        {isMobileSheet ? (
+          <>
+            <div className="shrink-0 border-b border-white/[0.07] px-4 pt-3 pb-3">
+              <div className="mx-auto mb-2.5 h-1 w-10 rounded-full bg-white/15" aria-hidden="true" />
+              <div className="flex items-center justify-between gap-3">
+                <h3 className="min-w-0 truncate text-base font-semibold text-white">{title}</h3>
+                <button
+                  type="button"
+                  onClick={onClose}
+                  aria-label={tx('Đóng', 'Close', '閉じる')}
+                  className="flex size-10 shrink-0 items-center justify-center rounded-xl text-zinc-500 transition hover:bg-white/5 hover:text-white"
+                >
+                  <X className="size-4" />
+                </button>
+              </div>
+            </div>
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-4 pb-[calc(1.25rem+env(safe-area-inset-bottom))]">
+              {children}
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="mb-4 flex items-center justify-between gap-4">
+              <h3 className="text-base font-semibold text-white">{title}</h3>
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label={tx('Đóng', 'Close', '閉じる')}
+                className="rounded-lg p-1.5 text-zinc-500 transition hover:bg-white/5 hover:text-white"
+              >
+                <X className="size-4" />
+              </button>
+            </div>
+            {children}
+          </>
+        )}
       </div>
     </div>
   );
@@ -502,29 +534,56 @@ export function Drawer({ open, onClose, title, subtitle, children, className }) 
         role="dialog"
         aria-modal="true"
         className={cx(
-          'relative flex w-full animate-pop flex-col overflow-y-auto border border-white/10 bg-elevated p-5 shadow-2xl',
+          'relative flex w-full flex-col border border-white/10 bg-elevated shadow-2xl',
           isMobileSheet
-            ? 'max-h-[88dvh] max-w-[560px] rounded-t-2xl pb-[calc(1.25rem+env(safe-area-inset-bottom))]'
-            : 'max-h-[88dvh] rounded-t-2xl sm:h-full sm:max-h-none sm:max-w-[440px] sm:rounded-l-2xl sm:rounded-tr-none sm:border-y-0 sm:border-r-0',
+            ? 'max-h-[90dvh] max-w-[560px] overflow-hidden rounded-t-2xl p-0 animate-sheet-up'
+            : 'max-h-[88dvh] animate-pop overflow-y-auto rounded-t-2xl p-5 sm:h-full sm:max-h-none sm:max-w-[440px] sm:rounded-l-2xl sm:rounded-tr-none sm:border-y-0 sm:border-r-0',
           className
         )}
       >
-        <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-white/15 sm:hidden" aria-hidden="true" />
-        <div className="mb-4 flex items-start justify-between gap-4 border-b border-white/[0.07] pb-3">
-          <div className="min-w-0">
-            {subtitle && <div className="mb-0.5 text-[11px] font-medium text-[#7C9A92]">{subtitle}</div>}
-            <h3 className="text-base font-semibold text-white">{title}</h3>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label={tx('Đóng', 'Close', '閉じる')}
-            className="shrink-0 rounded-lg p-1.5 text-zinc-500 transition hover:bg-white/5 hover:text-white"
-          >
-            <X className="size-4" />
-          </button>
-        </div>
-        <div className="flex-1">{children}</div>
+        {isMobileSheet ? (
+          <>
+            <div className="shrink-0 border-b border-white/[0.07] px-4 pt-3 pb-3">
+              <div className="mx-auto mb-2.5 h-1 w-10 rounded-full bg-white/15" aria-hidden="true" />
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  {subtitle && <div className="mb-0.5 text-[11px] font-medium text-[#7C9A92]">{subtitle}</div>}
+                  <h3 className="truncate text-base font-semibold text-white">{title}</h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={onClose}
+                  aria-label={tx('Đóng', 'Close', '閉じる')}
+                  className="flex size-10 shrink-0 items-center justify-center rounded-xl text-zinc-500 transition hover:bg-white/5 hover:text-white"
+                >
+                  <X className="size-4" />
+                </button>
+              </div>
+            </div>
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-4 pb-[calc(1.25rem+env(safe-area-inset-bottom))]">
+              {children}
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-white/15 sm:hidden" aria-hidden="true" />
+            <div className="mb-4 flex items-start justify-between gap-4 border-b border-white/[0.07] pb-3">
+              <div className="min-w-0">
+                {subtitle && <div className="mb-0.5 text-[11px] font-medium text-[#7C9A92]">{subtitle}</div>}
+                <h3 className="text-base font-semibold text-white">{title}</h3>
+              </div>
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label={tx('Đóng', 'Close', '閉じる')}
+                className="shrink-0 rounded-lg p-1.5 text-zinc-500 transition hover:bg-white/5 hover:text-white"
+              >
+                <X className="size-4" />
+              </button>
+            </div>
+            <div className="flex-1">{children}</div>
+          </>
+        )}
       </div>
     </div>
   );
